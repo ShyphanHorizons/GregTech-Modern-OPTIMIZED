@@ -9,10 +9,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public class TagExprFilter {
 
@@ -302,21 +302,17 @@ public class TagExprFilter {
      * @return if any of the item's tags matches the rules
      */
     public static boolean tagsMatch(@Nullable TagExprParser.MatchExpr expr, ItemStack stack) {
-        Set<String> tags = stack.getTags()
-                .map(TagKey::location)
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toSet());
-
-        return expr != null && expr.matches(tags);
+        if (expr == null) return false;
+        Set<String> tags = new HashSet<>();
+        stack.getTags().forEach(tag -> tags.add(tag.location().toString()));
+        return expr.matches(tags);
     }
 
     public static boolean tagsMatch(@Nullable TagExprParser.MatchExpr expr, FluidStack stack) {
-        Set<String> tags = stack.getFluid().defaultFluidState().getTags()
-                .map(TagKey::location)
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toSet());
-
-        return expr != null && expr.matches(tags);
+        if (expr == null) return false;
+        Set<String> tags = new HashSet<>();
+        stack.getFluid().defaultFluidState().getTags().forEach(tag -> tags.add(tag.location().toString()));
+        return expr.matches(tags);
     }
 
     public static String tagInputValidator(String input) {
