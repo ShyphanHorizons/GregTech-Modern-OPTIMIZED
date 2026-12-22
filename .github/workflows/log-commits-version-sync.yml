@@ -17,7 +17,8 @@ jobs:
   log:
     runs-on: ubuntu-latest
     steps:
-      - name: Skip when project-board integration is not configured
+      - name: Check project-board configuration
+        id: config
         env:
           PROJECT_TOKEN: ${{ secrets.VERSION_SYNC_PROJECT_TOKEN }}
           PROJECT_BOARD_URL: ${{ secrets.VERSION_SYNC_PROJECT_BOARD_URL }}
@@ -25,9 +26,13 @@ jobs:
         run: |
           if [ -z "${PROJECT_TOKEN:-}" ] || [ -z "${PROJECT_BOARD_URL:-}" ] || [ -z "${TARGET_REPO:-}" ]; then
             echo "Project-board integration secrets are not configured; skipping optional version-sync issue creation."
-            exit 0
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Project-board integration secrets are not configured; skipping optional version-sync issue creation."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Create an issue on the project board for this push
+        if: steps.config.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ secrets.VERSION_SYNC_PROJECT_TOKEN }}
           PROJECT_BOARD_URL: ${{ secrets.VERSION_SYNC_PROJECT_BOARD_URL }}
