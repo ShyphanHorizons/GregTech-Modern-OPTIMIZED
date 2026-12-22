@@ -5,6 +5,10 @@ on:
     branches: ['1.20.1']
     paths: ['.github/**']
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -14,12 +18,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: '1.21'
+          token: ${{ github.token }}
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C gh/workflow-sync
           git fetch origin
           git checkout origin/1.20.1 -- .github
-          git commit -am "Sync Workflows"
+          git add .github
+          git commit -m "Sync Workflows" || exit 0
           git push --force --set-upstream origin gh/workflow-sync
-          gh pr create -B 1.21 -H gh/workflow-sync --title "Sync Workflows with 1.20.1 [no-snapshot]" --body "Created by GH Workflow" --label "ignore changelog"
+          gh pr create -B 1.21 -H gh/workflow-sync --title "Sync Workflows with 1.20.1 [no-snapshot]" --body "Created by GH Workflow" --label "ignore changelog" || true
