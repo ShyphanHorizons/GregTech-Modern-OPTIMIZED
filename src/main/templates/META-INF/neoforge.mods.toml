@@ -73,6 +73,17 @@ enumExtensions = "META-INF/enum_extensions.json"
     ordering = "NONE"
     side = "BOTH"
 
+# GregTech links against ModularUI's injected Component.asModular() API.
+# Declare the embedded library as an explicit dependency so NeoForge loads
+# ModularUI and registers its own mixin config before GregTech initializes.
+[[dependencies.${mod_id}]]
+    modId = "modularui"
+    type = "required"
+    embedded = true
+    versionRange = "[0,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
 [[dependencies.${mod_id}]]
     modId = "configuration"
     type = "required"
