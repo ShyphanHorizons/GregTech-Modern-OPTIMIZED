@@ -56,6 +56,10 @@ public class BlockHighlightRenderer {
         var player = mc.player;
         if (level != null && player != null) {
             ItemStack held = player.getMainHandItem();
+            // The vanilla block-outline event runs every frame. With an empty hand and
+            // no sneak-grid preview, none of GTCEu's tool/cover/pipe overlays can apply.
+            if (held.isEmpty() && !player.isShiftKeyDown()) return;
+
             BlockPos blockPos = target.getBlockPos();
             Vec3 cameraPos = camera.getPosition();
             Vector3f blockCenter = new Vector3f(
