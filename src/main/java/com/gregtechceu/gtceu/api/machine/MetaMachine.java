@@ -280,14 +280,19 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             waitingToAdd.clear();
         }
 
-        for (var iter = serverTicks.iterator(); iter.hasNext();) {
-            var tickable = iter.next();
+        // Subscriptions are appended to waitingToAdd, not serverTicks, while
+        // callbacks run. An indexed pass therefore avoids creating an Iterator
+        // every server tick while retaining safe in-place removal semantics.
+        for (int index = 0; index < serverTicks.size();) {
+            TickableSubscription tickable = serverTicks.get(index);
             if (tickable.isStillSubscribed()) {
                 tickable.run();
             }
             if (isRemoved()) break;
             if (!tickable.isStillSubscribed()) {
-                iter.remove();
+                serverTicks.remove(index);
+            } else {
+                index++;
             }
         }
 
