@@ -14,7 +14,12 @@ dependencies {
     compileOnly(libs.evalEx.get())
 
     // MUI
-    jarJar(implementation(forge.mui.get()))
+    def modularUiDependency = forge.mui.get()
+    modularUiDependency.attributes {
+        attribute(org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE,
+                "gtceu-patched-modularui")
+    }
+    jarJar(implementation(modularUiDependency))
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)
