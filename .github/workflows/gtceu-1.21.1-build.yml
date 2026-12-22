@@ -1,0 +1,56 @@
+name: GTCEu 1.21.1 optimized build
+
+on:
+  push:
+    branches: ['perf/8.0.0-rendering-optimizations']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gtceu-1.21.1-optimized-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimized 1.21.1 source
+        uses: actions/checkout@v4
+        with:
+          ref: perf/8.0.0-rendering-optimizations
+      - name: Verify Minecraft and NeoForge target
+        shell: bash
+        run: |
+          grep -q 'minecraft = "1.21.1"' gradle/libs.versions.toml
+          grep -q 'neoForge = "21.1.' gradle/libs.versions.toml
+          grep -q 'registrate = "MC1.21-' gradle/forge.versions.toml
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/build_setup
+        with:
+          ref: perf/8.0.0-rendering-optimizations
+      - name: Build
+        run: ./gradlew assemble
+      - name: Verify produced JAR metadata
+        shell: bash
+        run: |
+          shopt -s nullglob
+          jars=(build/libs/*.jar)
+          test "${#jars[@]}" -gt 0
+          for jar in "${jars[@]}"; do
+            unzip -p "$jar" META-INF/mods.toml | grep -q '1.21.1'
+          done
+      - name: Rename JARs
+        run: |
+          shopt -s nullglob
+          for file in build/libs/*.jar; do
+            mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
+          done
+      - name: Upload 1.21.1 JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTCEu-8.0.0-optimized-MC1.21.1
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
