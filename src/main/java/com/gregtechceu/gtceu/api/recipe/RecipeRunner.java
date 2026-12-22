@@ -83,7 +83,7 @@ public class RecipeRunner {
             if (simulated && io == IO.OUT && outputVoid.test(cap)) continue;
 
             ChanceLogic logic = recipe.getChanceLogicForCapability(cap, this.io, this.isTick);
-            List<Content> chancedContents = new ArrayList<>();
+            List<Content> chancedContents = null;
             // skip if empty
             if (entry.getValue().isEmpty()) continue;
             // populate recipe content capability map
@@ -99,13 +99,14 @@ public class RecipeRunner {
                 if (cont.chance() >= cont.maxChance()) {
                     contentList.add(cont.content());
                 } else if (cont.chance() > 0) {
+                    if (chancedContents == null) chancedContents = new ArrayList<>();
                     chancedContents.add(cont);
                 }
                 // Do not add Non-Consumed ingredients; they'd just get dropped after the chance roll anyway
             }
 
             // add chanced contents to the recipe content map
-            if (!chancedContents.isEmpty()) {
+            if (chancedContents != null && !chancedContents.isEmpty()) {
                 var cache = this.chanceCaches.get(cap);
                 chancedContents = logic.roll(cap, chancedContents, cache, recipe.getTotalRuns());
 
