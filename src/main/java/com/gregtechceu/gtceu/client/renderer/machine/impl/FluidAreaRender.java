@@ -150,13 +150,14 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
         double maxX = box.maxX;
         double maxY = box.maxY;
         double maxZ = box.maxZ;
-        for (AABB offset : offsets) {
-            minX = Math.min(minX, offset.minX);
-            minY = Math.min(minY, offset.minY);
-            minZ = Math.min(minZ, offset.minZ);
-            maxX = Math.max(maxX, offset.maxX);
-            maxY = Math.max(maxY, offset.maxY);
-            maxZ = Math.max(maxZ, offset.maxZ);
+        for (var offset : offsets) {
+            AABB offsetBox = new AABB(offset);
+            minX = Math.min(minX, offsetBox.minX);
+            minY = Math.min(minY, offsetBox.minY);
+            minZ = Math.min(minZ, offsetBox.minZ);
+            maxX = Math.max(maxX, offsetBox.maxX);
+            maxY = Math.max(maxY, offsetBox.maxY);
+            maxZ = Math.max(maxZ, offsetBox.maxZ);
         }
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(getViewDistance());
     }
