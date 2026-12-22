@@ -1,0 +1,23 @@
+name: Temporary source export
+on:
+  push:
+    branches:
+      - chatgpt/source-inspection-1.21
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chatgpt/source-inspection-1.21
+      - name: Package source
+        run: |
+          zip -qr /tmp/gtceu-source.zip . -x '.git/*' '.gradle/*' 'build/*' '**/build/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-source-1.21
+          path: /tmp/gtceu-source.zip
+          retention-days: 1
