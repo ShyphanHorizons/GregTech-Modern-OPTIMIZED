@@ -86,7 +86,6 @@ public class AutobuildHelper {
 
         PredicateContext cxt = new PredicateContext(null);
         cxt.updateLevel(level);
-        int checkedBlocks = 0;
         for (var entry : blocksToPlace.entrySet()) {
             BlockPos pos = entry.getKey().offset(controllerOffset);
             var blockState = level.getBlockState(pos);
@@ -102,13 +101,9 @@ public class AutobuildHelper {
             } else {
                 if (blockState.canBeReplaced()) {
                     replaceableBlocks.put(pos.asLong(), entry.getValue().getBlockState());
-                    checkedBlocks++;
                 } else {
                     canNotPlaceBlocks.put(pos.asLong(), blockState);
                 }
-            }
-            if (checkedBlocks > 32) {
-                break;
             }
         }
 
@@ -124,12 +119,16 @@ public class AutobuildHelper {
         for (var entry : whatWeWant.entrySet()) {
             Item desiredItem = entry.getKey();
             int desiredAmount = entry.getValue();
-            var slotIndex = player.getInventory().findSlotMatchingItem(new ItemStack(desiredItem));
-            if (slotIndex == -1) continue;
-            var playerSlotStack = player.getInventory().getItem(slotIndex);
-            int toDeduct = Math.min(playerSlotStack.getCount(), desiredAmount);
-            playerSlotStack.shrink(toDeduct);
-            whatWeHave.put(desiredItem, toDeduct);
+            int remaining = desiredAmount;
+            for (ItemStack playerStack : player.getInventory().items) {
+                if (remaining <= 0) break;
+                if (!playerStack.is(desiredItem)) continue;
+                int toDeduct = Math.min(playerStack.getCount(), remaining);
+                playerStack.shrink(toDeduct);
+                remaining -= toDeduct;
+            }
+            int extracted = desiredAmount - remaining;
+            if (extracted > 0) whatWeHave.put(desiredItem, extracted);
         }
 
         // Step 2a. Calculate remaining items
