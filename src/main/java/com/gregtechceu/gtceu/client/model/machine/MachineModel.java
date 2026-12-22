@@ -163,9 +163,11 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
         if (multiPart != null) {
             return multiPart.getParticleIcon(renderState, modelData);
-        } else if (modelsByState.get(renderState) != null) {
-            return modelsByState.get(renderState).getParticleIcon(modelData);
         } else {
+            BakedModel stateModel = modelsByState.get(renderState);
+            if (stateModel != null) {
+                return stateModel.getParticleIcon(modelData);
+            }
             return super.getParticleIcon(modelData);
         }
     }
