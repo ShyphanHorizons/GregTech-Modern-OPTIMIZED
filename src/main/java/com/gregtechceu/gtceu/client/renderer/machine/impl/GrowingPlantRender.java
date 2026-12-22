@@ -96,14 +96,28 @@ public class GrowingPlantRender extends DynamicRender<IRecipeLogicMachine, Growi
     public AABB getRenderBoundingBox(IRecipeLogicMachine machine) {
         final BlockPos pos = machine.self().getBlockPos();
 
-        List<BlockPos> positions = new ArrayList<>();
-        Collections.addAll(positions, pos.offset(-1, 0, -1), pos.offset(2, 2, 2));
+        int minX = pos.getX() - 1;
+        int minY = pos.getY();
+        int minZ = pos.getZ() - 1;
+        int maxX = pos.getX() + 2;
+        int maxY = pos.getY() + 2;
+        int maxZ = pos.getZ() + 2;
+
         for (Vector3f offset : this.offsets) {
-            positions.add(BlockPos.containing(offset.x(), offset.y(), offset.z()));
+            int x = Mth.floor(offset.x());
+            int y = Mth.floor(offset.y());
+            int z = Mth.floor(offset.z());
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            minZ = Math.min(minZ, z);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+            maxZ = Math.max(maxZ, z);
         }
 
-        return BoundingBox.encapsulatingPositions(positions).map(AABB::of)
-                .orElseGet(() -> super.getRenderBoundingBox(machine));
+        // Match BoundingBox/AABB.of semantics without allocating a temporary
+        // BlockPos list and one BlockPos per configured plant offset.
+        return new AABB(minX, minY, minZ, (double) maxX + 1, (double) maxY + 1, (double) maxZ + 1);
     }
 
     @Override
