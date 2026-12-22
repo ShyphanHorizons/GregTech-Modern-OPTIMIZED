@@ -38,6 +38,10 @@ public class BiomeColorsMixin {
             }
 
             var clientHandler = EnvironmentalHazardClientHandler.INSTANCE;
+            // No pollution zones means no ChunkPos allocation or zone-cache lookup is necessary.
+            if (clientHandler.getHazardZones().isEmpty()) {
+                return originalColor;
+            }
             var chunkPos = new ChunkPos(SectionPos.posToSectionCoord(x), SectionPos.posToSectionCoord(z));
             return clientHandler.colorZone(originalColor, chunkPos);
         };
