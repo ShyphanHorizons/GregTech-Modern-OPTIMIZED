@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.core.mixins;
 import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 import com.gregtechceu.gtceu.core.config.Option;
 
+import net.neoforged.fml.loading.FMLLoader;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.UnknownNullability;
@@ -50,6 +52,20 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
         }
 
         String mixin = mixinClassName.substring(MIXIN_PACKAGE_ROOT.length());
+
+        // ModularUI disables its entire mixin config when NeoForge reports mod-loading
+        // errors. Its public API still calls Component.asModular(), so those errors can
+        // otherwise turn into a later NoSuchMethodError. Supply the same interface
+        // implementation from GTCEu only in that fallback case.
+        if (mixin.equals("mui.ComponentMixinFallback")) {
+            boolean modularUiLoaded = FMLLoader.getLoadingModList().getModFileById("modularui") != null;
+            boolean modularUiMixinsDisabled = FMLLoader.getLoadingModList().hasErrors();
+            if (modularUiLoaded && modularUiMixinsDisabled) {
+                LOGGER.warn("ModularUI mixins are disabled because mod-loading errors were reported; applying GTCEu's Component.asModular() fallback.");
+                return true;
+            }
+            return false;
+        }
 
         if (!isOptionEnabled(mixin)) {
             return false;
