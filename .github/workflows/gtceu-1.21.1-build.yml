@@ -53,13 +53,13 @@ jobs:
             mod_jars+=("$jar")
           done
           test "${#mod_jars[@]}" -gt 0
-          printf 'Verified mod JAR: %s\\n' "${mod_jars[@]}"
+          echo "Verified mod JARs: ${mod_jars[*]}"
       - name: Rename verified mod JARs
         shell: bash
         run: |
           shopt -s nullglob
           for file in build/libs/*.jar; do
-            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoforge[.]mods[.]toml|mods[.]toml); then
+            if unzip -Z1 "$file" | grep -qx 'META-INF/neoforge.mods.toml' || unzip -Z1 "$file" | grep -qx 'META-INF/mods.toml'; then
               mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
             fi
           done
