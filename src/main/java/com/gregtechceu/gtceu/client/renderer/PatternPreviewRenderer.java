@@ -104,6 +104,10 @@ public class PatternPreviewRenderer {
         showPreview(controllerPos, schema, renderFilter, duration);
     }
 
+    public boolean isActive() {
+        return timeout.get() > 0 && schema != null && controllerPos != null;
+    }
+
     public void clientTick() {
         if (timeout.get() > 0 && timeout.decrementAndGet() <= 0) {
             dispose();

@@ -2,7 +2,7 @@ name: GTCEu 1.21.1 optimized build
 
 on:
   push:
-    branches: ['perf/8.0.0-rendering-optimizations']
+    branches: ['perf/8.0.0-rendering-optimizations', 'perf/empty-world-client-fastpaths']
   workflow_dispatch:
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       - name: Check out optimized 1.21.1 source
         uses: actions/checkout@v4
         with:
-          ref: perf/8.0.0-rendering-optimizations
+          ref: ${{ github.ref }}
       - name: Verify Minecraft and NeoForge target
         shell: bash
         run: |
@@ -29,18 +29,25 @@ jobs:
       - name: Set up Java and Gradle
         uses: ./.github/actions/build_setup
         with:
-          ref: perf/8.0.0-rendering-optimizations
+          ref: ${{ github.ref }}
       - name: Build
         run: ./gradlew assemble
-      - name: Verify produced JAR metadata
+      - name: Verify produced mod JAR metadata
         shell: bash
         run: |
           shopt -s nullglob
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -gt 0
+          verified=0
           for jar in "${jars[@]}"; do
-            unzip -p "$jar" META-INF/mods.toml | grep -q '1.21.1'
+            # Sources/Javadoc archives intentionally do not contain mod metadata.
+            [[ "$jar" == *-sources.jar || "$jar" == *-javadoc.jar ]] && continue
+            if unzip -Z1 "$jar" | grep -qx 'META-INF/neoforge.mods.toml'; then
+              unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q '1.21.1'
+              verified=$((verified + 1))
+            fi
           done
+          test "$verified" -gt 0
       - name: Rename JARs
         run: |
           shopt -s nullglob

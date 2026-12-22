@@ -29,6 +29,11 @@ import org.jetbrains.annotations.NotNull;
 @NoArgsConstructor
 public class HudGuiOverlay implements LayeredDraw.Layer {
 
+    private static final EquipmentSlot[] HUD_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+            EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND
+    };
+
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker tracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -36,10 +41,11 @@ public class HudGuiOverlay implements LayeredDraw.Layer {
                 !mc.gui.getDebugOverlay().showDebugScreen() &&
                 !mc.options.hideGui) {
 
-            ArmorUtils.ModularHUD hudStrings = new ArmorUtils.ModularHUD();
-
             var player = mc.player;
-            if (player == null) return;
+            if (player == null || !hasPotentialHudItem(player)) return;
+
+            // Avoid allocating HUD state or querying capabilities for ordinary vanilla equipment.
+            ArmorUtils.ModularHUD hudStrings = new ArmorUtils.ModularHUD();
 
             renderSuitBatteries(player, hudStrings);
 
@@ -52,6 +58,17 @@ public class HudGuiOverlay implements LayeredDraw.Layer {
 
             hudStrings.draw(guiGraphics);
         }
+    }
+
+    private static boolean hasPotentialHudItem(Player player) {
+        for (EquipmentSlot slot : HUD_SLOTS) {
+            if (isHudItem(player.getItemBySlot(slot))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isHudItem(ItemStack stack) {
+        return stack.getItem() instanceof ArmorComponentItem || stack.getItem() instanceof ComponentItem;
     }
 
     private static void renderSuitBatteries(Player player, ArmorUtils.ModularHUD hud) {

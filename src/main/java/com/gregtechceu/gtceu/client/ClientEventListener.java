@@ -66,19 +66,24 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onRenderLevelStageEvent(RenderLevelStageEvent event) {
-        Camera camera = event.getCamera();
         PoseStack poseStack = event.getPoseStack();
-        float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource bufferSource = null;
 
-        // render the preview in every stage; it filters itself
-        PatternPreviewRenderer.INSTANCE.draw(poseStack, bufferSource, camera, event.getStage(), partialTick,
-                event.getModelViewMatrix());
+        if (PatternPreviewRenderer.INSTANCE.isActive()) {
+            Camera camera = event.getCamera();
+            float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
+            bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+            PatternPreviewRenderer.INSTANCE.draw(poseStack, bufferSource, camera, event.getStage(), partialTick,
+                    event.getModelViewMatrix());
+        }
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             // render the highlight after block entities but before translucent blocks so it can be seen through
             // transparent blocks.
-            AABBHighlightRenderer.INSTANCE.tick(poseStack, bufferSource, camera);
+            if (bufferSource == null) {
+                bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+            }
+            AABBHighlightRenderer.INSTANCE.tick(poseStack, bufferSource, event.getCamera());
         }
     }
 
