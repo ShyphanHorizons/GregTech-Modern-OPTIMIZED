@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - perf/8.0.0-rendering-optimizations
+      - perf/empty-world-client-fastpaths
   pull_request:
     types: [opened, synchronize, reopened]
     paths: ['**']
