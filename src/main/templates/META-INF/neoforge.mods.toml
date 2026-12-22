@@ -20,6 +20,8 @@ enumExtensions = "META-INF/enum_extensions.json"
 [[mixins]]
     config = "${mod_id}.mixins.json"
 [[mixins]]
+    config = "modularui.mixins.json"
+[[mixins]]
     config = "mixin_configs/${mod_id}-neoforge.mixins.json"
     requiredMods = ["neoforge"]
 [[mixins]]
