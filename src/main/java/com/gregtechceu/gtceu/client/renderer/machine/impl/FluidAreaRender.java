@@ -140,9 +140,22 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
         var trait = machine.getTrait(MultiblockFluidRendererTrait.class);
         if (trait == null) return box;
         var offsets = trait.getFluidOffsets();
-        for (var offset : offsets) {
-            box = box.minmax(new AABB(offset));
+        if (offsets.isEmpty()) return box.inflate(getViewDistance());
+
+        double minX = box.minX;
+        double minY = box.minY;
+        double minZ = box.minZ;
+        double maxX = box.maxX;
+        double maxY = box.maxY;
+        double maxZ = box.maxZ;
+        for (AABB offset : offsets) {
+            minX = Math.min(minX, offset.minX);
+            minY = Math.min(minY, offset.minY);
+            minZ = Math.min(minZ, offset.minZ);
+            maxX = Math.max(maxX, offset.maxX);
+            maxY = Math.max(maxY, offset.maxY);
+            maxZ = Math.max(maxZ, offset.maxZ);
         }
-        return box.inflate(getViewDistance());
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(getViewDistance());
     }
 }
