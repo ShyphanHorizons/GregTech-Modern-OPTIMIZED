@@ -43,7 +43,7 @@ jobs:
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -gt 0
           for jar in "${jars[@]}"; do
-            unzip -p "$jar" META-INF/mods.toml | grep -q '1.21.1'
+            unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q '1.21.1'
           done
       - name: Rename JARs
         run: |
