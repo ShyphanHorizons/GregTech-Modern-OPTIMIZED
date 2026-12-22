@@ -80,6 +80,12 @@ public class QuantumTankFluidRender extends DynamicRender<QuantumTankMachine, Qu
     }
 
     @Override
+    public boolean shouldRender(QuantumTankMachine machine, net.minecraft.world.phys.Vec3 cameraPos) {
+        return (!machine.getStored().isEmpty() || !machine.getLockedFluid().isEmpty()) &&
+                super.shouldRender(machine, cameraPos);
+    }
+
+    @Override
     public void render(QuantumTankMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
                        int packedLight, int packedOverlay) {
         poseStack.pushPose();
