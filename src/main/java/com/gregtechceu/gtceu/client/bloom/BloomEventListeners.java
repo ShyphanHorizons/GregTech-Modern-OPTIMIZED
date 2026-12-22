@@ -43,7 +43,7 @@ public class BloomEventListeners {
     @SubscribeEvent
     public static void onRenderTick(RenderFrameEvent.Pre event) {
         if (Minecraft.getInstance().level == null) return;
-        if (!BloomShaderManager.isBloomActive()) return;
+        if (!BloomShaderManager.isBloomActive() || !BloomRenderer.hasBloomContent()) return;
 
         BloomShaderManager.BLOOM_TARGET.clear(Minecraft.ON_OSX);
         Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
@@ -52,6 +52,7 @@ public class BloomEventListeners {
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
         BloomHandler.invalidateLevelData(event.getLevel());
+        BloomRenderer.clearBloomContent();
 
         if (!BloomRenderer.usesChunkPassBackend()) {
             BloomRenderer.SafeMode.invalidateLevelData();
