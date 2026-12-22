@@ -59,8 +59,7 @@ jobs:
         run: |
           shopt -s nullglob
           for file in build/libs/*.jar; do
-            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoforge\\.)?mods.toml
-; then
+            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoforge\\.)?mods\\.toml$'; then
               mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
             fi
           done
