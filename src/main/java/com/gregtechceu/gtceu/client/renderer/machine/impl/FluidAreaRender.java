@@ -78,7 +78,9 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
 
     @Override
     public boolean shouldRender(WorkableMultiblockMachine machine, Vec3 cameraPos) {
-        return machine.getTrait(MultiblockFluidRendererTrait.class) != null;
+        if (!ConfigHolder.INSTANCE.client.renderer.renderFluids || !machine.isFormed()) return false;
+        var trait = machine.getTrait(MultiblockFluidRendererTrait.class);
+        return trait != null && !trait.getFluidOffsets().isEmpty();
     }
 
     @Override
