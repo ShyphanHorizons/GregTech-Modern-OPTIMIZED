@@ -77,6 +77,17 @@ configurations {
     }
 }
 
+// Patch ModularUI's global load-error gate so unrelated mod errors do not disable
+// its required Component, menu, networking, and world-loader mixins.
+dependencies {
+    registerTransform(com.gregtechceu.gtceu.build.PatchModularUiTransform) {
+        from.attribute(org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE,
+                org.gradle.api.artifacts.type.ArtifactTypeDefinition.JAR_TYPE)
+        to.attribute(org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE,
+                "gtceu-patched-modularui")
+    }
+}
+
 // Sodium Dev Runtime Nightmare (now with fewer war crimes).
 tasks.register('stripSodiumShellLib', Jar) {
     archiveBaseName = 'sodium-neoforge-shell-lib'
