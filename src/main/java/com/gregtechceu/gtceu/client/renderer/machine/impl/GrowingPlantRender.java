@@ -92,6 +92,12 @@ public class GrowingPlantRender extends DynamicRender<IRecipeLogicMachine, Growi
     }
 
     @Override
+    public boolean shouldRender(IRecipeLogicMachine machine, Vec3 cameraPos) {
+        return ConfigHolder.INSTANCE.client.renderer.renderGrowingPlants && machine.isActive() &&
+                super.shouldRender(machine, cameraPos);
+    }
+
+    @Override
     public AABB getRenderBoundingBox(IRecipeLogicMachine machine) {
         final BlockPos pos = machine.self().getBlockPos();
 
