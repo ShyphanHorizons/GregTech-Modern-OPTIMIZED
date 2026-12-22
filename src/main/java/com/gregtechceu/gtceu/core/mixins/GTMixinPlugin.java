@@ -15,6 +15,7 @@ import java.util.*;
 
 import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.OPTIFINE_PRESENT;
 
+// Keep mixin selection limited to configured GTCEu mixins; no late Component fallback.
 public class GTMixinPlugin implements IMixinConfigPlugin {
 
     public static final Logger LOGGER = LogManager.getLogger("GregTechCEu");
