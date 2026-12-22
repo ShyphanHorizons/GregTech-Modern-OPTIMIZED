@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 
 import brachy.modularui.drawable.text.ModularComponent;
 import brachy.modularui.drawable.text.ToModularComponent;
-
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
