@@ -588,6 +588,10 @@ public class ToolHelper {
     }
 
     public static Set<GTToolType> getToolTypes(final ItemStack tool) {
+        // Empty stacks cannot match item tags or implement a GT tool. Avoid allocating
+        // a HashSet and scanning every registered tool type for the common empty-hand case.
+        if (tool.isEmpty()) return java.util.Collections.emptySet();
+
         Set<GTToolType> types = new HashSet<>();
         if (tool.getItem() instanceof IGTTool gtTool) {
             return gtTool.getToolClasses(tool);
