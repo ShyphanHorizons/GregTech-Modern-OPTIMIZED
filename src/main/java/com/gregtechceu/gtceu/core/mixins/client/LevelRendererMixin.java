@@ -151,9 +151,11 @@ public abstract class LevelRendererMixin {
 
         ItemStack mainHandItem = minecraft.player.getMainHandItem();
 
+        // Check the cheap GregTech marker before vanilla tool suitability checks on every rendered outline.
         if (state.isAir() || minecraft.player.isShiftKeyDown() || !level.isInWorldBounds(pos) ||
-                !mainHandItem.isCorrectToolForDrops(state) || !ToolHelper.hasBehaviorsComponent(mainHandItem) ||
-                !(minecraft.hitResult instanceof BlockHitResult hitResult)) {
+                !ToolHelper.hasBehaviorsComponent(mainHandItem) ||
+                !(minecraft.hitResult instanceof BlockHitResult hitResult) ||
+                !mainHandItem.isCorrectToolForDrops(state)) {
             gtceu$renderContextAwareOutline(instance, poseStack, consumer, entity, camX, camY, camZ,
                     pos, state, original);
             return;
