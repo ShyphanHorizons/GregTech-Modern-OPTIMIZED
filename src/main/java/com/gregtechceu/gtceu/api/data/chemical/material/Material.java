@@ -174,11 +174,17 @@ public final class Material {
     }
 
     public boolean hasFlags(MaterialFlag... flags) {
-        return Arrays.stream(flags).allMatch(this::hasFlag);
+        for (MaterialFlag flag : flags) {
+            if (!hasFlag(flag)) return false;
+        }
+        return true;
     }
 
     public boolean hasAnyOfFlags(MaterialFlag... flags) {
-        return Arrays.stream(flags).anyMatch(this::hasFlag);
+        for (MaterialFlag flag : flags) {
+            if (hasFlag(flag)) return true;
+        }
+        return false;
     }
 
     private void calculateDecompositionType() {
@@ -714,8 +720,13 @@ public final class Material {
         }
 
         public ImmutableList<MaterialStack> getComponentList() {
-            if (resolvedComponentList == null) resolvedComponentList = ImmutableList
-                    .copyOf(unresolvedComponentList.stream().map(DeferredMaterialStack::toMatStack).toList());
+            if (resolvedComponentList == null) {
+                ImmutableList.Builder<MaterialStack> components = ImmutableList.builder();
+                for (DeferredMaterialStack component : unresolvedComponentList) {
+                    components.add(component.toMatStack());
+                }
+                resolvedComponentList = components.build();
+            }
             return resolvedComponentList;
         }
 
