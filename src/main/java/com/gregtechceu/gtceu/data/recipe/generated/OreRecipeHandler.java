@@ -491,17 +491,22 @@ public final class OreRecipeHandler {
         ItemStack dustStack = ChemicalHelper.get(dust, material);
 
         if (property.getSeparatedInto() != null && property.getSeparatedInto().size() != 0) {
-            List<Holder<Material>> separatedMaterial = property.getSeparatedInto().stream().toList();
-            TagPrefixEntry prefix = (separatedMaterial.getLast().value().getBlastTemperature() == 0 &&
-                    separatedMaterial.getLast().value().hasProperty(PropertyKey.INGOT)) ? nugget : dust;
+            var separatedMaterials = property.getSeparatedInto().iterator();
+            Holder<Material> firstSeparatedMaterial = separatedMaterials.next();
+            Holder<Material> lastSeparatedMaterial = firstSeparatedMaterial;
+            while (separatedMaterials.hasNext()) {
+                lastSeparatedMaterial = separatedMaterials.next();
+            }
+            TagPrefixEntry prefix = (lastSeparatedMaterial.value().getBlastTemperature() == 0 &&
+                    lastSeparatedMaterial.value().hasProperty(PropertyKey.INGOT)) ? nugget : dust;
 
-            ItemStack separatedStack2 = ChemicalHelper.get(prefix, separatedMaterial.getLast(),
+            ItemStack separatedStack2 = ChemicalHelper.get(prefix, lastSeparatedMaterial,
                     prefix == nugget ? 2 : 1);
 
             ELECTROMAGNETIC_SEPARATOR_RECIPES.recipeBuilder("separate_" + material.getName() + "_pure_dust_to_dust")
                     .inputItems(dustPure, material)
                     .outputItems(dustStack)
-                    .chancedOutput(TagPrefix.dust, separatedMaterial.get(0), 1000)
+                    .chancedOutput(TagPrefix.dust, firstSeparatedMaterial, 1000)
                     .chancedOutput(separatedStack2, prefix == TagPrefix.dust ? 500 : 2000)
                     .duration(200).EUt(24)
                     .save(provider);
