@@ -1,0 +1,51 @@
+name: One-shot scheduled optimization branch build
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: scheduled-optimization-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out optimization branch
+        uses: actions/checkout@v4
+        with:
+          ref: perf/8.0.0-rendering-optimizations
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/build_setup
+      - name: Build
+        run: ./gradlew assemble
+      - name: Rename jars
+        run: |
+          shopt -s nullglob
+          for file in build/libs/*.jar; do
+            mv "$file" "${file%.jar}-AUTO-${GITHUB_RUN_NUMBER}.jar"
+          done
+      - name: Upload full package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTCEu-8.0.0-optimized-full-package
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 15
+      - name: Upload main jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTCEu-8.0.0-optimized-main-jar
+          path: build/libs/*[0-9]-AUTO-*.jar
+          if-no-files-found: error
+          retention-days: 15
+      - name: Disable this temporary scheduled workflow after success
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/scheduled-branch-build.yml/disable"
