@@ -388,8 +388,6 @@ public final class RecipeDB {
             for (int i = ingredients.size() - 1; i >= 0; i--) {
                 pushFrame(i, db.rootBranch);
             }
-            nextCached = null;
-            hasCached = false;
         }
     }
 }
