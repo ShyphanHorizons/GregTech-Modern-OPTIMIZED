@@ -106,35 +106,36 @@ public class TagExprFilter {
         private static class StringExpr extends MatchExpr {
 
             @Nullable
-            String value;
+            private final String value;
+            @Nullable
+            private final Pattern pattern;
 
             public StringExpr(@Nullable String value) {
+                if (value != null && !value.isEmpty() && !value.contains(":") && !value.startsWith("*")) {
+                    value = "c:" + value;
+                }
                 this.value = value;
+                this.pattern = value == null || value.isEmpty() || value.equals("$")
+                        ? null
+                        : Pattern.compile(quote(value));
             }
 
             @Override
             public boolean matches(Set<String> input) {
                 if (value == null || value.isEmpty()) return false;
-                if (value.equals("$") && input.isEmpty()) return true;
-                if (!value.contains(":") && !value.startsWith("*")) {
-                    value = "c:" + value;
-                }
+                if (value.equals("$")) return input.isEmpty();
 
-                String val = quote(value);
-                return input.stream().anyMatch(inp -> Pattern.matches(val, inp));
+                // Compile wildcard expressions once when parsing the filter, not once per tag match.
+                for (String tag : input) {
+                    if (pattern.matcher(tag).matches()) return true;
+                }
+                return false;
             }
 
-            private String quote(String str) {
-                if (str.contains("*")) {
-                    var idx = str.indexOf("*");
-                    if (idx == str.length() - 1) {
-                        return quote(str.substring(0, idx)) + ".*";
-                    } else {
-                        return quote(str.substring(0, idx)) + ".*" + quote(str.substring(idx + 1));
-                    }
-                }
-
-                return Pattern.quote(str);
+            private static String quote(String str) {
+                int wildcard = str.indexOf('*');
+                if (wildcard < 0) return Pattern.quote(str);
+                return quote(str.substring(0, wildcard)) + ".*" + quote(str.substring(wildcard + 1));
             }
         }
 
