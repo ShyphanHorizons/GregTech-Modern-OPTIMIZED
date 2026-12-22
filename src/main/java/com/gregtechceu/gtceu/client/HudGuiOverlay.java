@@ -29,6 +29,11 @@ import org.jetbrains.annotations.NotNull;
 @NoArgsConstructor
 public class HudGuiOverlay implements LayeredDraw.Layer {
 
+    private static final EquipmentSlot[] HUD_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+            EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND
+    };
+
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker tracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -56,10 +61,8 @@ public class HudGuiOverlay implements LayeredDraw.Layer {
     }
 
     private static boolean hasPotentialHudItem(Player player) {
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (slot.getType() == EquipmentSlot.Type.HAND || slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
-                if (isHudItem(player.getItemBySlot(slot))) return true;
-            }
+        for (EquipmentSlot slot : HUD_SLOTS) {
+            if (isHudItem(player.getItemBySlot(slot))) return true;
         }
         return false;
     }
