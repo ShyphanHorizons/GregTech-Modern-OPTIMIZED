@@ -113,9 +113,7 @@ public class TagExprFilter {
                     value = "c:" + value;
                 }
                 this.value = value;
-                this.pattern = value == null || value.isEmpty() || value.equals("$")
-                        ? null
-                        : Pattern.compile(quote(value));
+                this.pattern = value == null || value.isEmpty() || value.equals("$") ? null : Pattern.compile(quote(value));
             }
 
             @Override
