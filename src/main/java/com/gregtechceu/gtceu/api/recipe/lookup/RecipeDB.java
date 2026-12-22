@@ -313,7 +313,9 @@ public final class RecipeDB {
                 SearchFrame frame = stack.peek();
 
                 if (frame.ingredientIndex >= ingredients.get(frame.index).size()) {
-                    reusableFrames.push(stack.pop());
+                    SearchFrame finished = stack.pop();
+                    finished.branch = null;
+                    reusableFrames.push(finished);
                     continue;
                 }
 
@@ -379,7 +381,9 @@ public final class RecipeDB {
 
         public void reset() {
             while (!stack.isEmpty()) {
-                reusableFrames.push(stack.pop());
+                SearchFrame finished = stack.pop();
+                finished.branch = null;
+                reusableFrames.push(finished);
             }
             for (int i = ingredients.size() - 1; i >= 0; i--) {
                 pushFrame(i, db.rootBranch);
