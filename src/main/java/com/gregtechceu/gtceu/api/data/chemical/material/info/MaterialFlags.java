@@ -19,10 +19,11 @@ public class MaterialFlags {
     }
 
     public void verify(Material material) {
-        flags.addAll(flags.stream()
-                .map(f -> f.verifyFlag(material))
-                .flatMap(Collection::stream)
-                .collect(Collectors.toSet()));
+        Set<MaterialFlag> verifiedFlags = new HashSet<>();
+        for (MaterialFlag flag : flags) {
+            verifiedFlags.addAll(flag.verifyFlag(material));
+        }
+        flags.addAll(verifiedFlags);
     }
 
     public boolean hasFlag(MaterialFlag flag) {
