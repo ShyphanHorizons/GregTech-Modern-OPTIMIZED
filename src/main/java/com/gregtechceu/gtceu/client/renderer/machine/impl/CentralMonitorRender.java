@@ -73,7 +73,7 @@ public class CentralMonitorRender extends DynamicRender<CentralMonitorMachine, C
 
     @Override
     public boolean shouldRender(CentralMonitorMachine machine, Vec3 cameraPos) {
-        return machine.isFormed();
+        return machine.isFormed() && machine.getRecipeLogic().isWorking();
     }
 
     @Override
