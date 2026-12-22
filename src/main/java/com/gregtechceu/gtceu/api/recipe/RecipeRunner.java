@@ -120,15 +120,14 @@ public class RecipeRunner {
 
     private ActionResult handleContents() {
         if (recipeContents.isEmpty()) return ActionResult.SUCCESS;
-        if (!capabilityProxies.containsKey(io)) {
+        List<RecipeHandlerList> handlers = capabilityProxies.get(io);
+        if (handlers == null) {
             return ActionResult.fail(
                     Component.translatable("gui.gtceu.recipe.no_capabilities")
                             .append(Component.literal(": "))
                             .append(Component.translatable(io.getTooltip())),
                     null, io);
         }
-
-        List<RecipeHandlerList> handlers = capabilityProxies.getOrDefault(io, Collections.emptyList());
         // Only sort for non-tick outputs
         if (!isTick && io.support(IO.OUT)) {
             handlers.sort(RecipeHandlerList.COMPARATOR.reversed());
