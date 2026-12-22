@@ -340,8 +340,8 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
             quads.addAll(multiPart.getMachineQuads(definition, renderState, blockState,
                     side, rand, modelData, renderType));
         }
-        if (modelsByState.containsKey(renderState)) {
-            BakedModel model = modelsByState.get(renderState);
+        BakedModel model = modelsByState.get(renderState);
+        if (model != null) {
             if (renderType == null || blockState == null ||
                     model.getRenderTypes(blockState, rand, modelData).contains(renderType)) {
                 quads.addAll(model.getQuads(blockState, side, rand, modelData, renderType));
@@ -393,7 +393,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                                                 ModelData modelData, @Nullable RenderType renderType) {
         var overrides = controllerModel.textureOverrides;
 
-        List<BakedQuad> renderQuads = new LinkedList<>();
+        List<BakedQuad> renderQuads = new ArrayList<>();
         for (var render : controllerModel.getDynamicRenders()) {
             if (render instanceof IControllerModelRenderer controllerRenderer) {
                 controllerRenderer.renderPartModel(renderQuads, controller, part, frontFacing, side,
