@@ -122,7 +122,7 @@ public class OreProperty implements IMaterialProperty {
 
     @SafeVarargs
     public final void setSeparatedInto(Holder<Material>... materials) {
-        separatedInto = HolderSet.direct(Arrays.asList(materials));
+        separatedInto = HolderSet.direct(new ArrayList<>(Arrays.asList(materials)));
     }
 
     public HolderSet<Material> getOreByProducts() {
