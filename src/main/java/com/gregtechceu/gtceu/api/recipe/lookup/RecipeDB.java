@@ -366,9 +366,6 @@ public final class RecipeDB {
             return nextCached;
         }
 
-        /**
-         * Reset the iterator
-         */
         private void pushFrame(int index, Branch branch) {
             SearchFrame frame = reusableFrames.pollFirst();
             if (frame == null) {
@@ -379,6 +376,9 @@ public final class RecipeDB {
             stack.push(frame);
         }
 
+        /**
+         * Reset the iterator.
+         */
         public void reset() {
             while (!stack.isEmpty()) {
                 SearchFrame finished = stack.pop();
