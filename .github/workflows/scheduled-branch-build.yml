@@ -1,6 +1,12 @@
 name: One-shot scheduled optimization branch build
 
 on:
+  push:
+    branches:
+      - '1.20.1'
+    paths:
+      - '.github/workflows/scheduled-branch-build.yml'
+  workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
 
