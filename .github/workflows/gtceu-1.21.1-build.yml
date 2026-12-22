@@ -32,25 +32,42 @@ jobs:
           ref: perf/8.0.0-rendering-optimizations
       - name: Build
         run: ./gradlew assemble
-      - name: Verify produced JAR metadata
+      - name: Verify produced mod JAR metadata
         shell: bash
         run: |
           shopt -s nullglob
           jars=(build/libs/*.jar)
           test "${#jars[@]}" -gt 0
+          mod_jars=()
           for jar in "${jars[@]}"; do
-            unzip -p "$jar" META-INF/mods.toml | grep -q '1.21.1'
+            metadata=""
+            if unzip -Z1 "$jar" | grep -qx 'META-INF/neoforge.mods.toml'; then
+              metadata='META-INF/neoforge.mods.toml'
+            elif unzip -Z1 "$jar" | grep -qx 'META-INF/mods.toml'; then
+              metadata='META-INF/mods.toml'
+            else
+              echo "Skipping non-mod archive: $jar"
+              continue
+            fi
+            unzip -p "$jar" "$metadata" | grep -q '1.21.1'
+            mod_jars+=("$jar")
           done
-      - name: Rename JARs
+          test "${#mod_jars[@]}" -gt 0
+          printf 'Verified mod JAR: %s\\n' "${mod_jars[@]}"
+      - name: Rename verified mod JARs
+        shell: bash
         run: |
           shopt -s nullglob
           for file in build/libs/*.jar; do
-            mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
+            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoForge\\.)?mods.toml
+; then
+              mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
+            fi
           done
-      - name: Upload 1.21.1 JARs
+      - name: Upload verified 1.21.1 mod JARs
         uses: actions/upload-artifact@v4
         with:
           name: GTCEu-8.0.0-optimized-MC1.21.1
-          path: build/libs/*.jar
+          path: build/libs/*-MC1.21.1-${{ github.run_number }}.jar
           if-no-files-found: error
           retention-days: 30
