@@ -5,8 +5,8 @@ import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.block.MaterialPipeBlock;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
-import com.gregtechceu.gtceu.api.item.datacomponents.AoESymmetrical;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
+import com.gregtechceu.gtceu.api.item.tool.aoe.AoESymmetrical;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SteamMachine;
 import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
@@ -15,13 +15,9 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.BlockDestructionProgress;
@@ -35,13 +31,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 
-import com.llamalad7.mixinextras.expression.Definition;
-import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -56,7 +49,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.SortedSet;
+import java.util.*;
 
 @Mixin(value = LevelRenderer.class, priority = 500)
 public abstract class LevelRendererMixin {
@@ -76,22 +69,15 @@ public abstract class LevelRendererMixin {
     @Shadow
     private @Nullable ClientLevel level;
 
-    @Definition(id = "long2ObjectEntrySet",
-                method = "Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;long2ObjectEntrySet()Lit/unimi/dsi/fastutil/objects/ObjectSet;",
-                remap = false)
-    @Definition(id = "destructionProgress", field = "destructionProgress")
-    @Expression("this.destructionProgress.long2ObjectEntrySet()")
-    @Inject(method = "renderLevel", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private void renderLevel(DeltaTracker partialTick, boolean renderBlockOutline, Camera camera,
-                             GameRenderer gameRenderer, LightTexture lightTexture,
-                             Matrix4f frustumMatrix, Matrix4f projectionMatrix,
-                             CallbackInfo ci,
-                             @Local(ordinal = 0) PoseStack poseStack) {
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void renderLevel(PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline,
+                             Camera camera, GameRenderer gameRenderer, LightTexture lightTexture,
+                             Matrix4f projectionMatrix, CallbackInfo ci) {
         if (minecraft.player == null || level == null) return;
 
         ItemStack mainHandItem = minecraft.player.getMainHandItem();
         if (minecraft.player.isShiftKeyDown() ||
-                !ToolHelper.hasBehaviorsComponent(mainHandItem) ||
+                !ToolHelper.hasBehaviorsTag(mainHandItem) ||
                 !(minecraft.hitResult instanceof BlockHitResult hitResult)) {
             return;
         }
@@ -121,10 +107,10 @@ public abstract class LevelRendererMixin {
             VertexConsumer breakProgressDecal = new SheetedDecalTextureGenerator(
                     this.renderBuffers.crumblingBufferSource()
                             .getBuffer(ModelBakery.DESTROY_TYPES.get(progress.getProgress())),
-                    last, 1.0f);
-            ModelData modelData = level.getModelData(pos);
+                    last.pose(), last.normal(), 1.0f);
+            ModelData modelData = level.getModelDataManager().getAt(pos);
             this.minecraft.getBlockRenderer().renderBreakingTexture(level.getBlockState(pos), pos,
-                    level, poseStack, breakProgressDecal, modelData);
+                    level, poseStack, breakProgressDecal, modelData != null ? modelData : ModelData.EMPTY);
             poseStack.popPose();
         }
 
@@ -144,12 +130,15 @@ public abstract class LevelRendererMixin {
     private void gtceu$handleAOEOutline(LevelRenderer instance, PoseStack poseStack, VertexConsumer consumer,
                                         Entity entity, double camX, double camY, double camZ,
                                         BlockPos pos, BlockState state, Operation<Void> original) {
-        if (minecraft.player == null || level == null) return;
+        if (minecraft.player == null || level == null) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+            return;
+        }
 
         ItemStack mainHandItem = minecraft.player.getMainHandItem();
 
         if (state.isAir() || minecraft.player.isShiftKeyDown() || !level.isInWorldBounds(pos) ||
-                !mainHandItem.isCorrectToolForDrops(state) || !ToolHelper.hasBehaviorsComponent(mainHandItem) ||
+                !mainHandItem.isCorrectToolForDrops(state) || !ToolHelper.hasBehaviorsTag(mainHandItem) ||
                 !(minecraft.hitResult instanceof BlockHitResult hitResult)) {
             gtceu$renderContextAwareOutline(instance, poseStack, consumer, entity, camX, camY, camZ,
                     pos, state, original);
@@ -180,44 +169,64 @@ public abstract class LevelRendererMixin {
                                                  BlockPos pos, BlockState state, Operation<Void> original) {
         assert level != null;
         var rendererCfg = ConfigHolder.INSTANCE.client.renderer;
+
+        // Preserve vanilla behavior and avoid all GregTech-specific lookups when these effects are disabled.
+        if (!rendererCfg.coloredMaterialBlockOutline &&
+                !rendererCfg.coloredTieredMachineOutline &&
+                !rendererCfg.coloredWireOutline) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+            return;
+        }
+
         int rgb = 0;
         boolean renderColoredOutline = false;
 
-        // spotless:off
-        MaterialEntry materialEntry = ChemicalHelper.getMaterialEntry(state.getBlock());
-        if (rendererCfg.coloredMaterialBlockOutline && materialEntry != null) {
-            renderColoredOutline = true;
-            rgb = materialEntry.material().getMaterialRGB();
-        } else if (rendererCfg.coloredTieredMachineOutline) {
-                if (level.getBlockEntity(pos) instanceof SteamMachine steam) {
-                    renderColoredOutline = true;
-                    rgb = steam.isHighPressure() ? GTValues.VC_HP_STEAM : GTValues.VC_LP_STEAM;
-                } else if (level.getBlockEntity(pos) instanceof ITieredMachine tiered) {
-                    renderColoredOutline = true;
-                    rgb = GTValues.VCM[tiered.getTier()];
-                }
-        } else if (rendererCfg.coloredWireOutline && level.getBlockEntity(pos) instanceof IPipeNode<?, ?> pipe) {
-            renderColoredOutline = true;
-            if (pipe.getFrameMaterial() != null) {
-                rgb = pipe.getFrameMaterial().getMaterialRGB();
-            } else if (pipe instanceof CableBlockEntity cable) {
-                rgb = GTValues.VCM[GTUtil.getTierByVoltage(cable.getNodeData().getVoltage())];
-            } else if (state.getBlock() instanceof MaterialPipeBlock<?,?,?> materialPipe) {
-                rgb = materialPipe.material.getMaterialRGB();
+        if (rendererCfg.coloredMaterialBlockOutline) {
+            MaterialEntry materialEntry = ChemicalHelper.getMaterialEntry(state.getBlock());
+            if (materialEntry != null) {
+                renderColoredOutline = true;
+                rgb = materialEntry.material().getMaterialRGB();
             }
         }
-        // spotless:on
-        VoxelShape blockShape = state.getShape(level, pos, CollisionContext.of(entity));
 
-        if (renderColoredOutline) {
-            float red = FastColor.ARGB32.red(rgb) / 255f;
-            float green = FastColor.ARGB32.green(rgb) / 255f;
-            float blue = FastColor.ARGB32.blue(rgb) / 255f;
-            renderShape(poseStack, consumer, blockShape,
-                    pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ,
-                    red, green, blue, 0.4f);
+        // Keep the original precedence: tiered-machine and wire coloring are fallback paths.
+        if (!renderColoredOutline && rendererCfg.coloredTieredMachineOutline) {
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof SteamMachine steam) {
+                renderColoredOutline = true;
+                rgb = steam.isHighPressure() ? GTValues.VC_HP_STEAM : GTValues.VC_LP_STEAM;
+            } else if (blockEntity instanceof ITieredMachine tiered) {
+                renderColoredOutline = true;
+                rgb = GTValues.VCM[tiered.getTier()];
+            }
+        }
+
+        if (!renderColoredOutline && rendererCfg.coloredWireOutline) {
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof IPipeNode<?, ?> pipe) {
+                renderColoredOutline = true;
+                if (pipe.getFrameMaterial() != null) {
+                    rgb = pipe.getFrameMaterial().getMaterialRGB();
+                } else if (pipe instanceof CableBlockEntity cable) {
+                    rgb = GTValues.VCM[GTUtil.getTierByVoltage(cable.getNodeData().getVoltage())];
+                } else if (state.getBlock() instanceof MaterialPipeBlock<?, ?, ?> materialPipe) {
+                    rgb = materialPipe.material.getMaterialRGB();
+                }
+            }
+        }
+
+        if (!renderColoredOutline) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
             return;
         }
-        original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+
+        // Only ask the block for its outline shape when the custom colored outline will be drawn.
+        VoxelShape blockShape = state.getShape(level, pos, CollisionContext.of(entity));
+        float red = FastColor.ARGB32.red(rgb) / 255f;
+        float green = FastColor.ARGB32.green(rgb) / 255f;
+        float blue = FastColor.ARGB32.blue(rgb) / 255f;
+        renderShape(poseStack, consumer, blockShape,
+                pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ,
+                red, green, blue, 0.4f);
     }
 }
