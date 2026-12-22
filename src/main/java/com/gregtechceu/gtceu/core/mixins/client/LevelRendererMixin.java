@@ -190,7 +190,8 @@ public abstract class LevelRendererMixin {
         }
 
         // Keep the original precedence: tiered-machine and wire coloring are fallback paths.
-        if (!renderColoredOutline && rendererCfg.coloredTieredMachineOutline) {
+        boolean tieredOutlineBranch = !renderColoredOutline && rendererCfg.coloredTieredMachineOutline;
+        if (tieredOutlineBranch) {
             var blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof SteamMachine steam) {
                 renderColoredOutline = true;
@@ -201,7 +202,7 @@ public abstract class LevelRendererMixin {
             }
         }
 
-        if (!renderColoredOutline && rendererCfg.coloredWireOutline) {
+        if (!renderColoredOutline && !tieredOutlineBranch && rendererCfg.coloredWireOutline) {
             var blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof IPipeNode<?, ?> pipe) {
                 renderColoredOutline = true;
