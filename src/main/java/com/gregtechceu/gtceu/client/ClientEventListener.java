@@ -66,6 +66,11 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onRenderLevelStageEvent(RenderLevelStageEvent event) {
+        // Skip preview setup on render stages that have no active preview work.
+        if (!PatternPreviewRenderer.INSTANCE.isActive() &&
+                event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+            return;
+        }
         Camera camera = event.getCamera();
         PoseStack poseStack = event.getPoseStack();
         float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
