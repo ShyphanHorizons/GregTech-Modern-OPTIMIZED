@@ -122,7 +122,7 @@ public class OreProperty implements IMaterialProperty {
 
     @SafeVarargs
     public final void setSeparatedInto(Holder<Material>... materials) {
-        separatedInto = HolderSet.direct(Arrays.stream(materials).toList());
+        separatedInto = HolderSet.direct(new ArrayList<>(Arrays.asList(materials)));
     }
 
     public HolderSet<Material> getOreByProducts() {
@@ -156,8 +156,8 @@ public class OreProperty implements IMaterialProperty {
      */
     @SafeVarargs
     public final void addOreByProducts(@NotNull Holder<Material> @NotNull... materials) {
-        List<Holder<Material>> toAdd = new ArrayList<>(Arrays.stream(materials).toList());
-        if (oreByProducts != null) toAdd.addAll(oreByProducts.stream().toList());
+        List<Holder<Material>> toAdd = new ArrayList<>(Arrays.asList(materials));
+        if (oreByProducts != null) oreByProducts.forEach(toAdd::add);
         oreByProducts = HolderSet.direct(toAdd);
     }
 

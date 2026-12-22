@@ -762,7 +762,11 @@ public class MaterialBuilder {
     @SafeVarargs
     public final MaterialBuilder ignoredTagPrefixes(Holder<TagPrefix>... prefixes) {
         List<Holder<TagPrefix>> ignored = new ArrayList<>(Arrays.asList(prefixes));
-        if (ignoredTagPrefixes != null) ignored.addAll(this.ignoredTagPrefixes.stream().toList());
+        if (ignoredTagPrefixes != null) {
+            for (Holder<TagPrefix> ignoredPrefix : this.ignoredTagPrefixes) {
+                ignored.add(ignoredPrefix);
+            }
+        }
         ignoredTagPrefixes = HolderSet.direct(ignored);
         return this;
     }

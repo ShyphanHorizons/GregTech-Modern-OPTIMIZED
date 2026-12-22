@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.utils;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -9,10 +7,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public class TagExprFilter {
 
@@ -106,35 +104,36 @@ public class TagExprFilter {
         private static class StringExpr extends MatchExpr {
 
             @Nullable
-            String value;
+            private final String value;
+            @Nullable
+            private final Pattern pattern;
 
             public StringExpr(@Nullable String value) {
+                if (value != null && !value.isEmpty() && !value.contains(":") && !value.startsWith("*")) {
+                    value = "c:" + value;
+                }
                 this.value = value;
+                this.pattern = value == null || value.isEmpty() || value.equals("$")
+                        ? null
+                        : Pattern.compile(quote(value));
             }
 
             @Override
             public boolean matches(Set<String> input) {
                 if (value == null || value.isEmpty()) return false;
-                if (value.equals("$") && input.isEmpty()) return true;
-                if (!value.contains(":") && !value.startsWith("*")) {
-                    value = "c:" + value;
-                }
+                if (value.equals("$")) return input.isEmpty();
 
-                String val = quote(value);
-                return input.stream().anyMatch(inp -> Pattern.matches(val, inp));
+                // Compile wildcard expressions once when parsing the filter, not once per tag match.
+                for (String tag : input) {
+                    if (pattern.matcher(tag).matches()) return true;
+                }
+                return false;
             }
 
-            private String quote(String str) {
-                if (str.contains("*")) {
-                    var idx = str.indexOf("*");
-                    if (idx == str.length() - 1) {
-                        return quote(str.substring(0, idx)) + ".*";
-                    } else {
-                        return quote(str.substring(0, idx)) + ".*" + quote(str.substring(idx + 1));
-                    }
-                }
-
-                return Pattern.quote(str);
+            private static String quote(String str) {
+                int wildcard = str.indexOf('*');
+                if (wildcard < 0) return Pattern.quote(str);
+                return quote(str.substring(0, wildcard)) + ".*" + quote(str.substring(wildcard + 1));
             }
         }
 
@@ -301,21 +300,17 @@ public class TagExprFilter {
      * @return if any of the item's tags matches the rules
      */
     public static boolean tagsMatch(@Nullable TagExprParser.MatchExpr expr, ItemStack stack) {
-        Set<String> tags = stack.getTags()
-                .map(TagKey::location)
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toSet());
-
-        return expr != null && expr.matches(tags);
+        if (expr == null) return false;
+        Set<String> tags = new HashSet<>();
+        stack.getTags().forEach(tag -> tags.add(tag.location().toString()));
+        return expr.matches(tags);
     }
 
     public static boolean tagsMatch(@Nullable TagExprParser.MatchExpr expr, FluidStack stack) {
-        Set<String> tags = stack.getFluid().defaultFluidState().getTags()
-                .map(TagKey::location)
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toSet());
-
-        return expr != null && expr.matches(tags);
+        if (expr == null) return false;
+        Set<String> tags = new HashSet<>();
+        stack.getFluid().defaultFluidState().getTags().forEach(tag -> tags.add(tag.location().toString()));
+        return expr.matches(tags);
     }
 
     public static String tagInputValidator(String input) {

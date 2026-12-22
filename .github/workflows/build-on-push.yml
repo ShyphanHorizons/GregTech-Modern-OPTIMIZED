@@ -1,7 +1,11 @@
 name: Build pull request on push
 
 on:
+  push:
+    branches:
+      - perf/8.0.0-rendering-optimizations
   pull_request:
+    types: [opened, synchronize, reopened]
     paths: ['**']
 
 # Cancel previous jobs if PR gets another push
@@ -13,7 +17,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VERSION_SUFFIX: "PR-${{ github.event.number }}"
+      VERSION_SUFFIX: "PR-${{ github.event.pull_request.number || github.run_number }}"
     steps:
       - uses: actions/checkout@v4
       - name: Check Path Filter

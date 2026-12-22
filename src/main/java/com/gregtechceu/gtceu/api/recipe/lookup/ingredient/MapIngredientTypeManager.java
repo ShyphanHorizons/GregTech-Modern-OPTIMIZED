@@ -26,6 +26,12 @@ public final class MapIngredientTypeManager {
     // spotless:off
     private static final Map<Class<?>, List<? extends MapIngredientFunction<?>>> ingredientFunctions = new ConcurrentHashMap<>(7);
     private static final Map<MapIngredientFunction<?>, Class<?>> ingredientTypes = new ConcurrentHashMap<>(7);
+    // Ingredient class hierarchies are stable after addon setup. Cache resolved
+    // conversion functions and invalidate them when addons register a new type.
+    private static final Map<TypeLookup, List<? extends MapIngredientFunction<?>>> resolvedTypes =
+            new ConcurrentHashMap<>(32);
+
+    private record TypeLookup(Class<?> objectClass, Class<?> stopAt) {}
     // spotless:on
 
     public static <T> void registerMapIngredient(Class<T> ingredientClass,
@@ -35,6 +41,7 @@ public final class MapIngredientTypeManager {
                 ingredientClass, $ -> new ArrayList<>());
         list.add(function);
         ingredientTypes.put(function, ingredientClass);
+        resolvedTypes.clear();
     }
 
     @NotNull
@@ -63,13 +70,18 @@ public final class MapIngredientTypeManager {
         Preconditions.checkArgument(stopAt.isAssignableFrom(objClass),
                 "stopAt must be a superclass of %s", objClass);
 
+        return (List<? extends MapIngredientFunction<? super T>>) (List<?>) resolvedTypes.computeIfAbsent(
+                new TypeLookup(objClass, stopAt), lookup -> resolveTypes(lookup.objectClass(), lookup.stopAt()));
+    }
+
+    private static List<? extends MapIngredientFunction<?>> resolveTypes(Class<?> objClass, Class<?> stopAt) {
         var types = ingredientFunctions.get(objClass);
-        if (types == null && objClass != stopAt) {
-            Class<? super T> superclass = objClass.getSuperclass();
-            if (superclass == null || superclass == stopAt) return Collections.emptyList();
-            return getTypesForClass(superclass, stopAt);
-        }
-        return (List<MapIngredientFunction<T>>) types;
+        if (types != null) return List.copyOf(types);
+        if (objClass == stopAt) return Collections.emptyList();
+
+        Class<?> superclass = objClass.getSuperclass();
+        if (superclass == null || superclass == stopAt) return Collections.emptyList();
+        return resolveTypes(superclass, stopAt);
     }
 
     private static <T> @Nullable List<AbstractMapIngredient> getDefaultIngredients(T object, RecipeCapability<?> cap,

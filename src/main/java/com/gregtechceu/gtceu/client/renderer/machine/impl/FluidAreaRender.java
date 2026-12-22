@@ -78,7 +78,9 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
 
     @Override
     public boolean shouldRender(WorkableMultiblockMachine machine, Vec3 cameraPos) {
-        return machine.getTrait(MultiblockFluidRendererTrait.class) != null;
+        if (!ConfigHolder.INSTANCE.client.renderer.renderFluids || !machine.isFormed()) return false;
+        var trait = machine.getTrait(MultiblockFluidRendererTrait.class);
+        return trait != null && !trait.getFluidOffsets().isEmpty();
     }
 
     @Override
@@ -140,9 +142,25 @@ public class FluidAreaRender extends DynamicRender<WorkableMultiblockMachine, Fl
         var trait = machine.getTrait(MultiblockFluidRendererTrait.class);
         if (trait == null) return box;
         var offsets = trait.getFluidOffsets();
+        if (offsets.isEmpty()) return box.inflate(getViewDistance());
+
+        double minX = box.minX;
+        double minY = box.minY;
+        double minZ = box.minZ;
+        double maxX = box.maxX;
+        double maxY = box.maxY;
+        double maxZ = box.maxZ;
         for (var offset : offsets) {
-            box = box.minmax(new AABB(offset));
+            int x = offset.getX();
+            int y = offset.getY();
+            int z = offset.getZ();
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            minZ = Math.min(minZ, z);
+            maxX = Math.max(maxX, x + 1.0);
+            maxY = Math.max(maxY, y + 1.0);
+            maxZ = Math.max(maxZ, z + 1.0);
         }
-        return box.inflate(getViewDistance());
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(getViewDistance());
     }
 }

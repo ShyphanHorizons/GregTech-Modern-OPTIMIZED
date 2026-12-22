@@ -144,7 +144,10 @@ public abstract class LevelRendererMixin {
     private void gtceu$handleAOEOutline(LevelRenderer instance, PoseStack poseStack, VertexConsumer consumer,
                                         Entity entity, double camX, double camY, double camZ,
                                         BlockPos pos, BlockState state, Operation<Void> original) {
-        if (minecraft.player == null || level == null) return;
+        if (minecraft.player == null || level == null) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+            return;
+        }
 
         ItemStack mainHandItem = minecraft.player.getMainHandItem();
 
@@ -158,18 +161,9 @@ public abstract class LevelRendererMixin {
 
         UseOnContext context = new UseOnContext(minecraft.player, InteractionHand.MAIN_HAND, hitResult);
         var blocks = ToolHelper.getHarvestableBlocks(ToolHelper.getAoEDefinition(mainHandItem), context);
-        blocks.sort((o1, o2) -> {
-            if (level.getBlockState(o1).getBlock() instanceof MaterialBlock) {
-                if (level.getBlockState(o2).getBlock() instanceof MaterialBlock) {
-                    return 0;
-                }
-                return 1;
-            }
-            if (level.getBlockState(o2).getBlock() instanceof MaterialBlock) {
-                return -1;
-            }
-            return 0;
-        });
+        // Stable sort with one block-state lookup per comparator invocation instead of up to three.
+        blocks.sort(java.util.Comparator.comparing(
+                blockPos -> !(level.getBlockState(blockPos).getBlock() instanceof MaterialBlock)));
         blocks.forEach(blockPos -> gtceu$renderContextAwareOutline(instance, poseStack, consumer, entity,
                 camX, camY, camZ, blockPos, level.getBlockState(blockPos), original));
     }
@@ -180,44 +174,60 @@ public abstract class LevelRendererMixin {
                                                  BlockPos pos, BlockState state, Operation<Void> original) {
         assert level != null;
         var rendererCfg = ConfigHolder.INSTANCE.client.renderer;
+        // Fast path: when custom outline colors are disabled, keep vanilla's renderer untouched.
+        if (!rendererCfg.coloredMaterialBlockOutline &&
+                !rendererCfg.coloredTieredMachineOutline &&
+                !rendererCfg.coloredWireOutline) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+            return;
+        }
+
         int rgb = 0;
         boolean renderColoredOutline = false;
 
-        // spotless:off
-        MaterialEntry materialEntry = ChemicalHelper.getMaterialEntry(state.getBlock());
+        // Avoid the material registry lookup unless material coloring is enabled.
+        MaterialEntry materialEntry = rendererCfg.coloredMaterialBlockOutline
+                ? ChemicalHelper.getMaterialEntry(state.getBlock())
+                : null;
         if (rendererCfg.coloredMaterialBlockOutline && materialEntry != null) {
             renderColoredOutline = true;
             rgb = materialEntry.material().getMaterialRGB();
         } else if (rendererCfg.coloredTieredMachineOutline) {
-                if (level.getBlockEntity(pos) instanceof SteamMachine steam) {
-                    renderColoredOutline = true;
-                    rgb = steam.isHighPressure() ? GTValues.VC_HP_STEAM : GTValues.VC_LP_STEAM;
-                } else if (level.getBlockEntity(pos) instanceof ITieredMachine tiered) {
-                    renderColoredOutline = true;
-                    rgb = GTValues.VCM[tiered.getTier()];
+            // Preserve the original fallback order, but query the block entity only once.
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof SteamMachine steam) {
+                renderColoredOutline = true;
+                rgb = steam.isHighPressure() ? GTValues.VC_HP_STEAM : GTValues.VC_LP_STEAM;
+            } else if (blockEntity instanceof ITieredMachine tiered) {
+                renderColoredOutline = true;
+                rgb = GTValues.VCM[tiered.getTier()];
+            }
+        } else if (rendererCfg.coloredWireOutline) {
+            var blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof IPipeNode<?, ?> pipe) {
+                renderColoredOutline = true;
+                if (pipe.getFrameMaterial() != null) {
+                    rgb = pipe.getFrameMaterial().getMaterialRGB();
+                } else if (pipe instanceof CableBlockEntity cable) {
+                    rgb = GTValues.VCM[GTUtil.getTierByVoltage(cable.getNodeData().getVoltage())];
+                } else if (state.getBlock() instanceof MaterialPipeBlock<?, ?, ?> materialPipe) {
+                    rgb = materialPipe.material.getMaterialRGB();
                 }
-        } else if (rendererCfg.coloredWireOutline && level.getBlockEntity(pos) instanceof IPipeNode<?, ?> pipe) {
-            renderColoredOutline = true;
-            if (pipe.getFrameMaterial() != null) {
-                rgb = pipe.getFrameMaterial().getMaterialRGB();
-            } else if (pipe instanceof CableBlockEntity cable) {
-                rgb = GTValues.VCM[GTUtil.getTierByVoltage(cable.getNodeData().getVoltage())];
-            } else if (state.getBlock() instanceof MaterialPipeBlock<?,?,?> materialPipe) {
-                rgb = materialPipe.material.getMaterialRGB();
             }
         }
-        // spotless:on
-        VoxelShape blockShape = state.getShape(level, pos, CollisionContext.of(entity));
 
-        if (renderColoredOutline) {
-            float red = FastColor.ARGB32.red(rgb) / 255f;
-            float green = FastColor.ARGB32.green(rgb) / 255f;
-            float blue = FastColor.ARGB32.blue(rgb) / 255f;
-            renderShape(poseStack, consumer, blockShape,
-                    pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ,
-                    red, green, blue, 0.4f);
+        if (!renderColoredOutline) {
+            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
             return;
         }
-        original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+
+        // Shape calculation is comparatively expensive and is needed only for a colored outline.
+        VoxelShape blockShape = state.getShape(level, pos, CollisionContext.of(entity));
+        float red = FastColor.ARGB32.red(rgb) / 255f;
+        float green = FastColor.ARGB32.green(rgb) / 255f;
+        float blue = FastColor.ARGB32.blue(rgb) / 255f;
+        renderShape(poseStack, consumer, blockShape,
+                pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ,
+                red, green, blue, 0.4f);
     }
 }

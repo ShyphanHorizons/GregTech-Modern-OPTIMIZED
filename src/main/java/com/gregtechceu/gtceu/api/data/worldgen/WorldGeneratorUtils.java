@@ -47,7 +47,8 @@ public class WorldGeneratorUtils {
         }
 
         private List<WeightedVein> getEntry(Holder<Biome> biome) {
-            if (biomeVeins.containsKey(biome)) return biomeVeins.get(biome);
+            List<WeightedVein> cached = biomeVeins.get(biome);
+            if (cached != null) return cached;
             var biomeVeins = worldVeins.stream()
                     .filter(vein -> vein.value().isForBiome(biome))
                     .map(vein -> new WeightedVein(vein, vein.value().weightForBiome(biome)))

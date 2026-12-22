@@ -47,7 +47,8 @@ public class CentralMonitorRender extends DynamicRender<CentralMonitorMachine, C
 
         if (machine.getRecipeLogic().isWorking()) {
             for (MonitorGroup group : machine.getMonitorGroups()) {
-                ItemStack itemStack = group.getItemStackHandler().getStackInSlot(0);
+                var itemHandler = group.getItemStackHandler();
+                ItemStack itemStack = itemHandler.getStackInSlot(0);
                 if (!(itemStack.getItem() instanceof ComponentItem item)) {
                     continue;
                 }
@@ -56,7 +57,7 @@ public class CentralMonitorRender extends DynamicRender<CentralMonitorMachine, C
                         continue;
                     }
                     poseStack.pushPose();
-                    module.getRenderer(group.getItemStackHandler().getStackInSlot(0), machine, group)
+                    module.getRenderer(itemStack, machine, group)
                             .render(machine, group, partialTick, poseStack, buffer, packedLight, packedOverlay);
                     poseStack.popPose();
                 }
@@ -72,7 +73,7 @@ public class CentralMonitorRender extends DynamicRender<CentralMonitorMachine, C
 
     @Override
     public boolean shouldRender(CentralMonitorMachine machine, Vec3 cameraPos) {
-        return machine.isFormed();
+        return machine.isFormed() && machine.getRecipeLogic().isWorking();
     }
 
     @Override

@@ -272,6 +272,10 @@ public final class RecipeDB {
         Branch branch;       // branch in the recipe DB
 
         public SearchFrame(int index, Branch branch) {
+            reset(index, branch);
+        }
+
+        void reset(int index, Branch branch) {
             this.index = index;
             this.ingredientIndex = 0;
             this.branch = branch;
@@ -285,6 +289,7 @@ public final class RecipeDB {
         private final @NotNull Predicate<GTRecipe> predicate;
 
         private final Deque<SearchFrame> stack = new ArrayDeque<>();
+        private final Deque<SearchFrame> reusableFrames = new ArrayDeque<>();
 
         private @Nullable GTRecipe nextCached = null;
         private boolean hasCached = false;
@@ -298,7 +303,7 @@ public final class RecipeDB {
             this.predicate = predicate;
 
             for (int i = ingredients.size() - 1; i >= 0; i--) {
-                stack.push(new SearchFrame(i, db.rootBranch));
+                pushFrame(i, db.rootBranch);
             }
         }
 
@@ -308,7 +313,9 @@ public final class RecipeDB {
                 SearchFrame frame = stack.peek();
 
                 if (frame.ingredientIndex >= ingredients.get(frame.index).size()) {
-                    stack.pop();
+                    SearchFrame finished = stack.pop();
+                    finished.branch = null;
+                    reusableFrames.push(finished);
                     continue;
                 }
 
@@ -331,11 +338,12 @@ public final class RecipeDB {
                 }
 
                 // Option 2: It's a branch, dive deeper
-                result.ifRight(b -> {
+                if (result.right().isPresent()) {
+                    Branch child = result.right().get();
                     for (int j = ingredients.size() - 1; j >= 0; j--) {
-                        stack.push(new SearchFrame(j, b));
+                        pushFrame(j, child);
                     }
-                });
+                }
             }
 
             return null; // no more recipes
@@ -358,13 +366,27 @@ public final class RecipeDB {
             return nextCached;
         }
 
+        private void pushFrame(int index, Branch branch) {
+            SearchFrame frame = reusableFrames.pollFirst();
+            if (frame == null) {
+                frame = new SearchFrame(index, branch);
+            } else {
+                frame.reset(index, branch);
+            }
+            stack.push(frame);
+        }
+
         /**
-         * Reset the iterator
+         * Reset the iterator.
          */
         public void reset() {
-            stack.clear();
+            while (!stack.isEmpty()) {
+                SearchFrame finished = stack.pop();
+                finished.branch = null;
+                reusableFrames.push(finished);
+            }
             for (int i = ingredients.size() - 1; i >= 0; i--) {
-                stack.push(new SearchFrame(i, db.rootBranch));
+                pushFrame(i, db.rootBranch);
             }
         }
     }

@@ -163,9 +163,11 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
 
         if (multiPart != null) {
             return multiPart.getParticleIcon(renderState, modelData);
-        } else if (modelsByState.containsKey(renderState)) {
-            return modelsByState.get(renderState).getParticleIcon(modelData);
         } else {
+            BakedModel stateModel = modelsByState.get(renderState);
+            if (stateModel != null) {
+                return stateModel.getParticleIcon(modelData);
+            }
             return super.getParticleIcon(modelData);
         }
     }
@@ -184,8 +186,9 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         if (multiPart != null) {
             multiPart.addMachineModelData(renderState, level, pos, state, modelData, builder);
         }
-        if (modelsByState.containsKey(renderState)) {
-            ModelData data = modelsByState.get(renderState).getModelData(level, pos, state, modelData);
+        var stateModel = modelsByState.get(renderState);
+        if (stateModel != null) {
+            ModelData data = stateModel.getModelData(level, pos, state, modelData);
             for (ModelProperty key : data.getProperties()) {
                 builder.with(key, data.get(key));
             }
@@ -218,20 +221,20 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
         MetaMachine machine = (level == null || pos == null) ? null : MetaMachine.getMachine(level, pos);
         MachineRenderState renderState = machine != null ? machine.getRenderState() : definition.defaultRenderState();
 
-        Set<ChunkRenderTypeSet> renderTypeSets = new HashSet<>();
+        List<ChunkRenderTypeSet> renderTypeSets = new ArrayList<>(4);
         renderTypeSets.add(super.getRenderTypes(state, rand, modelData));
 
         if (multiPart != null) {
             renderTypeSets.add(multiPart.getRenderTypes(state, rand, modelData));
         }
-        if (modelsByState.containsKey(renderState)) {
-            renderTypeSets.add(modelsByState.get(renderState).getRenderTypes(state, rand, modelData));
+        var stateModel = modelsByState.get(renderState);
+        if (stateModel != null) {
+            renderTypeSets.add(stateModel.getRenderTypes(state, rand, modelData));
         }
 
         if (machine != null) {
-            var coverRenderTypes = ICoverableRenderer.super.getCoverRenderTypes(machine.getCoverContainer(),
-                    pos, level, rand, modelData);
-            renderTypeSets.add(coverRenderTypes);
+            renderTypeSets.add(ICoverableRenderer.super.getCoverRenderTypes(machine.getCoverContainer(),
+                    pos, level, rand, modelData));
         }
 
         return ChunkRenderTypeSet.union(renderTypeSets);
@@ -312,7 +315,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                                          @Nullable BlockPos pos, @Nullable BlockState blockState,
                                          @Nullable Direction side, RandomSource rand,
                                          ModelData modelData, @Nullable RenderType renderType) {
-        List<BakedQuad> quads = new LinkedList<>();
+        List<BakedQuad> quads = new ArrayList<>();
 
         MachineRenderState renderState = machine != null ? machine.getRenderState() : definition.defaultRenderState();
         renderBaseModel(quads, renderState, blockState, side, rand, modelData, renderType);
@@ -339,8 +342,8 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
             quads.addAll(multiPart.getMachineQuads(definition, renderState, blockState,
                     side, rand, modelData, renderType));
         }
-        if (modelsByState.containsKey(renderState)) {
-            BakedModel model = modelsByState.get(renderState);
+        BakedModel model = modelsByState.get(renderState);
+        if (model != null) {
             if (renderType == null || blockState == null ||
                     model.getRenderTypes(blockState, rand, modelData).contains(renderType)) {
                 quads.addAll(model.getQuads(blockState, side, rand, modelData, renderType));
@@ -392,7 +395,7 @@ public final class MachineModel extends BaseBakedModel implements ICoverableRend
                                                 ModelData modelData, @Nullable RenderType renderType) {
         var overrides = controllerModel.textureOverrides;
 
-        List<BakedQuad> renderQuads = new LinkedList<>();
+        List<BakedQuad> renderQuads = new ArrayList<>();
         for (var render : controllerModel.getDynamicRenders()) {
             if (render instanceof IControllerModelRenderer controllerRenderer) {
                 controllerRenderer.renderPartModel(renderQuads, controller, part, frontFacing, side,

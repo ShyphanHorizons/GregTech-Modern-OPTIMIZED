@@ -72,6 +72,12 @@ public class QuantumChestItemRender extends DynamicRender<QuantumChestMachine, Q
     }
 
     @Override
+    public boolean shouldRender(QuantumChestMachine machine, net.minecraft.world.phys.Vec3 cameraPos) {
+        return (!machine.getStored().isEmpty() || !machine.getLockedItem().isEmpty()) &&
+                super.shouldRender(machine, cameraPos);
+    }
+
+    @Override
     public void render(QuantumChestMachine machine, float partialTick, PoseStack poseStack, MultiBufferSource buffer,
                        int packedLight, int packedOverlay) {
         poseStack.pushPose();

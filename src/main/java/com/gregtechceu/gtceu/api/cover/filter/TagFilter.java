@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.common.mui.widgets.textfield.TextEditorWidget;
 import com.gregtechceu.gtceu.utils.TagExprFilter;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 import brachy.modularui.factory.GuiData;
@@ -16,14 +15,14 @@ import brachy.modularui.value.sync.StringSyncValue;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
-import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class TagFilter<T, S> extends Filter<T> {
@@ -31,7 +30,7 @@ public class TagFilter<T, S> extends Filter<T> {
     @Getter
     protected String filterString;
 
-    private final Object2BooleanMap<S> matchResultCache = new Object2BooleanOpenHashMap<>();
+    private final Object2ObjectMap<S, Boolean> matchResultCache = new Object2ObjectOpenHashMap<>();
 
     protected @Nullable TagExprFilter.TagExprParser.MatchExpr matchExpr;
     private final Function<T, S> tagHolderObject;
@@ -71,10 +70,8 @@ public class TagFilter<T, S> extends Filter<T> {
     }
 
     private boolean testTagExpr(T t) {
-        Set<String> tags = tagsSupplier.apply(t)
-                .map(TagKey::location)
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toSet());
+        Set<String> tags = new HashSet<>();
+        tagsSupplier.apply(t).forEach(tag -> tags.add(tag.location().toString()));
 
         if (matchExpr == null && !filterString.isEmpty()) {
             matchExpr = TagExprFilter.parseExpression(filterString);
@@ -88,9 +85,10 @@ public class TagFilter<T, S> extends Filter<T> {
         var tagHolder = tagHolderObject.apply(t);
 
         if (filterString.isEmpty()) return false;
-        if (matchResultCache.containsKey(tagHolder)) return matchResultCache.getOrDefault(tagHolder, false);
+        Boolean cachedResult = matchResultCache.get(tagHolder);
+        if (cachedResult != null) return cachedResult;
 
-        var result = testTagExpr(t);
+        boolean result = testTagExpr(t);
         matchResultCache.put(tagHolder, result);
         return result;
     }

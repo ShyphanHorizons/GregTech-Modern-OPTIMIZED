@@ -11,13 +11,10 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import lombok.Getter;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 /**
  * Used for caching ore veins between generated chunks.
@@ -74,18 +71,32 @@ public class OreGenCache {
      * The search radius depends on the largest registered vein size, as well as the relevant config options.
      */
     public List<GeneratedVein> consumeChunkVeins(WorldGenLevel level, ChunkGenerator generator, ChunkAccess chunk) {
-        return getSurroundingChunks(chunk.getPos(), OreVeinUtil.getMaxVeinSearchDistance()).flatMap(chunkPos -> {
-            try {
-                return generatedVeinsByOrigin
-                        .get(chunkPos,
-                                () -> oreGenerator.generateOres(level,
-                                        getOrCreateVeinMetadata(level, generator, chunkPos), chunkPos))
-                        .stream();
-            } catch (ExecutionException e) {
-                GTCEu.LOGGER.error("Cannot create vein in chunk {}", chunkPos, e);
-                return Stream.empty();
+        ChunkPos center = chunk.getPos();
+        int distance = OreVeinUtil.getMaxVeinSearchDistance();
+        int minX = center.x - distance;
+        int maxX = center.x + distance;
+        int minZ = center.z - distance;
+        int maxZ = center.z + distance;
+        List<GeneratedVein> result = new java.util.ArrayList<>();
+
+        // Preserve the original z-major, x-minor traversal order without allocating
+        // a stream pipeline and mutable counters for every queried chunk.
+        for (int z = minZ; z <= maxZ; z++) {
+            for (int x = minX; x <= maxX; x++) {
+                ChunkPos origin = new ChunkPos(x, z);
+                try {
+                    List<GeneratedVein> veins = generatedVeinsByOrigin.get(origin,
+                            () -> oreGenerator.generateOres(level,
+                                    getOrCreateVeinMetadata(level, generator, origin), origin));
+                    for (GeneratedVein vein : veins) {
+                        if (vein != null) result.add(vein);
+                    }
+                } catch (ExecutionException e) {
+                    GTCEu.LOGGER.error("Cannot create vein in chunk {}", origin, e);
+                }
             }
-        }).filter(Objects::nonNull).toList();
+        }
+        return result;
     }
 
     /**
@@ -96,41 +107,30 @@ public class OreGenCache {
      */
     public List<GeneratedIndicators> consumeChunkIndicators(WorldGenLevel level, ChunkGenerator generator,
                                                             ChunkAccess chunk) {
-        return getSurroundingChunks(chunk.getPos(), OreVeinUtil.getMaxIndicatorSearchDistance()).flatMap(chunkPos -> {
-            try {
-                return indicatorsByOrigin
-                        .get(chunkPos,
-                                () -> oreGenerator.generateIndicators(level,
-                                        getOrCreateVeinMetadata(level, generator, chunkPos), chunkPos))
-                        .stream();
-            } catch (ExecutionException e) {
-                GTCEu.LOGGER.error("Cannot create vein in chunk {}", chunkPos, e);
-                return Stream.empty();
+        ChunkPos center = chunk.getPos();
+        int distance = OreVeinUtil.getMaxIndicatorSearchDistance();
+        int minX = center.x - distance;
+        int maxX = center.x + distance;
+        int minZ = center.z - distance;
+        int maxZ = center.z + distance;
+        List<GeneratedIndicators> result = new java.util.ArrayList<>();
+
+        // Keep the same traversal order as the former surrounding-chunk stream.
+        for (int z = minZ; z <= maxZ; z++) {
+            for (int x = minX; x <= maxX; x++) {
+                ChunkPos origin = new ChunkPos(x, z);
+                try {
+                    List<GeneratedIndicators> indicators = indicatorsByOrigin.get(origin,
+                            () -> oreGenerator.generateIndicators(level,
+                                    getOrCreateVeinMetadata(level, generator, origin), origin));
+                    for (GeneratedIndicators indicator : indicators) {
+                        if (indicator != null) result.add(indicator);
+                    }
+                } catch (ExecutionException e) {
+                    GTCEu.LOGGER.error("Cannot create vein in chunk {}", origin, e);
+                }
             }
-        }).filter(Objects::nonNull).toList();
-    }
-
-    private Stream<ChunkPos> getSurroundingChunks(ChunkPos center, int searchDistance) {
-        final int minX = center.x - searchDistance;
-        final int minZ = center.z - searchDistance;
-
-        final int maxX = center.x + searchDistance;
-        final int maxZ = center.z + searchDistance;
-
-        MutableInt x = new MutableInt(minX - 1);
-        MutableInt z = new MutableInt(minZ);
-
-        return Stream.generate(() -> {
-            if (x.incrementAndGet() <= maxX) {
-                return new ChunkPos(x.intValue(), z.intValue());
-            }
-
-            if (z.incrementAndGet() <= maxZ) {
-                x.setValue(minX);
-                return new ChunkPos(x.intValue(), z.intValue());
-            }
-
-            return null;
-        }).takeWhile(Objects::nonNull);
+        }
+        return result;
     }
 }

@@ -4,10 +4,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class MaterialFlags {
 
@@ -19,10 +17,11 @@ public class MaterialFlags {
     }
 
     public void verify(Material material) {
-        flags.addAll(flags.stream()
-                .map(f -> f.verifyFlag(material))
-                .flatMap(Collection::stream)
-                .collect(Collectors.toSet()));
+        Set<MaterialFlag> verifiedFlags = new HashSet<>();
+        for (MaterialFlag flag : flags) {
+            verifiedFlags.addAll(flag.verifyFlag(material));
+        }
+        flags.addAll(verifiedFlags);
     }
 
     public boolean hasFlag(MaterialFlag flag) {
