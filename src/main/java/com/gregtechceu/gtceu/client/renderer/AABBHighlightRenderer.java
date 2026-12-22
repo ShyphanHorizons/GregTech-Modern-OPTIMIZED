@@ -22,6 +22,7 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.Tolerate;
 
+import java.util.Iterator;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
@@ -33,7 +34,9 @@ public class AABBHighlightRenderer {
     private final List<AABBHighlight> highlights = new ObjectArrayList<>();
 
     public void tick(PoseStack stack, MultiBufferSource.BufferSource bufferSource, Camera camera) {
-        if (GameRenderer.getPositionColorShader() == null || !camera.isInitialized()) return;
+        // This event fires every rendered frame. Avoid all render-state changes and buffer
+        // acquisition when there are no temporary highlights to draw.
+        if (highlights.isEmpty() || GameRenderer.getPositionColorShader() == null || !camera.isInitialized()) return;
         Vec3 offset = camera.getPosition().reverse();
 
         RenderSystem.disableDepthTest();
@@ -47,7 +50,16 @@ public class AABBHighlightRenderer {
         VertexConsumer buffer = bufferSource.getBuffer(RenderType.lines());
 
         long time = System.currentTimeMillis();
-        highlights.forEach(h -> h.render(buffer, stack, time));
+        // Expire entries through the iterator instead of mutating the list from inside
+        // forEach (which could throw ConcurrentModificationException).
+        for (Iterator<AABBHighlight> iterator = highlights.iterator(); iterator.hasNext();) {
+            AABBHighlight highlight = iterator.next();
+            if (highlight.isExpired(time)) {
+                iterator.remove();
+            } else {
+                highlight.render(buffer, stack, time);
+            }
+        }
 
         stack.popPose();
 
@@ -65,12 +77,12 @@ public class AABBHighlightRenderer {
                                 long startMillis, long durationMillis, long phaseMillis,
                                 double thickness) {
 
+        public boolean isExpired(long currentTimeMillis) {
+            return currentTimeMillis - startMillis >= durationMillis;
+        }
+
         public void render(VertexConsumer buffer, PoseStack poseStack, long currentTimeMillis) {
-            if (currentTimeMillis - startMillis >= durationMillis) {
-                this.remove();
-                return;
-            }
-            if (currentTimeMillis < startMillis) return;
+            if (isExpired(currentTimeMillis) || currentTimeMillis < startMillis) return;
             if ((currentTimeMillis - startMillis) / phaseMillis % 2 == 1) return;
 
             LevelRenderer.renderLineBox(poseStack, buffer, aabb,
@@ -81,7 +93,6 @@ public class AABBHighlightRenderer {
         }
 
         public void remove() {
-            // FIXME CME inbound here!
             AABBHighlightRenderer.INSTANCE.highlights.remove(this);
         }
     }
