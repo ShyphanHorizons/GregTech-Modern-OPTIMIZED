@@ -57,6 +57,25 @@ public class BloomRenderer {
 
     static final ReadWriteLock BLOOM_RENDER_LOCK = new ReentrantReadWriteLock();
 
+    // Bloom is configured by default, but most scenes contain no bloom-emitting quads.
+    // Keep the expensive full-screen post chain asleep until chunk compilation or a
+    // registered special effect actually contributes bloom content.
+    private static volatile boolean hasBloomChunkContent;
+
+    public static boolean hasBloomContent() {
+        BLOOM_RENDER_LOCK.readLock().lock();
+        try {
+            return hasBloomChunkContent || !BloomHandler.BLOOM_RENDERS.isEmpty() ||
+                    !BloomHandler.SCHEDULED_BLOOM_RENDERS.isEmpty();
+        } finally {
+            BLOOM_RENDER_LOCK.readLock().unlock();
+        }
+    }
+
+    public static void clearBloomContent() {
+        hasBloomChunkContent = false;
+    }
+
     @Accessors(fluent = true)
     @Getter
     private static final ScopedValue.Object<Supplier<VertexConsumer>> bloomChunkContext = new ScopedValue.Object<>();
@@ -69,7 +88,7 @@ public class BloomRenderer {
     static void renderBloom(Camera camera, PoseStack poseStack, Frustum frustum,
                             Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTicks,
                             LevelRenderer levelRenderer, ProfilerFiller profilerFiller) {
-        if (!BloomShaderManager.isBloomActive()) return;
+        if (!BloomShaderManager.isBloomActive() || !hasBloomContent()) return;
 
         Vec3 camPos = camera.getPosition();
 
@@ -188,6 +207,7 @@ public class BloomRenderer {
             Supplier<VertexConsumer> currentVertexConsumer = bloomChunkContext().getValue();
             if (currentVertexConsumer == null) return;
 
+            hasBloomChunkContent = true;
             drawConsumer.accept(currentVertexConsumer.get());
         }
     }
