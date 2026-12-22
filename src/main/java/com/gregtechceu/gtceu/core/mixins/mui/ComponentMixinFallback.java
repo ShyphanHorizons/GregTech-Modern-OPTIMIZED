@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.core.mixins.mui;
 
+import net.minecraft.network.chat.Component;
+
 import brachy.modularui.drawable.text.ModularComponent;
 import brachy.modularui.drawable.text.ToModularComponent;
-
-import net.minecraft.network.chat.Component;
 
 import org.spongepowered.asm.mixin.Mixin;
 
