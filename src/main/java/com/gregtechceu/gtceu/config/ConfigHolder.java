@@ -901,9 +901,9 @@ public class ConfigHolder {
                     "UNITY - Unity-like Bloom (rescale)",
                     "UNREAL - Unreal-like Bloom (gaussian blur)",
                     "DISABLED - No bloom",
-                    "Default: UNREAL" })
+                    "Default: DISABLED (enable bloom manually; Unreal uses multiple full-screen passes)" })
             // @Configurable.Validator(BloomEventListeners.BloomTypeUpdateCallback.class) // for Configuration 4.x
-            public BloomType type = BloomType.UNREAL;
+            public BloomType type = BloomType.DISABLED;
 
             @Configurable
             @Configurable.Comment({ "Whether or not to add bloom to emissive textures", "Default: true" })
