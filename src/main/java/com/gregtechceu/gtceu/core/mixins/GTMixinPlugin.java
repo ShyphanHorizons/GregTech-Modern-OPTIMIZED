@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.core.mixins;
 import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 import com.gregtechceu.gtceu.core.config.Option;
 
+import net.neoforged.fml.loading.FMLLoader;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.UnknownNullability;
@@ -50,6 +52,14 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
         }
 
         String mixin = mixinClassName.substring(MIXIN_PACKAGE_ROOT.length());
+
+        // ModularUI disables all of its mixins when another mod reports a loading error.
+        // Keep its Component extension available so tooltip rendering does not fail with NoSuchMethodError.
+        if (mixin.equals("mui.ComponentMixinFallback")) {
+            boolean needsFallback = FMLLoader.getLoadingModList().hasErrors();
+            if (needsFallback) LOGGER.warn("Applying ModularUI Component compatibility fallback because another mod reported a loading error.");
+            return needsFallback;
+        }
 
         if (!isOptionEnabled(mixin)) {
             return false;
