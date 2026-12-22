@@ -59,7 +59,18 @@ jobs:
         run: |
           shopt -s nullglob
           for file in build/libs/*.jar; do
-            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoforge\\.)?mods\\.toml$'; then
+            if unzip -Z1 "$file" | grep -Eq '^META-INF/(neoforge[.]mods[.]toml|mods[.]toml); then
+              mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
+            fi
+          done
+      - name: Upload verified 1.21.1 mod JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTCEu-8.0.0-optimized-MC1.21.1
+          path: build/libs/*-MC1.21.1-${{ github.run_number }}.jar
+          if-no-files-found: error
+          retention-days: 30
+; then
               mv "$file" "${file%.jar}-MC1.21.1-${GITHUB_RUN_NUMBER}.jar"
             fi
           done
