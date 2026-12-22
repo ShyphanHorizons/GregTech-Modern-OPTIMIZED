@@ -1,0 +1,23 @@
+name: Temporary branch source export
+on:
+  push:
+    branches:
+      - 1.20.1
+permissions:
+  contents: read
+  actions: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: perf/8.0.0-rendering-optimizations
+      - name: Package source
+        run: |
+          zip -qr /tmp/gtceu-source.zip . -x '.git/*' '.gradle/*' 'build/*' '**/build/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-source-branch
+          path: /tmp/gtceu-source.zip
+          retention-days: 1
