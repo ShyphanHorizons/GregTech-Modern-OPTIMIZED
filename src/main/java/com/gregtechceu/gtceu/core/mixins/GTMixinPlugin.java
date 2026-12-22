@@ -61,7 +61,8 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
             boolean modularUiLoaded = FMLLoader.getLoadingModList().getModFileById("modularui") != null;
             boolean modularUiMixinsDisabled = FMLLoader.getLoadingModList().hasErrors();
             if (modularUiLoaded && modularUiMixinsDisabled) {
-                LOGGER.warn("ModularUI mixins are disabled because mod-loading errors were reported; applying GTCEu's Component.asModular() fallback.");
+                LOGGER.warn(
+                        "ModularUI mixins are disabled because mod-loading errors were reported; applying GTCEu's Component.asModular() fallback.");
                 return true;
             }
             return false;
