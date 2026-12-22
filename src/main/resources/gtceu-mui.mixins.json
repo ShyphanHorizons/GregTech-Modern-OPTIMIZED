@@ -1,0 +1,13 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "refmap": "gtceu.refmap.json",
+    "package": "com.gregtechceu.gtceu.core.mixins",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": [
+        "mui.ComponentMixinFallback"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
