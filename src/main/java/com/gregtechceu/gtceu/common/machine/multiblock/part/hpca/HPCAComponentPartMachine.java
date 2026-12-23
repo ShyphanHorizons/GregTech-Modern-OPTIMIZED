@@ -30,10 +30,10 @@ public class HPCAComponentPartMachine extends MultiblockPartMachine {
     @Getter
     protected final boolean isAdvanced;
     protected final IGuiTexture componentIcon;
-    protected final IDrawable damagedComponentIcon;
+    protected final IGuiTexture damagedComponentIcon;
 
-    public HPCAComponentPartMachine(BlockEntityCreationInfo info, boolean isAdvanced, IDrawable hpcaComponentIcon,
-                                    IDrawable hpcaComponentIconDamaged,
+    public HPCAComponentPartMachine(BlockEntityCreationInfo info, boolean isAdvanced, IGuiTexture hpcaComponentIcon,
+                                    IGuiTexture hpcaComponentIconDamaged,
                                     HPCAComponentTrait hpcaTrait) {
         super(info);
         this.isAdvanced = isAdvanced;
@@ -58,7 +58,7 @@ public class HPCAComponentPartMachine extends MultiblockPartMachine {
                 isAdvanced);
     }
 
-    public IDrawable getComponentIcon() {
+    public IGuiTexture getComponentIcon() {
         return hpcaComponentTrait.isDamaged() ? damagedComponentIcon : componentIcon;
     }
 
