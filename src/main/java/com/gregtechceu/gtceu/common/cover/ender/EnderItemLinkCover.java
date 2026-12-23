@@ -84,8 +84,6 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
         };
     }
 
-    @Override
-
     public @Nullable IItemHandler getOwnItemHandler() {
         return coverHolder.getItemHandlerCap(attachedSide, false);
     }

@@ -82,8 +82,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
         return coverHolder.getFluidHandlerCap(attachedSide, false);
     }
 
-    @Override
-
     private int doTransferFluids(int platformTransferLimit) {
         var ownFluidHandler = getOwnFluidHandler();
 

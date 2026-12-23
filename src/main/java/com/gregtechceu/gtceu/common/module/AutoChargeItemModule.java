@@ -87,12 +87,12 @@ public class AutoChargeItemModule extends TieredItemModule {
         return settings
                 .num(Component.translatable("common.gtceu.voltage_label"),
                         () -> context.getData(AutoChargeModuleData.class).getVoltageTier(),
-                        value -> context.setData(context.getData(AutoChargeModuleData.class)
+                        (Integer value) -> context.setData(context.getData(AutoChargeModuleData.class)
                                 .withVoltageTier(Mth.clamp(value, 0, getTier()))),
                         0, getTier())
                 .num(Component.translatable("common.gtceu.amperage_label"),
                         () -> context.getData(AutoChargeModuleData.class).getAmperage(),
-                        value -> context.setData(context.getData(AutoChargeModuleData.class)
+                        (Integer value) -> context.setData(context.getData(AutoChargeModuleData.class)
                                 .withAmperage(Mth.clamp(value, 1, 16))),
                         1, 16);
     }
