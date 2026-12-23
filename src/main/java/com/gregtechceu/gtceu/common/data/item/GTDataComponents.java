@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.datacomponents.*;
 import com.gregtechceu.gtceu.api.item.module.ModularItemData;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.item.LampBlockItem;
 import com.gregtechceu.gtceu.common.item.behavior.ItemMagnetBehavior;
@@ -223,10 +222,7 @@ public class GTDataComponents {
                     .persistent(TerminalBehavior.ControllerInfo.CODEC)
                     .networkSynchronized(TerminalBehavior.ControllerInfo.STREAM_CODEC));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MultiblockSchemaInfo>> MULTI_SCHEMA_INFO = DATA_COMPONENTS
-            .registerComponentType("multi_schema_info", builder -> builder
-                    .persistent(MultiblockSchemaInfo.CODEC)
-                    .networkSynchronized(MultiblockSchemaInfo.STREAM_CODEC));
+
 
     // misc
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FacadeWrapper>> FACADE = DATA_COMPONENTS
