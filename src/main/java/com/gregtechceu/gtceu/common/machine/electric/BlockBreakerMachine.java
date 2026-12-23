@@ -6,14 +6,12 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -21,14 +19,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +37,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class BlockBreakerMachine extends TieredEnergyMachine
-                                 implements IMuiMachine, IControllable {
+                                 implements IFancyUIMachine, IControllable {
 
     @SaveField
     protected final NotifiableItemStackHandler cache;
@@ -225,25 +223,16 @@ public class BlockBreakerMachine extends TieredEnergyMachine
 
     // TODO: Needs EIO type side selection widget when that's done
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var outputItemGrid = GTMuiWidgets.createGrid(cache.getSize(), (int) Math.sqrt(cache.getSize()), true, 'i');
-
-        mainWidget
-                .name("content")
-                .coverChildrenWidth()
-                .coverChildrenHeight(54)
-                .child(Flow.row()
-                        .name("mainRow")
-                        .center()
-                        .coverChildren()
-                        .margin(2, 3)
-                        .child(GTMuiMachineUtil.createSlotGroupFromInventory(cache.storage,
-                                "output_item_inv", cache.getSize(), 'i', slot -> {
-                                    slot.getSlot().accessibility(false, true);
-                                    return slot;
-                                },
-                                syncManager, outputItemGrid))
-                        .padding(4, 0));
+    public Widget createUIWidget() {
+        int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(cache.getSize()))));
+        int rows = (cache.getSize() + columns - 1) / columns;
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 44 + rows * 18);
+        group.addWidget(new LabelWidget(4, 4, () -> "Breaking progress: " + blockBreakProgress + "%"));
+        for (int i = 0; i < cache.getSize(); i++) {
+            group.addWidget(new SlotWidget(cache.storage, i,
+                    4 + (i % columns) * 18, 24 + (i / columns) * 18)
+                    .setBackground(GuiTextures.SLOT));
+        }
+        return group;
     }
 }
