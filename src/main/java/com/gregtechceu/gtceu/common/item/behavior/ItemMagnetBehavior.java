@@ -8,14 +8,10 @@ import com.gregtechceu.gtceu.api.cover.filter.*;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
-import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.item.component.IItemLifeCycle;
-import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.widgets.textfield.TextEditorWidget;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -42,36 +38,25 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.CycleButtonWidget;
-import brachy.modularui.widgets.PagedWidget;
-import brachy.modularui.widgets.SlotGroupWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import io.netty.buffer.ByteBuf;
 import lombok.NonNull;
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
-public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAddInformation, IItemUIHolder {
+public class ItemMagnetBehavior implements IItemUIFactory, IItemLifeCycle, IAddInformation {
 
     private final int range;
     private final long energyDraw;
@@ -86,112 +71,33 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
     }
 
     @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
-        ItemStack held = data.getUsedItemStack();
-        MagnetComponent magnetData = held.getOrDefault(GTDataComponents.MAGNET, MagnetComponent.EMPTY);
-        FilterMode selectedFilter = magnetData.filterType();
-
-        Map<FilterMode, Filter<ItemStack>> filters = new EnumMap<>(FilterMode.class);
-        for (FilterMode mode : FilterMode.values()) {
-            Filter<ItemStack> filter = mode.loadFilter(held);
-            filters.put(mode, filter);
+    public ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player player) {
+        ItemStack held = player.getMainHandItem();
+        MagnetComponent data = held.getOrDefault(GTDataComponents.MAGNET, MagnetComponent.EMPTY);
+        FilterMode mode = data.filterType();
+        Filter<ItemStack> filter = mode.loadFilter(held);
+        if (mode == FilterMode.SIMPLE) {
+            filter.setItemWriter(value -> held.set(GTDataComponents.SIMPLE_ITEM_FILTER,
+                    (SimpleItemFilter) value));
+        } else {
+            filter.setItemWriter(value -> held.set(GTDataComponents.ITEM_TAG_FILTER,
+                    (TagFilter<ItemStack, Item>) value));
         }
 
-        EnumSyncValue<FilterMode> filterSync = new EnumSyncValue<>(FilterMode.class,
-                () -> held.getOrDefault(GTDataComponents.MAGNET, MagnetComponent.EMPTY).filterType(),
-                filter -> held.set(GTDataComponents.MAGNET, new MagnetComponent(magnetData.active, filter)))
-                .allowC2S();
-
-        PagedWidget<?> pages = new PagedWidget<>()
-                .left((176 - 150) / 2)
-                .top((60 - 55) / 2 + 15)
-                .size(150, 55)
-                .initialPage(selectedFilter.ordinal())
-                .addPage(createSimpleFilterPage(
-                        (SimpleItemFilter) filters.get(FilterMode.SIMPLE)))
-                .addPage(createTagFilterPage(
-                        (TagFilter<ItemStack, Item>) filters.get(FilterMode.TAG)));
-        pages.onUpdateListener(widget -> {
-            int selected = filterSync.getIntValue();
-            if (selected != widget.getCurrentPageIndex()) {
-                widget.setPage(selected);
-            }
-        });
-
-        syncManager.addCloseListener(player -> {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        group.addWidget(new LabelWidget(4, 4, "Item magnet"));
+        group.addWidget(new ToggleButtonWidget(4, 24, 20, 20, com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK,
+                () -> isActive(held), active -> held.update(GTDataComponents.MAGNET, MagnetComponent.EMPTY,
+                        current -> new MagnetComponent(active, current.filterType()))));
+        group.addWidget(new LabelWidget(30, 28, () -> isActive(held) ? "Active" : "Inactive"));
+        group.addWidget(new ButtonWidget(4, 52, 168, 20, new TextTexture("Filter: " + mode.name()), click -> {
+            if (click.isRemote) return;
+            FilterMode next = mode == FilterMode.SIMPLE ? FilterMode.TAG : FilterMode.SIMPLE;
             held.update(GTDataComponents.MAGNET, MagnetComponent.EMPTY,
-                    c -> new MagnetComponent(c.active(), filterSync.getValue()));
-            held.set(GTDataComponents.SIMPLE_ITEM_FILTER, (SimpleItemFilter) filters.get(FilterMode.SIMPLE));
-            held.set(GTDataComponents.ITEM_TAG_FILTER, (TagFilter<ItemStack, Item>) filters.get(FilterMode.TAG));
-        });
-
-        return new ModularPanel<>("item_magnet")
-                .size(176, 157)
-                .background(GTGuiTextures.BACKGROUND)
-                .child(Text.dynamic(() -> Component.translatable(filterSync.getValue().getTooltip()))
-                        .asWidget()
-                        .left(5)
-                        .top(5))
-                .child(new CycleButtonWidget()
-                        .left(146)
-                        .top(5)
-                        .size(20)
-                        .value(filterSync)
-                        .stateCount(FilterMode.values().length)
-                        .stateOverlay(FilterMode.SIMPLE,
-                                new ItemDrawable(GTItems.ITEM_FILTER.asItem()).asIcon().size(16))
-                        .stateOverlay(FilterMode.TAG, new ItemDrawable(GTItems.TAG_FILTER.asItem()).asIcon().size(16))
-                        .tooltipBuilder(r -> r.addLine(Text.dynamic(
-                                () -> Component.translatable(filterSync.getValue().getTooltip())))))
-                .child(pages)
-                .child(SlotGroupWidget.playerInventory(false).left(7).top(75).disableSortButtons());
-    }
-
-    private ParentWidget<?> createSimpleFilterPage(SimpleItemFilter filter) {
-        SimpleItemFilter.FilterItemStackHandler handler = new SimpleItemFilter.FilterItemStackHandler(filter);
-
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new PhantomItemSlot()
-                        .size(16)
-                        .syncHandler(new PhantomItemSlotSyncHandler(new ModularSlot(handler, i)
-                                .ignoreMaxStackSize(true).accessibility(true, false))));
-
-        BooleanSyncValue blacklist = new BooleanSyncValue(filter::isBlackList, filter::setBlackList).allowC2S();
-
-        BooleanSyncValue ignoreNBT = new BooleanSyncValue(filter::isIgnoreNbt, filter::setIgnoreNbt).allowC2S();
-
-        Flow filterButtons = Flow.col()
-                .coverChildren()
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_BLACKLIST).value(blacklist))
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT).value(ignoreNBT));
-
-        return new ParentWidget<>()
-                .size(150, 55)
-                .child(filterGrid.left(38).top(0))
-                .child(filterButtons.left(96).top(0));
-    }
-
-    private ParentWidget<?> createTagFilterPage(TagFilter<ItemStack, Item> filter) {
-        StringSyncValue filterString = new StringSyncValue(filter::getFilterString, filter::setFilterString).allowC2S();
-        RichTooltip infoTooltip = new RichTooltip();
-        LangUtil.getListMultiLang("gui.gtceu.cover.tag_filter.info").forEach(infoTooltip::addLine);
-
-        return new ParentWidget<>()
-                .size(150, 55)
-                .child(Flow.row()
-                        .coverChildren()
-                        .childPadding(2)
-                        .left(7)
-                        .top(2)
-                        .child(new TextEditorWidget<>()
-                                .width(117)
-                                .height(50)
-                                .padding(4)
-                                .value(filterString))
-                        .child(GTGuiTextures.INFO.asWidget()
-                                .size(16)
-                                .tooltip(infoTooltip)));
+                    current -> new MagnetComponent(current.active(), next));
+        }));
+        group.addWidget(filter.createUIWidget());
+        return new ModularUI(176, 154, holder, player).widget(group);
     }
 
     @Override
@@ -205,7 +111,7 @@ public class ItemMagnetBehavior implements IInteractionItem, IItemLifeCycle, IAd
             }
             return InteractionResultHolder.sidedSuccess(heldItem, level.isClientSide);
         }
-        return IItemUIHolder.super.use(item, level, player, usedHand);
+        return IItemUIFactory.super.use(item, level, player, usedHand);
     }
 
     private static boolean isActive(ItemStack stack) {
