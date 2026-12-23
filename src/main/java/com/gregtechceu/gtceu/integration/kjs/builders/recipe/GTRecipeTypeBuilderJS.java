@@ -74,14 +74,14 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * @param overlay        The slot overlay.
      */
     public GTRecipeTypeBuilderJS setSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                 RecipeCapability<?> cap, IDrawable overlay) {
+                                                 RecipeCapability<?> cap, IGuiTexture overlay) {
         return ui(builder -> builder.setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, cap, overlay));
     }
 
     /**
      * Adds an overlay to a single item slot.
      */
-    public GTRecipeTypeBuilderJS setItemSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setItemSlotOverlay(IO ioMode, int slotIndex, IGuiTexture overlay) {
         return setSlotOverlay(ioMode, slotIndex, ItemRecipeCapability.CAP, overlay);
     }
 
@@ -89,14 +89,14 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * Adds an overlay to a range of item slots, both ends inclusive.
      */
     public GTRecipeTypeBuilderJS setItemSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                     IDrawable overlay) {
+                                                     IGuiTexture overlay) {
         return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, ItemRecipeCapability.CAP, overlay);
     }
 
     /**
      * Adds an overlay to a single fluid slot.
      */
-    public GTRecipeTypeBuilderJS setFluidSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setFluidSlotOverlay(IO ioMode, int slotIndex, IGuiTexture overlay) {
         return setSlotOverlay(ioMode, slotIndex, FluidRecipeCapability.CAP, overlay);
     }
 
@@ -104,7 +104,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * Adds an overlay to a range of fluid slots, both ends inclusive.
      */
     public GTRecipeTypeBuilderJS setFluidSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                      IDrawable overlay) {
+                                                      IGuiTexture overlay) {
         return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, FluidRecipeCapability.CAP, overlay);
     }
 
