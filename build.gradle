@@ -75,6 +75,12 @@ configurations {
         canBeResolved = true
         transitive = false
     }
+
+    evalExSource {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
 }
 
 // Sodium Dev Runtime Nightmare (now with fewer war crimes).
@@ -91,6 +97,26 @@ tasks.register('stripSodiumShellLib', Jar) {
         attributes(
                 'FMLModType': 'LIBRARY',
                 'Automatic-Module-Name': 'sodium_service'
+        )
+    }
+    doFirst {
+        manifest.attributes.keySet().retainAll(['Manifest-Version', 'FMLModType', 'Automatic-Module-Name'])
+    }
+}
+
+tasks.register('wrapEvalExLib', Jar) {
+    archiveBaseName = 'evalex-neoforge-library'
+    destinationDirectory.set(layout.buildDirectory.dir('evalex-library'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.evalExSource.collect { zipTree(it) } })
+    exclude 'META-INF/MANIFEST.MF'
+    exclude 'META-INF/neoforge.mods.toml'
+    exclude 'META-INF/jarjar/**'
+    exclude 'META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator'
+    manifest {
+        attributes(
+                'FMLModType': 'LIBRARY',
+                'Automatic-Module-Name': 'com.ezylang.evalex'
         )
     }
     doFirst {
