@@ -56,10 +56,10 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
                 } else if (trait.getFluidOutputDirection() == side) {
                     if (trait.isAutoOutputFluids()) {
                         setButtonTexture(TEXTURE_AUTO);
-                        setHoverTooltips("gtceu.gui.fluid_auto_output.enabled");
+                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.enabled")));
                     } else {
                         setButtonTexture(TEXTURE_OUTPUT);
-                        setHoverTooltips("gtceu.gui.fluid_auto_output.disabled");
+                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.disabled")));
                     }
                 } else {
                     setButtonTexture(TEXTURE_OFF);

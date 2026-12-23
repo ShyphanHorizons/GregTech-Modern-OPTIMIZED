@@ -56,10 +56,10 @@ public class AutoOutputItemConfigHandler implements IDirectionalConfigHandler {
                 } else if (trait.getItemOutputDirection() == side) {
                     if (trait.isAutoOutputItems()) {
                         setButtonTexture(TEXTURE_AUTO);
-                        setHoverTooltips("gtceu.gui.item_auto_output.enabled");
+                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.item_auto_output.enabled")));
                     } else {
                         setButtonTexture(TEXTURE_OUTPUT);
-                        setHoverTooltips("gtceu.gui.item_auto_output.disabled");
+                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.item_auto_output.disabled")));
                     }
                 } else {
                     setButtonTexture(TEXTURE_OFF);

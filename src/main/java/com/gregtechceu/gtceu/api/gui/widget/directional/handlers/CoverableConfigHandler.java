@@ -107,7 +107,7 @@ public class CoverableConfigHandler implements IDirectionalConfigHandler {
             if (item.getItem() instanceof IComponentItem componentItem) {
                 for (IItemComponent component : componentItem.getComponents()) {
                     if (component instanceof CoverPlaceBehavior placeBehavior) {
-                        machine.placeCoverOnSide(side, item, placeBehavior.coverDefinition(), serverPlayer);
+                        machine.placeCoverOnSide(side, item, placeBehavior.coverDefinition().value(), serverPlayer);
                         break;
                     }
                 }
