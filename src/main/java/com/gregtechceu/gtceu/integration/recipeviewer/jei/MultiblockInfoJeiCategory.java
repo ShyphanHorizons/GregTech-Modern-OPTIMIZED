@@ -5,48 +5,30 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockSchemaInfo;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeRegistration;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
-import javax.annotation.ParametersAreNonnullByDefault;
+public class MultiblockInfoJeiCategory extends GTJeiSimpleCategory<MultiblockMachineDefinition> {
 
-@MethodsReturnNonnullByDefault
-@ParametersAreNonnullByDefault
-public class MultiblockInfoJeiCategory extends
-                                       ModularUIJeiCategory<MultiblockMachineDefinition> {
-
-    public final static RecipeType<MultiblockMachineDefinition> RECIPE_TYPE = new RecipeType<>(
-            GTCEu.id("multiblock_info"),
-            MultiblockMachineDefinition.class);
-    private final IDrawable icon;
+    public static final RecipeType<MultiblockMachineDefinition> RECIPE_TYPE = new RecipeType<>(
+            GTCEu.id("multiblock_info"), MultiblockMachineDefinition.class);
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
-        super(v -> new MultiblockPreviewWidget(v, null, 200, 180, false), MachineDefinition::getId);
-        IGuiHelper guiHelper = helpers.getGuiHelper();
-        this.icon = guiHelper.createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
+        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.multiblock_info"),
+                GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack(), 200, 180);
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
@@ -58,53 +40,13 @@ public class MultiblockInfoJeiCategory extends
     }
 
     @Override
-    public int getMaxWidth() {
-        return 200;
-    }
-
-    @Override
-    public int getMaxHeight() {
-        return 180;
-    }
-
-    @Override
-    public void setupRecipeIngredients(IRecipeLayoutBuilder builder, MultiblockMachineDefinition definition,
-                                       IFocusGroup focuses) {
-        List<ItemStack> containedBlocks = new ArrayList<>();
-
-        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK,
-                new ItemStack(definition.getBlock()));
-
-        var recipeUI = ((MultiblockPreviewWidget) ((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
-                .getRecipeUI()).apply(definition));
-        if (recipeUI.getMultiblockSchemaInfo() == null) return;
-        var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
-        blockCounts.forEach((block, count) -> containedBlocks.add(new ItemStack(block.asItem(), count)));
-
-        for (var stack : containedBlocks) {
-            builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK, stack);
-        }
-    }
-
-    @Override
-    public @Nullable ResourceLocation getRegistryName(MultiblockMachineDefinition recipe) {
-        return recipe.getId();
-    }
-
-    @Override
-    @NotNull
-    public RecipeType<MultiblockMachineDefinition> getRecipeType() {
-        return RECIPE_TYPE;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("recipeviewer.gtceu.category.multiblock_info");
-    }
-
-    @NotNull
-    @Override
-    public IDrawable getIcon() {
-        return icon;
+    public void setRecipe(IRecipeLayoutBuilder builder, MultiblockMachineDefinition definition, IFocusGroup focuses) {
+        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                .addIngredient(VanillaTypes.ITEM_STACK, new ItemStack(definition.getBlock()));
+        List<ItemStack> blocks = new ArrayList<>();
+        new MultiblockSchemaInfo(definition).getBlockCounts()
+                .forEach((block, count) -> blocks.add(new ItemStack(block.asItem(), count)));
+        blocks.forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
+                .addIngredient(VanillaTypes.ITEM_STACK, stack));
     }
 }
