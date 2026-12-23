@@ -68,7 +68,7 @@ public interface IGhostFluidTarget extends IGhostIngredientTarget {
             ingredient = fluid == null ? FluidStack.EMPTY :
                     new FluidStack(fluid.builtInRegistryHolder(),
                             (int) fluidEmiStack.getAmount(), fluidEmiStack.getComponentChanges());
- else if (GTCEu.Mods.isJEILoaded() && ingredient instanceof ITypedIngredient<?> fluidJeiStack) {
+        } else if (GTCEu.Mods.isJEILoaded() && ingredient instanceof ITypedIngredient<?> fluidJeiStack) {
             return fluidJeiStack.getIngredient(NeoForgeTypes.FLUID_STACK).orElse(FluidStack.EMPTY);
         }
         return ingredient;
