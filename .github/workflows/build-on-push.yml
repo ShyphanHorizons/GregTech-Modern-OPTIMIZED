@@ -20,6 +20,14 @@ jobs:
       VERSION_SUFFIX: "PR-${{ github.event.pull_request.number || github.run_number }}"
     steps:
       - uses: actions/checkout@v4
+      - name: Package source snapshot
+        run: zip -qr "$RUNNER_TEMP/gtceu-source.zip" . -x '.git/*' '.gradle/*' 'build/*'
+      - name: Upload source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-source-snapshot
+          path: ${{ runner.temp }}/gtceu-source.zip
+          retention-days: 3
       - name: Check Path Filter
         uses: dorny/paths-filter@v3
         id: filter
