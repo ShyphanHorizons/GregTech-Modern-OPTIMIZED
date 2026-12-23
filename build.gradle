@@ -123,6 +123,15 @@ dependencies {
     testAnnotationProcessor "org.projectlombok:lombok:1.18.38"
 }
 
+tasks.named("runGameTestServer") {
+    doFirst {
+        def evalExArtifacts = sourceSets.test.runtimeClasspath.files.findAll {
+            it.name.toLowerCase().contains("evalex")
+        }
+        logger.lifecycle("GTCEU GameTest EvalEx runtime artifacts: ${evalExArtifacts}")
+    }
+}
+
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
