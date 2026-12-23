@@ -61,9 +61,6 @@ public class EnderRedstoneLinkCover extends AbstractEnderLinkCover<VirtualRedsto
         return true;
     }
 
-    protected IWidget createVirtualEntryWidget(PanelSyncManager manager, VirtualEntry entry, int w, int h, int index) {
-        return new ParentWidget<>().size(w, h);
-    }
 
     @Override
     public void onRemoved() {
