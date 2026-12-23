@@ -6,10 +6,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,12 +66,7 @@ public class Filters {
     public static <T> Filter<T> getEmptyFilter() {
         return new Filter<>() {
 
-            @Override
-            public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-                throw new UnsupportedOperationException("Cannot open UI for empty filter");
-            }
-
-            @Override
+                        @Override
             public boolean supportsAmounts() {
                 return true;
             }
