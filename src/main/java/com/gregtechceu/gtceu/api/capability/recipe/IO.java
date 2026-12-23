@@ -27,7 +27,7 @@ public enum IO implements StringRepresentable {
     IO(String localeName) {
         this.localeName = localeName;
         this.lowercaseName = name().toLowerCase(Locale.ROOT);
-        this.uiTexture = new ResourceTexture("gtceu:textures/gui/icon/io_mode/"textures/gui/icon/io_mode/" + localeName + ".png"));
+        this.uiTexture = new ResourceTexture("gtceu:textures/gui/icon/io_mode/" + localeName + ".png");
     }
 
     @Override
