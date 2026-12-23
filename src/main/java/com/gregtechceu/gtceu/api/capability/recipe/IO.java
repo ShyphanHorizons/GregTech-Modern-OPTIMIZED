@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.capability.recipe;
 
-import com.gregtechceu.gtceu.GTCEu;
-
 import net.minecraft.util.StringRepresentable;
 
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
