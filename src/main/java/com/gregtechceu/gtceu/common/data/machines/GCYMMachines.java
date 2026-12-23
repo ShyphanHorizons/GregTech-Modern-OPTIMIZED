@@ -460,24 +460,7 @@ public class GCYMMachines {
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/blast_alloy_smelter"))
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
-                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getTier));
-
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
-                                Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
+            )
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_AUTOCLAVE = REGISTRATE
@@ -839,24 +822,7 @@ public class GCYMMachines {
             })
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/rotary_hearth_furnace"))
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
-                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getTier));
-
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
-                                Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
+            )
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MEGA_VACUUM_FREEZER = REGISTRATE
