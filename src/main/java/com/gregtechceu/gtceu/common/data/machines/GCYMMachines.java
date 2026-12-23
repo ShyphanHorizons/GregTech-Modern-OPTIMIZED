@@ -30,9 +30,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -436,10 +433,10 @@ public class GCYMMachines {
             .lang("Alloy Blast Smelter")
             .tooltip(t -> {
                 t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.3"));
             })
             .rotationState(RotationState.ALL)
             .recipeType(ALLOY_BLAST_RECIPES)
@@ -797,10 +794,10 @@ public class GCYMMachines {
             .tooltip(t -> {
                 t.tooltip(GTCommonComponents.CAN_PARALLEL);
                 t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.3"));
             })
             .rotationState(RotationState.ALL)
             .recipeType(BLAST_RECIPES)
