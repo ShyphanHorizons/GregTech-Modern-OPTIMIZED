@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.gui.fancy.IFancyCustomMouseWheelAction;
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -167,7 +166,7 @@ public class CircuitFancyConfigurator implements IFancyConfigurator, IFancyCusto
     public List<Component> getTooltips() {
         var list = new ArrayList<>(IFancyConfigurator.super.getTooltips());
         list.addAll(Arrays.stream(
-                new MutableComponent[] {Component.translatable("gtceu.gui.configurator_slot.tooltip")})
+                new MutableComponent[] { Component.translatable("gtceu.gui.configurator_slot.tooltip") })
                 .toList());
         return list;
     }

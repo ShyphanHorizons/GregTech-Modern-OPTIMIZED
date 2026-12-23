@@ -2,8 +2,8 @@ package com.gregtechceu.gtceu.api.gui.editor;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.ResourceLocation;
@@ -139,8 +139,8 @@ public class MachineUIProject extends UIProject {
                             root.clearAllWidgets();
                             if (editableUI.hasCustomUI()) {
                                 if (Minecraft.getInstance().level != null) {
-                deserializeNBT(Minecraft.getInstance().level.registryAccess(), editableUI.getCustomUI());
-            }
+                                    deserializeNBT(Minecraft.getInstance().level.registryAccess(), editableUI.getCustomUI());
+                                }
                             } else {
                                 var template = editableUI.createDefault();
                                 template.setSelfPosition(
