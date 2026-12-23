@@ -182,7 +182,8 @@ public class BlockBreakerMachine extends TieredEnergyMachine
     }
 
     private List<ItemStack> tryDestroyBlockAndGetDrops(BlockPos pos) {
-        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(getLevel().getBlockState(pos), (ServerLevel) getLevel(), pos, null, null,
+        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(getLevel().getBlockState(pos), (ServerLevel) getLevel(), pos,
+                null, null,
                 ItemStack.EMPTY);
         getLevel().destroyBlock(pos, false);
         return drops;

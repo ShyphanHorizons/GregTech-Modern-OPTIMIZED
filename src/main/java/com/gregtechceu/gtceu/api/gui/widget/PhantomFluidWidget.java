@@ -33,8 +33,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.emi.emi.api.stack.EmiStack;
 import lombok.Getter;
 import lombok.Setter;
-import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -263,5 +261,4 @@ public class PhantomFluidWidget extends TankWidget implements IGhostIngredientTa
             return ingredient;
         }
     }
-
 }
