@@ -82,8 +82,6 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable, IU
     //////////////////////////////////////
 
     @Override
-
-    @Override
     public InteractionResult onSoftMalletClick(ExtendedUseOnContext context) {
         if (!context.getItemInHand().canPerformAction(GTItemAbilities.MALLET_PAUSE)) {
             return InteractionResult.PASS;
