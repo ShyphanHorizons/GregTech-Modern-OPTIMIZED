@@ -1,0 +1,36 @@
+name: Export GTCEu UI parity sources
+
+on:
+  push:
+    branches:
+      - work/restore-7.0.2-ui-parity
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout optimized branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Checkout 7.0.2 baseline
+        run: git clone --depth 1 --branch v7.0.2-1.21.1 https://github.com/GregTechCEu/GregTech-Modern.git /tmp/gtceu-702
+
+      - name: Package source trees
+        run: |
+          mkdir -p /tmp/gtceu-source/current /tmp/gtceu-source/7.0.2
+          cp -a . /tmp/gtceu-source/current/
+          cp -a /tmp/gtceu-702/. /tmp/gtceu-source/7.0.2/
+          rm -rf /tmp/gtceu-source/current/.git /tmp/gtceu-source/7.0.2/.git
+          tar -czf gtceu-source-comparison.tar.gz -C /tmp/gtceu-source current 7.0.2
+
+      - name: Upload source comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-source-comparison
+          path: gtceu-source-comparison.tar.gz
+          if-no-files-found: error
