@@ -29,7 +29,7 @@ public class MultiblockPreviewWidget extends WidgetGroup {
                                    int width, int height, boolean terminal) {
         super(0, 0, width, height);
         this.definition = definition;
-        this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
+        this.multiblockSchemaInfo = schemaInfo == null ? MultiblockSchemaInfo.getOrCreate(definition) : schemaInfo;
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = Direction.UP;
 
