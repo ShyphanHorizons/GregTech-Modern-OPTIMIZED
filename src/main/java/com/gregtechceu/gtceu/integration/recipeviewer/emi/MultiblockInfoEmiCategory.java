@@ -44,11 +44,17 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
     public static class MultiblockInfoEmiWrapper extends ModularEmiRecipe<MultiblockPreviewWidget> {
 
         private final MultiblockMachineDefinition definition;
+        private final MultiblockSchemaInfo schemaInfo;
         private List<EmiIngredient> cachedInputs;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(() -> new MultiblockPreviewWidget(definition, null, 200, 180, false));
+            this(definition, MultiblockSchemaInfo.getOrCreate(definition));
+        }
+
+        private MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo) {
+            super(() -> new MultiblockPreviewWidget(definition, schemaInfo, 200, 180, false));
             this.definition = definition;
+            this.schemaInfo = schemaInfo;
         }
 
         @Override
@@ -75,7 +81,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         public List<EmiIngredient> getInputs() {
             if (cachedInputs == null) {
                 cachedInputs = new ArrayList<>();
-                new MultiblockSchemaInfo(definition).getBlockCounts()
+                schemaInfo.getBlockCounts()
                         .forEach((block, count) -> cachedInputs.add(
                                 EmiIngredient.of(List.of(EmiStack.of(block.asItem(), count)))));
             }
