@@ -3,12 +3,12 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 
 import brachy.modularui.integration.emi.EmiStackConverter;
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
 import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.recipe.EmiRecipe;
+import dev.emi.emi.api.widget.WidgetHolder;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -16,16 +16,48 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
-public class GTEmiRecipe extends ModularUIEmiRecipe {
+public class GTEmiRecipe implements EmiRecipe {
 
     final EmiRecipeCategory category;
     final GTRecipe recipe;
 
     public GTEmiRecipe(GTRecipe recipe, EmiRecipeCategory category) {
-        super(recipe.getId(), () -> new GTRecipeViewerWidget(recipe));
         this.category = category;
         this.recipe = recipe;
-        calculateSize();
+    }
+
+    @Override
+    public net.minecraft.resources.ResourceLocation getId() {
+        return recipe.getId();
+    }
+
+    @Override
+    public int getDisplayWidth() {
+        return 176;
+    }
+
+    @Override
+    public int getDisplayHeight() {
+        return 166;
+    }
+
+    @Override
+    public void addWidgets(WidgetHolder widgets) {
+        int inputIndex = 0;
+        for (EmiIngredient ingredient : getInputs()) {
+            int x = 4 + (inputIndex % 3) * 18;
+            int y = 4 + (inputIndex / 3) * 18;
+            widgets.addSlot(ingredient, x, y).drawBack(true);
+            inputIndex++;
+        }
+
+        int outputIndex = 0;
+        for (EmiStack output : getOutputs()) {
+            int x = 154;
+            int y = 4 + outputIndex * 18;
+            widgets.addSlot(EmiIngredient.of(output), x, y).drawBack(true);
+            outputIndex++;
+        }
     }
 
     @Override
