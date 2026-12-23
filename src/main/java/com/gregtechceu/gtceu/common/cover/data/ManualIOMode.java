@@ -1,13 +1,12 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
-import com.gregtechceu.gtceu.api.mui.DescriptiveEnum;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import lombok.Getter;
 
-public enum ManualIOMode implements DescriptiveEnum {
+public enum ManualIOMode  {
 
     DISABLED("disabled"),
     FILTERED("filtered"),
