@@ -131,8 +131,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
      *
      * @return A widget to represent the entry type for this cover
      */
-    protected abstract IWidget createVirtualEntryWidget(PanelSyncManager manager, VirtualEntry entry, int w, int h,
-                                                        int idx);
 
     @Nullable
     protected FilterHandler<?> getFilterHandler() {
@@ -230,38 +228,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         }
     }
 
-        protected ParentWidget<?> getChannelStatusRowShort(PanelSyncManager syncManager, VirtualEntry entry, int idx) {
-        TextWidget<?> str;
-        if (entry.getDescription().isBlank()) {
-            str = Text.lang("gui.gtceu.cover.ender_link.description_empty").asWidget().size(98, 12)
-                    .color(Color.GREY.darker(1));
-        } else {
-            str = Text.str(entry.getDescription()).asWidget().size(98, 12);
-        }
-        return coverUIRow()
-                .child(createColorBlock(entry::getColor, 18).asWidget()
-                        .tooltip(t -> t.addLine(entry.getColorStr()))
-                        .size(18, 18))
-                .child(str)
-                .child(createVirtualEntryWidget(syncManager, entry, 18, 18, idx))
-                .child(new ButtonWidget<>()
-                        .overlay(GTGuiTextures.BUTTON_CROSS)
-                        .onMousePressed((context, button) -> {
-                            MouseData mouseData = MouseData.create(button);
-                            if (mouseData.mouseButton() == 1) {
-                                var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(0),
-                                        coverHolder.getLevel().registryAccess(), ConnectionType.NEOFORGE);
-                                buf.writeUtf(entry.getColorStr());
-                                syncManager.callSyncedAction("deleteEntry", buf);
-                                return true;
-                            }
-                            return false;
-                        })
-                        .tooltip(r -> r
-                                .addLine(Text.lang("gui.gtceu.cover.ender_link.clear_button"))
-                                .addLine(Text.lang("gui.gtceu.cover.ender_link.clear_button_info").withStyle(ChatFormatting.GRAY)))
-                        .rightRel(0));
-    }
 
     public IDrawable createColorBlock(IntSupplier colorSupplier, int size) {
         return IDrawable.of(
@@ -273,65 +239,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                         .draw(context, x + 1, y + 1, size - 2, size - 2, widgetTheme));
     }
 
-    protected ModularPanel<?> createChannelManagerPanel(GuiData data, PanelSyncManager syncManager,
-                                                        UISettings settings) {
-        var panel = new Dialog<>("channel_manager")
-                .disablePanelsBelow(false)
-                .draggable(true)
-                .closeOnOutOfBoundsClick(true);
-
-        MutableSingletonList<String> searchString = new MutableSingletonList<>("");
-        var searchSync = SyncHandlers.string(searchString::get, searchString::set)
-                .allowC2S();
-        Flow col = Flow.col()
-                .childPadding(4)
-                .widthRel(1)
-                .marginTop(7);
-        panel.child(col);
-        col.child(Flow.row()
-                .coverChildrenHeight()
-                .widthRel(0.8f)
-                .child(GuiTextures.SEARCH.asWidget())
-                .child(new TextFieldWidget()
-                        .widthRelOffset(1f, -20)
-                        .autoUpdateOnChange(true)
-                        .value(searchSync)));
-
-        var entries = new GenericListSyncHandler.Builder<RegistryFriendlyByteBuf, VirtualEntry>()
-                .getter(() -> this.getVirtualEntries(
-                        entry -> entry.getDescription().contains(searchString.get()) || entry.getColorStr().contains(searchString.get())))
-                .adapter(new VirtualEntryAdapter())
-                .build();
-        syncManager.syncValue("entries", entries);
-
-        var dynamicLinkedSyncHandler = new DynamicLinkedSyncHandler<>(
-                entries)
-                .widgetProvider((manager, entriesListSyncer) -> {
-                    if (entriesListSyncer == null || entriesListSyncer.getValue() == null) return new EmptyWidget();
-                    ListWidget<IWidget, ?> list = new ListWidget<>();
-                    List<VirtualEntry> entryList = entriesListSyncer.getValue();
-                    for (int i = 0; i < entryList.size(); i++) {
-                        list.child(getChannelStatusRowShort(manager, entryList.get(i), i));
-                    }
-                    return list.childSeparator(GTGuiTextures.SEPERATOR_SIMPLE.asIcon().size(116, 5).margin(12, 0))
-                            .size(162, 154);
-                });
-
-        syncManager.registerServerSyncedAction("deleteEntry", (packet) -> {
-            var colorString = packet.readUtf();
-            VirtualEntry entry = getRegistry().getEntry(getOwner(), getEntryType(), colorString);
-            if (entry != null) {
-                entry.setDescription("");
-                getRegistry().tryDeleteEntry(getOwner(), getEntryType(), colorString);
-            }
-        });
-
-        col.child(new DynamicWidget<>()
-                .syncHandler(dynamicLinkedSyncHandler).margin(7, 0)
-                .widthRel(1.0f).coverChildrenHeight());
-
-        return panel;
-    }
 
     private class VirtualEntryAdapter implements IByteBufAdapter<RegistryFriendlyByteBuf, VirtualEntry> {
 
