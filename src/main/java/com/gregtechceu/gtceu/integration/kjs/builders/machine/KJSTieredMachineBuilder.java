@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
-import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
+import com.gregtechceu.gtceu.common.data.machines.GTSingleblockMachineUIs;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.resources.ResourceLocation;
@@ -103,7 +103,7 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
                 }
             }
             if (internalBuilder.properties().ui() == null) {
-                internalBuilder.ui(GTSingleblockMachinePanels.GENERAL_MACHINE);
+                internalBuilder.ui(GTSingleblockMachineUIs.GENERAL_MACHINE);
             }
 
             registry.add(GTRegistries.Keys.MACHINE, builder);
