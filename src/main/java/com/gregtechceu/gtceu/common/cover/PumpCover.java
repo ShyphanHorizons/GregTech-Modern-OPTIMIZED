@@ -15,8 +15,6 @@ import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.api.transfer.fluid.ModifiableFluidHandlerWrapper;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
@@ -31,15 +29,6 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
@@ -53,7 +42,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, IControllable {
+public class PumpCover extends CoverBehavior implements IIOCover, IUICover, IControllable {
 
     // .5b 2b 8b
     public static final Int2IntFunction PUMP_SCALING = tier -> 64 * (int) Math.pow(4, Math.min(tier, GTValues.LuV) - 1);
@@ -256,46 +245,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
     // *********** GUI ***********//
     //////////////////////////////////////
 
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        IntSyncValue transferRateSync = new IntSyncValue(this::getTransferRate, this::setTransferRate).allowC2S();
-        EnumSyncValue<BucketMode> bucketModeSync = new EnumSyncValue<>(BucketMode.class, this::getBucketMode,
-                this::setBucketMode).allowC2S();
-        EnumSyncValue<ManualIOMode> manualIOModeSync = new EnumSyncValue<>(ManualIOMode.class, this::getManualIOMode,
-                this::setManualIOMode).allowC2S();
-        EnumSyncValue<IO> ioSync = new EnumSyncValue<>(IO.class, this::getIo, this::setIo).allowC2S();
-
-        syncManager.syncValue("io", ioSync);
-        syncManager.syncValue("transferRate", transferRateSync);
-        syncManager.syncValue("manualIO", manualIOModeSync);
-
-        ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithBucketMode(transferRateSync, bucketModeSync,
-                () -> maxFluidTransferRate);
-
-        throughputInput.visitChildren(w -> {
-            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
-            textFieldWidget.tooltipDynamic(r -> r.addLine(
-                    Component.translatable("gui.gtceu.pump.transfer_rate", Component.translatable(bucketModeSync.getValue().tooltip))
-                            .withStyle(ChatFormatting.GRAY)));
-            return true;
-        });
-
-        column.child(throughputInput);
-
-        column.child(Flow.row()
-                .coverChildrenHeight()
-                .widthRel(1.0f)
-                .child(GTMuiWidgets.createIOCycleButton(ioSync, false)).left(0)
-                .child(Text.comp(Component.translatable(IO.getTitle())).asWidget().verticalCenter().rightRel(0.f)));
-
-        column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
-                f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
-
-        GTMuiCoverUtil.addManualIORow(column, manualIOModeSync);
-    }
-
-    protected void configureFilter() {
+        protected void configureFilter() {
         // Do nothing in the base implementation. This is intended to be overridden by subclasses.
     }
 
