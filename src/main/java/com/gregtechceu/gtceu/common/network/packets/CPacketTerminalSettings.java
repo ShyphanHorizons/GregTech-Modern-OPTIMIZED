@@ -2,11 +2,9 @@ package com.gregtechceu.gtceu.common.network.packets;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.utils.codec.GTStreamCodecUtils;
 
 import net.minecraft.core.BlockPos;
@@ -93,9 +91,7 @@ public class CPacketTerminalSettings implements CustomPacketPayload {
             ItemStack held = sender.getItemInHand(this.hand);
             if (!GTItems.TERMINAL.isIn(held)) return;
 
-            var schemaInfo = new MultiblockSchemaInfo(this.machineDefinition, this.sliceRepeats, this.dimensions,
-                    this.globalPreferences, this.blockPreferences, this.isFlipped, this.ignorePreviewCount);
-            TerminalBehavior.applyUserPreferences(held, schemaInfo, this.isClearMulti, this.isClearPreferences);
+
         }
     }
 
