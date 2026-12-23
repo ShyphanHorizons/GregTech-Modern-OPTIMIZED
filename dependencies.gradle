@@ -11,7 +11,7 @@ dependencies {
     jarJar(api(forge.configuration.get()))
 
     // Math Parser
-    compileOnly(libs.evalEx.get())
+    jarJar(api(libs.evalEx.get()))
 
     // LDLib 1.x UI framework
     jarJar(api(forge.ldlib.get()))
