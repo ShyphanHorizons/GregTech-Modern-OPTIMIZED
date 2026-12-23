@@ -17,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import brachy.modularui.drawable.GuiTextures;
 import org.jetbrains.annotations.Nullable;
 
@@ -132,7 +132,7 @@ public class HullMachine extends TieredPartMachine implements IMonitorComponent 
     }
 
     @Override
-    public IDrawable getIcon() {
+    public IGuiTexture getIcon() {
         return GuiTextures.CROSS;
     }
 }
