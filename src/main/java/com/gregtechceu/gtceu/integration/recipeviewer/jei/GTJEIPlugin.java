@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTFluids;
@@ -76,6 +77,13 @@ public class GTJEIPlugin implements IModPlugin {
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         if (!GTCEu.Mods.isJEILoaded()) return;
 
+        GTRegistries.MACHINES.stream()
+                .filter(MultiblockMachineDefinition.class::isInstance)
+                .map(MultiblockMachineDefinition.class::cast)
+                .filter(MultiblockMachineDefinition::isRenderXEIPreview)
+                .forEach(definition -> registration.addRecipeCatalyst(definition.asStack(),
+                        MultiblockInfoJeiCategory.RECIPE_TYPE));
+
         GTRecipeJEICategory.registerRecipeCatalysts(registration);
         if (!ConfigHolder.INSTANCE.compat.hideOreProcessingDiagrams)
             GTOreProcessingJeiCategory.registerRecipeCatalysts(registration);
@@ -90,7 +98,6 @@ public class GTJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        if (GTCEu.Mods.isEMILoaded()) return;
         GTCEu.LOGGER.info("JEI register");
         MultiblockInfoJeiCategory.registerRecipes(registration);
         GTRecipeJEICategory.registerRecipes(registration);
