@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.multiblock.error;
 
-import brachy.modularui.widget.ParentWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 @FunctionalInterface
 public interface PatternErrorUI {
 
-    void apply(ParentWidget<?> parent);
+    void apply(WidgetGroup parent);
 }
