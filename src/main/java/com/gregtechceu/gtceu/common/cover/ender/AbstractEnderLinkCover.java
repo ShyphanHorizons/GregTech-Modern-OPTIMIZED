@@ -229,18 +229,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     }
 
 
-    public IDrawable createColorBlock(IntSupplier colorSupplier, int size) {
-        return IDrawable.of(
-                // Border
-                (context, x, y, w, h, widgetTheme) -> new Rectangle().color(Color.BLACK.main)
-                        .draw(context, x, y, size, size, widgetTheme),
-                // Colored block
-                (context, x, y, w, h, widgetTheme) -> new Rectangle().color(colorSupplier.getAsInt())
-                        .draw(context, x + 1, y + 1, size - 2, size - 2, widgetTheme));
-    }
-
-
-    private class VirtualEntryAdapter implements IByteBufAdapter<RegistryFriendlyByteBuf, VirtualEntry> {
+        private class VirtualEntryAdapter implements IByteBufAdapter<RegistryFriendlyByteBuf, VirtualEntry> {
 
         @Override
         public void encode(RegistryFriendlyByteBuf buffer, VirtualEntry u) {
