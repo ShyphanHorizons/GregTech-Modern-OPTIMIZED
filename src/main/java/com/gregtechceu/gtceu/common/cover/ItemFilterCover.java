@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.common.cover;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.cover.filter.SmartItemFilter;
@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.transfer.item.ITransferAmountLimiter;
 import com.gregtechceu.gtceu.api.transfer.item.ItemHandlerDelegate;
 import com.gregtechceu.gtceu.common.cover.data.FilterMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,21 +22,20 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.ToIntFunction;
 
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public class ItemFilterCover extends CoverBehavior implements IMuiCover {
+public class ItemFilterCover extends CoverBehavior implements IUICover {
 
     protected @Nullable Filter<ItemStack> itemFilter;
     @Setter
@@ -82,22 +80,17 @@ public class ItemFilterCover extends CoverBehavior implements IMuiCover {
     }
 
     @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        EnumSyncValue<FilterMode> filterMode = new EnumSyncValue<>(FilterMode.class,
-                this::getFilterMode, this::setFilterMode).allowC2S();
-
-        EnumSyncValue<ManualIOMode> ioMode = new EnumSyncValue<>(ManualIOMode.class,
-                this::getAllowFlow, this::setAllowFlow).allowC2S();
-
-        syncManager.syncValue("filterMode", filterMode);
-        syncManager.syncValue("ioMode", ioMode);
-
-        column.child(getItemFilter().getFilterUI(data, syncManager, settings));
-
-        GTMuiCoverUtil.addFilterModeRow(column, filterMode);
-        GTMuiCoverUtil.addManualIORow(column, ioMode);
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 78);
+        group.addWidget(new LabelWidget(4, 4, "Item filter"));
+        group.addWidget(new LabelWidget(4, 20, () -> "Filter mode: " + filterMode.name()));
+        group.addWidget(new LabelWidget(4, 34, () -> "Manual I/O: " + allowFlow.name()));
+        Widget filterWidget = getItemFilter().createUIWidget();
+        filterWidget.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(0, 48));
+        group.addWidget(filterWidget);
+        return group;
     }
+
 
     private class FilteredItemHandlerWrapper extends ItemHandlerDelegate {
 
