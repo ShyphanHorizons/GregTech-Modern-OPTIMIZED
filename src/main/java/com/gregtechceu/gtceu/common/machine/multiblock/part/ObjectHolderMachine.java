@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -11,27 +11,18 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import lombok.Getter;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMachine {
+public class ObjectHolderMachine extends MultiblockPartMachine implements IFancyUIMachine {
 
     @SaveField
     private final NotifiableItemStackHandler heldItems;
@@ -74,32 +65,17 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         return stackInSlot;
     }
 
+
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        SlotGroup objectGroup = new SlotGroup("object_slot", 1);
-        SlotGroup orbGroup = new SlotGroup("orb_slot", 1);
-
-        mainWidget.child(Flow.row()
-                .center()
-                .coverChildren()
-                .child(new ItemSlot()
-                        .slot(new ModularSlot(heldItems.storage, 1).slotGroup(orbGroup))
-                        .background(GTGuiTextures.SLOT, GTGuiTextures.DATA_ORB_OVERLAY)
-                        .marginLeft(30)
-                        .marginRight(30)
-                        .verticalCenter())
-
-                .child(GTGuiTextures.PROGRESS_BAR_RESEARCH_STATION_BASE.asWidget()
-                        .size(84, 60)
-                        .pos(75, 0))
-
-                .child(new ItemSlot()
-                        .slot(new ModularSlot(heldItems.storage, 0).slotGroup(objectGroup))
-                        .background(GTGuiTextures.SLOT, GTGuiTextures.RESEARCH_STATION_OVERLAY)
-                        .marginLeft(30)
-                        .marginRight(30)
-                        .verticalCenter()));
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 76);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                () -> isLocked ? "Object holder (locked)" : "Object holder"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(heldItems.storage, 0, 42, 30)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(heldItems.storage, 1, 112, 30)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        return group;
     }
 
     @Override
