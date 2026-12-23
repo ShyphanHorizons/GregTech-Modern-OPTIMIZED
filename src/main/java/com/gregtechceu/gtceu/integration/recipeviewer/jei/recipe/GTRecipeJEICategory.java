@@ -7,14 +7,12 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
-import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -31,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
+public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipeCategory<GTRecipe> {
 
     public static final Function<GTRecipeCategory, RecipeType<GTRecipe>> TYPES = Util
             .memoize(c -> new RecipeType<>(c.id, GTRecipe.class));
@@ -39,7 +37,6 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
     private final GTRecipeCategory category;
 
     public GTRecipeJEICategory(IJeiHelpers helpers, GTRecipeCategory category) {
-        super(GTRecipeViewerWidget::new, GTRecipe::getId);
         this.category = category;
     }
 
@@ -55,21 +52,26 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
 
     @Override
     public @Nullable IDrawable getIcon() {
-        return (IDrawable) category.getIcon().get();
+        return helpers.getGuiHelper().createBlankDrawable(16, 16);
     }
 
     @Override
-    public int getMaxWidth() {
+    public int getWidth() {
         return 250;
     }
 
     @Override
-    public int getMaxHeight() {
+    public int getHeight() {
         return 250;
     }
 
     @Override
-    public void setupRecipeIngredients(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
+    public IDrawable getBackground() {
+        return helpers.getGuiHelper().createBlankDrawable(getWidth(), getHeight());
+    }
+
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
         var itemIn = recipe.getInputContents(ItemRecipeCapability.CAP);
         var fluidIn = recipe.getInputContents(FluidRecipeCapability.CAP);
         var itemOut = recipe.getOutputContents(ItemRecipeCapability.CAP);
