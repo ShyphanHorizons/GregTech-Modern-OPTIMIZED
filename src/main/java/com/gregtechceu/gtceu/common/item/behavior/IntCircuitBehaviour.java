@@ -4,14 +4,18 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
-import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.network.chat.Component;
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.gregtechceu.gtceu.api.gui.widget.IntInputWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,14 +23,10 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
 
 import java.util.List;
 
-public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
+public class IntCircuitBehaviour implements IAddInformation, IItemUIFactory {
 
     public static final int CIRCUIT_MAX = 32;
 
@@ -64,8 +64,14 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
     }
 
     @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
-        return GTMuiWidgets.createCircuitSlotPanel(data::setUsedItemStack, data::getUsedItemStack, syncManager);
+    public ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player player) {
+        ItemStack held = player.getMainHandItem();
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
+        group.addWidget(new LabelWidget(4, 4, "Programmed circuit"));
+        group.addWidget(new IntInputWidget(4, 24, 168, 20,
+                () -> getCircuitConfiguration(held),
+                value -> setCircuitConfiguration(held, value)));
+        return new ModularUI(176, 82, holder, player).widget(group);
     }
 
     @Override
@@ -93,6 +99,6 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
                     .ifPresent(t -> t.setCurrentCircuit(circuitSetting));
             return InteractionResult.SUCCESS;
         }
-        return IItemUIHolder.super.useOn(context);
+        return IItemUIFactory.super.useOn(context);
     }
 }
