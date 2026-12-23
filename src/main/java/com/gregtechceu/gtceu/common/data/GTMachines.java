@@ -497,7 +497,7 @@ public class GTMachines {
                         case ZPM -> "Blend-O-Matic 9003";
                         default -> "Shape Eliminator";
                     })
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                    .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
                     .workableTieredHullModel(GTCEu.id("block/machines/macerator"))
                     .defaultTooltip()
@@ -519,7 +519,7 @@ public class GTMachines {
             "rock_crusher",
             GTMachineInstanceFactories.ROCK_CRUSHER, (tier, builder) -> builder
                     .lang("%s Rock Crusher %s".formatted(VLVH[tier], VLVT[tier]))
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                    .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(GTRecipeTypes.ROCK_BREAKER_RECIPES)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
@@ -540,7 +540,7 @@ public class GTMachines {
             "air_scrubber",
             AirScrubberMachine::new, (tier, builder) -> builder
                     .lang("%s Air Scrubber %s".formatted(VLVH[tier], VLVT[tier]))
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                    .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(GTRecipeTypes.AIR_SCRUBBER_RECIPES)
                     .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
@@ -591,9 +591,9 @@ public class GTMachines {
             .modelProperty(IS_FORMED, false)
             .overlayTieredHullModel("long_distance_item_pipeline_endpoint")
             .tooltip(t -> {
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.0"));
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.1"));
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.2"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.0"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.1"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.2"));
 
                 t.conditionalTooltip(s -> ConfigHolder.INSTANCE.machines.ldItemPipeMinDistance > 0,
                         s -> Component.translatable("machine.gtceu.long_distance_pipe.tooltip.min_length",
@@ -609,9 +609,9 @@ public class GTMachines {
             .modelProperty(IS_FORMED, false)
             .overlayTieredHullModel("long_distance_fluid_pipeline_endpoint")
             .tooltip(t -> {
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.0"));
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.1"));
-                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.2"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.0"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.1"));
+                t.tooltips(Component.translatable("machine.gtceu.long_distance_pipe.tooltip.2"));
                 t.conditionalTooltip(s -> ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance > 0,
                         s -> Component.translatable("machine.gtceu.long_distance_pipe.tooltip.min_length",
                                 ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance));
@@ -631,12 +631,12 @@ public class GTMachines {
             (tier, builder) -> builder
                     .lang("%s Wireless Charger".formatted(VN[tier]))
                     .tooltip(t -> {
-                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip"));
-                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.range.standard",
+                        t.tooltip(Component.translatable("machine.gtceu.wireless_charger.tooltip"));
+                        t.tooltip(Component.translatable("machine.gtceu.wireless_charger.tooltip.range.standard",
                                 GTCommonComponents.formattedNumber(WirelessChargerMachine.getRange(tier, false))));
-                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.range.turbo",
+                        t.tooltip(Component.translatable("machine.gtceu.wireless_charger.tooltip.range.turbo",
                                 GTCommonComponents.formattedNumber(WirelessChargerMachine.getRange(tier, false))));
-                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.toggle"));
+                        t.tooltip(Component.translatable("machine.gtceu.wireless_charger.tooltip.toggle"));
                         t.tooltip(GTCommonComponents.Tooltips.voltage(IO.IN, tier));
                         t.tooltip(GTCommonComponents.Tooltips.energyCapacity(V[tier] * 64L));
                     })
@@ -1356,13 +1356,6 @@ public class GTMachines {
                     GTCEu.id("block/machine/part/computer_monitor")))
             .tier(HV)
             .allowExtendedFacing(true)
-            .register();
-
-    public static final MachineEntry<MachineDefinition> MUI_TEST = REGISTRATE
-            .machine("test_mui", TestMuiMachine::new)
-            .rotationState(RotationState.ALL)
-            .model(createOverlayCasingMachineModel(GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
-                    GTCEu.id("block/machine/part/computer_monitor")))
             .register();
 
     public static final MachineEntry<MachineDefinition> EQUIPMENT_FOUNDRY = REGISTRATE
