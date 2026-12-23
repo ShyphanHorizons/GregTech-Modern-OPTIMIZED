@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -33,13 +33,15 @@ public class BlockMatchingError extends PatternError {
     @Override
     public PatternErrorUI getPatternErrorUIModifier() {
         return (parent) -> {
-            List<Component> comps = new ArrayList<>();
+            int y = 0;
             for (Block block : blocks) {
-                comps.add(block.getName());
+                PatternErrorUI.addText(parent, block.getName(), y);
+                y += 15;
             }
-            comps.add(Component.translatable("multiblock.gtceu.pattern_error.block_match_error", pos.getX(), pos.getY(),
-                    pos.getZ()));
-            comps.forEach(comp -> parent.child(Text.of(comp).asWidget()));
+            PatternErrorUI.addText(parent,
+                    Component.translatable("multiblock.gtceu.pattern_error.block_match_error",
+                            pos.getX(), pos.getY(), pos.getZ()),
+                    y);
         };
     }
 

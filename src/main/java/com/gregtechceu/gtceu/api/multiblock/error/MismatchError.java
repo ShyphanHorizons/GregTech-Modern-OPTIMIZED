@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.api.multiblock.error;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -45,7 +45,7 @@ public abstract class MismatchError<T> extends PatternError {
 
     @Override
     public PatternErrorUI getPatternErrorUIModifier() {
-        return parent -> parent.child(Text.of(lang()).asWidget());
+        return parent -> PatternErrorUI.addText(parent, lang(), 0);
     }
 
     protected static <T, R extends MismatchError<T>> MapCodec<R> makeCodec(Codec<T> typeCodec,
