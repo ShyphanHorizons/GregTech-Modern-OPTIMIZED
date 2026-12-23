@@ -4,16 +4,13 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -34,14 +31,6 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.wrappers.BucketPickupHandlerWrapper;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.FluidSlot;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import lombok.Getter;
@@ -58,7 +47,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class PumpMachine extends TieredEnergyMachine implements IMuiMachine {
+public class PumpMachine extends TieredEnergyMachine implements IFancyUIMachine {
 
     public static final int BASE_PUMP_RADIUS = 16;
     public static final int EXTRA_PUMP_RADIUS = 4;
@@ -531,45 +520,23 @@ public class PumpMachine extends TieredEnergyMachine implements IMuiMachine {
         return Math.max(20, (int) ticksPerPump());
     }
 
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 76);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Pump output"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 22, () -> {
+            FluidStack fluid = cache.getFluidInTank(0);
+            return fluid.isEmpty() ? "Empty" : fluid.getHoverName().getString();
+        }));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 40,
+                () -> FormattingUtil.formatBuckets(cache.getFluidInTank(0).getAmount()) + " buckets"));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(cache, 0, 142, 24, false, true));
+        return group;
+    }
+
     //////////////////////////////////////
     // ********** Gui ***********//
     //////////////////////////////////////
 
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        IntSyncValue bucketSyncer = new IntSyncValue(() -> cache.getFluidInTank(0).getAmount(), (ignored) -> {});
-        syncManager.syncValue("bucket_amount", bucketSyncer);
 
-        mainWidget
-                // Box that has the display texture BG +
-                // the buttons / text / etc
-                .child(new ParentWidget<>()
-                        .background(GTGuiTextures.DISPLAY)
-                        .size(90, 63)
-                        .center()
-                        .child(Text.of(GTCommonComponents.FLUID_AMOUNT).asWidget()
-                                .color(0xffffff)
-                                .margin(8, 0, 8, 0))
-                        .child(Text.dynamic(
-                                () -> Component.literal(
-                                        FormattingUtil.formatBuckets(bucketSyncer.getIntValue()))
-                                        .withStyle(ChatFormatting.WHITE))
-                                .asWidget()
-                                .margin(8, 0, 20, 0))
-                        .child(Flow.row()
-                                .margin(4, 0, 41, 0)
-                                .coverChildren()
-                                .child(GTMuiWidgets.createAutoOutputFluidButton(autoOutput)))
-                        .child(Flow.column()
-                                .margin(68, 0, 23, 0)
-                                .coverChildren()
-                                .child(createFluidSlot(syncManager))));
-    }
-
-    private IWidget createFluidSlot(PanelSyncManager syncManager) {
-        syncManager.syncValue("fluid_slot",
-                SyncHandlers.fluidSlot(cache.getStorages()[0]).controlsAmount(false));
-        return new FluidSlot().syncHandler("fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
-    }
 }
