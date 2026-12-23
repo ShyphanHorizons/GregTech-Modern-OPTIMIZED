@@ -21,7 +21,7 @@ import java.util.List;
 public class GTModuleEMIRecipe extends GTEmiSimpleRecipe {
 
     public static final EmiRecipeCategory CATEGORY = new EmiRecipeCategory(
-            GTCEu.id("equipment_foundry"), EmiStack.of(GTMachines.EQUIPMENT_FOUNDRY));
+            GTCEu.id("equipment_foundry"), EmiStack.of(GTMachines.EQUIPMENT_FOUNDRY.asStack()));
 
     private final RecipeHolder<EquipmentFoundryRecipe> holder;
     private final EquipmentFoundryRecipe recipe;
