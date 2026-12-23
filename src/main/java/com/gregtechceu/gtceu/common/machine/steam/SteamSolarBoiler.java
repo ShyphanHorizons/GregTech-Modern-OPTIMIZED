@@ -61,7 +61,6 @@ public class SteamSolarBoiler extends SteamBoilerMachine {
         return 3;
     }
 
-    @Override
 
     @Override
     protected void randomDisplayTick(RandomSource random, float x, float y, float z) {}
