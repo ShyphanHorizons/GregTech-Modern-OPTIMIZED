@@ -124,7 +124,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     @Override
     public void onMachineDestroyed() {
         if (filterHandler.isFilterPresent())
-            Block.popResource(getLevel(), getBlockPos(), filterHandler.getFilterItem());
+            net.minecraft.world.level.block.Block.popResource(getLevel(), getBlockPos(), filterHandler.getFilterItem());
         super.onMachineDestroyed();
     }
 
@@ -156,7 +156,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     //////////////////////////////////////
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         super.onNeighborChanged(block, fromPos, isMoving);
         updateInventorySubscription();
     }
@@ -252,7 +252,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
         int columns = Math.min(9, Math.max(1, slots));
         int rows = (slots + columns - 1) / columns;
         WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 24);
-        group.addWidget(new LabelWidget(4, 4, () -> isDistinct ? "Distinct item bus" : "Item bus"));
+        group.addWidget(new LabelWidget(4, 4, () -> isDistinct ? "Distinct item bus" : "net.minecraft.world.item.Item bus"));
         for (int i = 0; i < slots; i++) {
             int x = 4 + (i % columns) * 18;
             int y = 22 + (i / columns) * 18;

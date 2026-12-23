@@ -534,7 +534,7 @@ public class GTMultiMachines {
                                 .where('S', controller(definition))
                                 .where('G', blocks(FUSION_GLASS.get()).or(casing))
                                 .where('E', casing.and(
-                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV).toArray(Block[]::new))
+                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV).toArray(net.minecraft.world.level.block.Block[]::new))
                                                 .setMinGlobalLimited(1, 16)))
                                 .where('C', casing)
                                 .where('K', blocks(FusionReactorMachine.getCoilState(tier)))
@@ -769,7 +769,7 @@ public class GTMultiMachines {
                     "§fCapacitors§r do not need to be all the same tier.",
                     "Allows up to §f%s Capacitor Layers§r.",
                     "Loses energy equal to §f1%%§r of total capacity every §f24 hours§r.",
-                    "Capped at §f%s kEU/t§r passive loss per Capacitor Block.",
+                    "Capped at §f%s kEU/t§r passive loss per Capacitor net.minecraft.world.level.block.Block.",
                     "Can use",
                     " Laser Hatches.")
             .tooltips(Component.translatable("machine.gtceu.power_substation.tooltip.0"),

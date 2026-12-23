@@ -90,7 +90,7 @@ public class DataBankMachine extends WorkableElectricMultiblockMachine
         int transmitters = 0;
         int regulars = 0;
         for (var part : this.getParts()) {
-            Block block = part.getBlockState().getBlock();
+            net.minecraft.world.level.block.Block block = part.getBlockState().getBlock();
             if (PartAbility.OPTICAL_DATA_RECEPTION.isApplicable(block)) {
                 ++receivers;
             }

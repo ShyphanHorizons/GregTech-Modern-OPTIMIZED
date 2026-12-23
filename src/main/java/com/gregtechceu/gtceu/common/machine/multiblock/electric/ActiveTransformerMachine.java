@@ -125,7 +125,7 @@ public class ActiveTransformerMachine extends WorkableElectricMultiblockMachine
 
     private List<MultiblockPartMachine> getPrioritySortedParts() {
         return getParts().stream().sorted(Comparator.comparingInt(part -> {
-            Block partBlock = part.getBlockState().getBlock();
+            net.minecraft.world.level.block.Block partBlock = part.getBlockState().getBlock();
 
             if (PartAbility.OUTPUT_ENERGY.isApplicable(partBlock))
                 return 1;

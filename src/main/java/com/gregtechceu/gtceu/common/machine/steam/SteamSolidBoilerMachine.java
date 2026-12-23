@@ -41,7 +41,7 @@ public class SteamSolidBoilerMachine extends SteamBoilerMachine {
             if (FluidUtil.getFluidContained(itemStack).isPresent()) {
                 return false;
             }
-            return FUEL_CACHE.computeIfAbsent(itemStack.getItem(), item -> GTUtil.getItemBurnTime((Item) item) > 0);
+            return FUEL_CACHE.computeIfAbsent(itemStack.getItem(), item -> GTUtil.getItemBurnTime((net.minecraft.world.item.Item) item) > 0);
         });
         this.ashHandler = attachTrait(new NotifiableItemStackHandler(1, IO.OUT, IO.OUT));
     }
