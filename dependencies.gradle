@@ -12,6 +12,7 @@ dependencies {
 
     // Math Parser
     jarJar(api(libs.evalEx.get()))
+    implementation(libs.evalEx.get())
 
     // LDLib 1.x UI framework
     jarJar(api(forge.ldlib.get()))
