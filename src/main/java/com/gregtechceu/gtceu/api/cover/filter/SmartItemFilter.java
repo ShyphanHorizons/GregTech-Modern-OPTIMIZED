@@ -8,12 +8,13 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -143,10 +144,10 @@ public class SmartItemFilter extends Filter<ItemStack> {
             return "cover.gtceu.smart_item_filter.filtering_mode." + localeName;
         }
 
-        public static UITexture[] getTextures() {
+        public static IGuiTexture[] getTextures() {
             return Arrays.stream(VALUES)
-                    .map(v -> UITexture.fullImage(GTCEu.id(
-                            "textures/block/machines/" + v.localeName + "/overlay_front.png"), ColorType.DEFAULT))
+                    .map(v -> new ResourceTexture(GTCEu.id(
+                            "textures/block/machines/" + v.localeName + "/overlay_front.png")))
                     .toArray(UITexture[]::new);
         }
     }
