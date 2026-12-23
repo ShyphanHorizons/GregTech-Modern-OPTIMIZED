@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.common.cover.data;
 import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.resources.ResourceLocation;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 
 import lombok.Getter;
 
@@ -20,7 +22,7 @@ public enum BucketMode {
 
     BucketMode(String tooltip, ResourceLocation texture, int multiplier) {
         this.tooltip = tooltip;
-        this.icon = IGuiTexture.fullImage(texture);
+        this.icon = new ResourceTexture(texture);
         this.multiplier = multiplier;
     }
 }
