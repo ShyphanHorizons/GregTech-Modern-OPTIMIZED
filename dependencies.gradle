@@ -13,8 +13,8 @@ dependencies {
     // Math Parser
     compileOnly(libs.evalEx.get())
 
-    // LDLib 1.x UI framework
-    jarJar(api(forge.ldlib.get()))
+    // MUI
+    jarJar(implementation(forge.mui.get()))
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)

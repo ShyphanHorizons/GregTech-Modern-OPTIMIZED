@@ -9,20 +9,23 @@ import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.*;
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMaintenanceMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.misc.EnergyInfoProviderList;
 import com.gregtechceu.gtceu.api.misc.LaserContainerList;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncEntityBlock;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -57,8 +60,6 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import appeng.api.AECapabilities;
 import appeng.api.networking.IInWorldGridNodeHost;
-import dev.ryanhcode.sable.companion.SableCompanion;
-import dev.ryanhcode.sable.companion.SubLevelAccess;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,18 +69,12 @@ import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-@SuppressWarnings("deprecation")
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
 
     @Getter
     public final MachineDefinition definition;
-
-    @Override
-    public String getDescriptionId() {
-        return definition.getDescriptionId();
-    }
 
     public MetaMachineBlock(Properties properties, MachineDefinition definition) {
         super(properties);
@@ -89,7 +84,7 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
             BlockState defaultState = this.defaultBlockState().setValue(rotationState.property,
                     rotationState.defaultDirection);
             if (definition.isAllowExtendedFacing()) {
-                defaultState = defaultState.setValue(GTBlockStateProperties.UPWARDS_FACING, Direction.UP);
+                defaultState = defaultState.setValue(GTBlockStateProperties.UPWARDS_FACING, Direction.NORTH);
             }
             registerDefaultState(defaultState);
         }
@@ -104,10 +99,6 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
                 pBuilder.add(GTBlockStateProperties.UPWARDS_FACING);
             }
         }
-    }
-
-    public RotationState getRotationState() {
-        return getDefinition().getRotationState();
     }
 
     @Override
@@ -157,45 +148,29 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
         var player = context.getPlayer();
         var blockPos = context.getClickedPos();
         var state = defaultBlockState();
-        var machine = MetaMachine.getMachine(context.getLevel(), blockPos);
         if (player != null && rotationState != RotationState.NONE) {
-            Direction newFrontDir;
-            Direction newUpFacing;
             if (rotationState == RotationState.Y_AXIS) {
-                newFrontDir = Direction.UP;
+                state = state.setValue(rotationState.property, Direction.UP);
             } else {
-                newFrontDir = player.getDirection().getOpposite();
+                state = state.setValue(rotationState.property, player.getDirection().getOpposite());
             }
-
             Vec3 pos = player.position();
-
-            if (GTCEu.Mods.isSableLoaded()) {
-                pos = SableUtils.transformIntoSubLevel(pos, player.level(), blockPos);
-            }
-
             if (Math.abs(pos.x - (double) ((float) blockPos.getX() + 0.5F)) < 2.0D &&
                     Math.abs(pos.z - (double) ((float) blockPos.getZ() + 0.5F)) < 2.0D) {
                 double d0 = pos.y + (double) player.getEyeHeight();
                 if (d0 - (double) blockPos.getY() > 2.0D && rotationState.test(Direction.UP)) {
-                    newFrontDir = Direction.UP;
+                    state = state.setValue(rotationState.property, Direction.UP);
                 }
                 if ((double) blockPos.getY() - d0 > 0.0D && rotationState.test(Direction.DOWN)) {
-                    newFrontDir = Direction.DOWN;
+                    state = state.setValue(rotationState.property, Direction.DOWN);
                 }
-            }
-
-            state = state.setValue(rotationState.property, newFrontDir);
-            if (machine != null) {
-                machine.setFrontFacing(newFrontDir);
             }
             if (getDefinition().isAllowExtendedFacing()) {
                 Direction frontFacing = state.getValue(rotationState.property);
-                if (frontFacing.getAxis() == Direction.Axis.Y) {
-                    newUpFacing = player.getDirection();
+                if (frontFacing == Direction.UP) {
                     state = state.setValue(GTBlockStateProperties.UPWARDS_FACING, player.getDirection());
-                    if (machine instanceof MultiblockControllerMachine controller) {
-                        controller.setUpwardsFacing(newUpFacing);
-                    }
+                } else if (frontFacing == Direction.DOWN) {
+                    state = state.setValue(GTBlockStateProperties.UPWARDS_FACING, player.getDirection().getOpposite());
                 }
             }
         }
@@ -205,7 +180,23 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext level, List<Component> tooltip,
                                 TooltipFlag flag) {
-        definition.getTooltip().addTooltips(stack, level, tooltip, flag);
+        definition.getTooltipBuilder().accept(stack, tooltip);
+        String mainKey = String.format("%s.machine.%s.tooltip", definition.getId().getNamespace(),
+                definition.getId().getPath());
+        if (GTUtil.isShiftDown()) {
+            if (definition instanceof MultiblockMachineDefinition multiblockDefinition) {
+                var pattern = multiblockDefinition.getPatternFactory().get();
+                if (pattern != null) {
+                    var aisleDims = pattern.getDimensions();
+                    assert aisleDims.length == 3;
+                    tooltip.add(Component.translatable("gtceu.multiblock.dimension", aisleDims[0], aisleDims[1],
+                            aisleDims[2]));
+                }
+            }
+        }
+        if (Language.getInstance().has(mainKey)) {
+            tooltip.add(1, Component.translatable(mainKey));
+        }
     }
 
     @Override
@@ -249,7 +240,7 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
         if (pState.hasBlockEntity()) {
             if (!pState.is(pNewState.getBlock())) { // new block
                 MetaMachine machine = MetaMachine.getMachine(pLevel, pPos);
-                if (machine != null && !pIsMoving) {
+                if (machine != null) {
                     machine.onMachineDestroyed();
                 }
 
@@ -273,51 +264,42 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         var machine = MetaMachine.getMachine(level, pos);
         if (machine == null) return ItemInteractionResult.FAIL;
+        ItemStack itemStack = player.getItemInHand(hand);
+        boolean shouldOpenUi = true;
+
         if (machine.getOwnerUUID() == null && player instanceof ServerPlayer sPlayer) {
             machine.setOwnerUUID(sPlayer.getUUID());
         }
 
         InteractionResult machineInteractResult = InteractionResult.PASS;
 
-        if (!stack.isEmpty()) {
+        if (!itemStack.isEmpty())
             machineInteractResult = machine.onUseWithItem(new ExtendedUseOnContext(player, hand, hit));
+        if (machineInteractResult != InteractionResult.PASS) return getFromInteractionResult(machineInteractResult);
+        machineInteractResult = machine.onUse(new ExtendedUseOnContext(player, hand, hit));
+        if (machineInteractResult != InteractionResult.PASS) return getFromInteractionResult(machineInteractResult);
+
+        if (itemStack.getItem() instanceof IGTTool gtToolItem) {
+            shouldOpenUi = gtToolItem.definition$shouldOpenUIAfterUse(new UseOnContext(player, hand, hit));
         }
 
-        if (machineInteractResult.consumesAction()) return getFromInteractionResult(machineInteractResult);
-
-        if (stack.getItem() instanceof IGTTool gtToolItem &&
-                gtToolItem.definition$shouldOpenUIAfterUse(new UseOnContext(player, hand, hit))) {
-            InteractionResult uiResult = tryOpenUI(machine, player, hit);
-            if (uiResult.consumesAction()) return getFromInteractionResult(uiResult);
+        if (shouldOpenUi && machine instanceof IUIMachine uiMachine &&
+                MachineOwner.canOpenOwnerMachine(player, machine)) {
+            return uiMachine.tryToOpenUI(player, hand, hit);
         }
-
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return shouldOpenUi ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : ItemInteractionResult.CONSUME;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-                                               BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                               Player player, BlockHitResult hit) {
         var machine = MetaMachine.getMachine(level, pos);
-        if (machine == null) return InteractionResult.FAIL;
-
-        InteractionResult result = machine.onUse(new ExtendedUseOnContext(player, player.getUsedItemHand(), hit));
-        if (result.consumesAction()) return result;
-
-        InteractionResult uiResult = tryOpenUI(machine, player, hit);
-        if (uiResult.consumesAction()) return uiResult;
-
-        return super.useWithoutItem(state, level, pos, player, hit);
-    }
-
-    private InteractionResult tryOpenUI(MetaMachine machine, Player player, BlockHitResult hit) {
-        if (MachineOwner.canOpenOwnerMachine(player, machine)) {
-            if (machine.getDefinition().getUI() != null) {
-                return machine.getDefinition().getUI().tryToOpenUI(player, player.getUsedItemHand(), hit);
-            } else if (machine instanceof IMuiMachine muiMachine) {
-                return muiMachine.tryToOpenUI(player, player.getUsedItemHand(), hit);
-            }
+        if (machine == null) return InteractionResult.PASS;
+        if (machine instanceof IUIMachine uiMachine &&
+                MachineOwner.canOpenOwnerMachine(player, machine)) {
+            uiMachine.tryToOpenUI(player, InteractionHand.MAIN_HAND, hit).result();
         }
-        return InteractionResult.PASS;
+        return machine.onUse(new ExtendedUseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
     //////////////////////////////////////
@@ -381,6 +363,10 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
         };
     }
 
+    public RotationState getRotationState() {
+        return getDefinition().getRotationState();
+    }
+
     public void attachCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(GTCapability.CAPABILITY_COVERABLE, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
@@ -414,6 +400,16 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
             }
             return null;
         }, this);
+        event.registerBlock(GTCapability.CAPABILITY_RECIPE_LOGIC, (level, pos, state, blockEntity, side) -> {
+            if (blockEntity instanceof MetaMachine machine) {
+                for (MachineTrait trait : machine.getTraitHolder().getAllTraits()) {
+                    if (trait instanceof RecipeLogic recipeLogic) {
+                        return recipeLogic;
+                    }
+                }
+            }
+            return null;
+        }, this);
         event.registerBlock(GTCapability.CAPABILITY_ENERGY_CONTAINER, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
                 if (machine instanceof IEnergyContainer energyContainer) {
@@ -437,6 +433,12 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
                 if (!list.isEmpty()) {
                     return list.size() == 1 ? list.getFirst() : new EnergyInfoProviderList(list);
                 }
+            }
+            return null;
+        }, this);
+        event.registerBlock(GTCapability.CAPABILITY_MAINTENANCE_MACHINE, (level, pos, state, blockEntity, side) -> {
+            if (blockEntity instanceof IMaintenanceMachine maintenance) {
+                return maintenance;
             }
             return null;
         }, this);
@@ -465,17 +467,6 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
             }
             return null;
         }, this);
-        event.registerBlock(GTCapability.CAPABILITY_RECIPE_LOGIC, (level, pos, state, blockEntity, side) -> {
-            if (blockEntity instanceof MetaMachine machine) {
-                for (MachineTrait trait : machine.getTraitHolder().getAllTraits()) {
-                    if (trait instanceof RecipeLogic recipeLogic) {
-                        return recipeLogic;
-                    }
-                }
-            }
-            return null;
-        }, this);
-
         event.registerBlock(GTCapability.CAPABILITY_LASER, (level, pos, state, blockEntity, side) -> {
             if (blockEntity instanceof MetaMachine machine) {
                 if (machine instanceof ILaserContainer laserContainer) {
@@ -577,16 +568,5 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
     @Override
     public final BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return getDefinition().getBlockEntityType().create(pos, state);
-    }
-
-    private static class SableUtils {
-
-        public static Vec3 transformIntoSubLevel(Vec3 pos, Level level, BlockPos blockPos) {
-            // transform the players "global" position into the sublevel plot's local space for the distance checks
-            SubLevelAccess subLevel = SableCompanion.INSTANCE.getContaining(level, blockPos);
-            if (subLevel != null) return subLevel.logicalPose().transformPositionInverse(pos);
-
-            return pos;
-        }
     }
 }

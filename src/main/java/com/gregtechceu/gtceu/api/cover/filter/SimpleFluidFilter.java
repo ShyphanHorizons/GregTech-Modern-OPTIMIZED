@@ -1,45 +1,31 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.ScrollablePhantomFluidWidget;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.FluidSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
-import org.jetbrains.annotations.Range;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
-import javax.annotation.ParametersAreNonnullByDefault;
+public class SimpleFluidFilter implements FluidFilter {
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-public class SimpleFluidFilter extends Filter<FluidStack> {
-
-    // spotless:off
     public static final Codec<SimpleFluidFilter> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.fieldOf("is_blacklist").forGetter(val -> val.isBlackList),
             Codec.BOOL.fieldOf("ignore_components").forGetter(val -> val.ignoreNbt),
             FluidStack.OPTIONAL_CODEC.listOf().fieldOf("matches").forGetter(val -> Arrays.stream(val.matches).toList()))
-    .apply(instance, SimpleFluidFilter::new));
-    //spotless:on
-    private static final int MAX_STACK_SIZE = 2_048_000_000; // Capacity of quantum tank IX
-
+            .apply(instance, SimpleFluidFilter::new));
     @Getter
     protected boolean isBlackList;
     @Getter
@@ -47,92 +33,102 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
     @Getter
     protected FluidStack[] matches = new FluidStack[9];
 
+    protected Consumer<SimpleFluidFilter> itemWriter = filter -> {};
+    protected Consumer<SimpleFluidFilter> onUpdated = filter -> itemWriter.accept(filter);
+
     @Getter
     protected int maxStackSize = 1;
 
-    private final CustomFluidTank[] fluidStorageSlots = new CustomFluidTank[9];
+    private CustomFluidTank[] fluidStorageSlots = new CustomFluidTank[9];
 
-    public SimpleFluidFilter() {
-        super();
+    protected SimpleFluidFilter() {
         Arrays.fill(matches, FluidStack.EMPTY);
-        initFluidStorageSlots();
     }
 
     protected SimpleFluidFilter(boolean isBlackList, boolean ignoreNbt, List<FluidStack> matches) {
-        super();
         this.isBlackList = isBlackList;
         this.ignoreNbt = ignoreNbt;
         this.matches = matches.toArray(FluidStack[]::new);
-        initFluidStorageSlots();
     }
 
-    private void initFluidStorageSlots() {
-        for (int i = 0; i < 9; i++) {
-            int finalI = i;
-            fluidStorageSlots[i] = new CustomFluidTank(MAX_STACK_SIZE);
-            fluidStorageSlots[i].setFluid(matches[i]);
-            fluidStorageSlots[i].setOnContentsChanged(() -> {
-                matches[finalI] = fluidStorageSlots[finalI].getFluid();
-                updateAndSaveFilter();
-            });
-        }
+    public static SimpleFluidFilter loadFilter(ItemStack itemStack) {
+        var handler = itemStack.getOrDefault(GTDataComponents.SIMPLE_FLUID_FILTER, new SimpleFluidFilter());
+        handler.itemWriter = filter -> itemStack.set(GTDataComponents.SIMPLE_FLUID_FILTER, filter);
+        return handler;
     }
 
     @Override
-    public boolean supportsAmounts() {
-        return !isBlackList();
+    public void setOnUpdated(Consumer<FluidFilter> onUpdated) {
+        this.onUpdated = filter -> {
+            this.itemWriter.accept(filter);
+            onUpdated.accept(filter);
+        };
+    }
+
+    @Override
+    public boolean isBlank() {
+        return !isBlackList && !ignoreNbt && Arrays.stream(matches).allMatch(FluidStack::isEmpty);
     }
 
     public void setBlackList(boolean blackList) {
         isBlackList = blackList;
-        updateAndSaveFilter();
+        onUpdated.accept(this);
     }
 
     public void setIgnoreNbt(boolean ingoreNbt) {
         this.ignoreNbt = ingoreNbt;
-        updateAndSaveFilter();
+        onUpdated.accept(this);
     }
 
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        for (int i = 0; i < 9; i++) {
-            syncManager.syncValue("filter_slot_" + i,
-                    new FluidSlotSyncHandler(fluidStorageSlots[i]).controlsAmount(true).phantom(true));
+    public WidgetGroup openConfigurator(int x, int y) {
+        WidgetGroup group = new WidgetGroup(x, y, 18 * 3 + 25, 18 * 3); // 80 55
+        fluidStorageSlots = new CustomFluidTank[9];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                final int index = i * 3 + j;
+
+                fluidStorageSlots[index] = new CustomFluidTank(maxStackSize);
+                fluidStorageSlots[index].setFluid(matches[index]);
+
+                var tank = new ScrollablePhantomFluidWidget(fluidStorageSlots[index], 0, i * 18, j * 18, 18, 18,
+                        () -> fluidStorageSlots[index].getFluid(),
+                        (fluid) -> fluidStorageSlots[index].setFluid(fluid)) {
+
+                    @Override
+                    public void updateScreen() {
+                        super.updateScreen();
+                        setShowAmount(maxStackSize > 1L);
+                    }
+
+                    @Override
+                    public void detectAndSendChanges() {
+                        super.detectAndSendChanges();
+                        setShowAmount(maxStackSize > 1L);
+                    }
+                };
+
+                tank.setChangeListener(() -> {
+                    matches[index] = fluidStorageSlots[index].getFluidInTank(0);
+                    onUpdated.accept(this);
+                }).setBackground(GuiTextures.SLOT);
+
+                group.addWidget(tank);
+            }
         }
-
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new FluidSlot().syncHandler("filter_slot_" + i));
-
-        BooleanSyncValue blacklist = new BooleanSyncValue(this::isBlackList, this::setBlackList).allowC2S();
-        syncManager.syncValue("blacklist", blacklist);
-
-        BooleanSyncValue ignoreNBT = new BooleanSyncValue(this::isIgnoreNbt, this::setIgnoreNbt).allowC2S();
-        syncManager.syncValue("ignoreNBT", ignoreNBT);
-
-        Flow filterConfigButtons = Flow.col()
-                .coverChildren()
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.blacklist").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
-                        .syncHandler("blacklist"))
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
-                        .syncHandler("ignoreNBT"));
-        return Flow.row()
-                .coverChildrenHeight()
-                .child(filterGrid.horizontalCenter())
-                .child(filterConfigButtons.marginLeft(118));
+        group.addWidget(new ToggleButtonWidget(18 * 3 + 5, 0, 20, 20,
+                GuiTextures.BUTTON_BLACKLIST, this::isBlackList, this::setBlackList));
+        group.addWidget(new ToggleButtonWidget(18 * 3 + 5, 20, 20, 20,
+                GuiTextures.BUTTON_FILTER_NBT, this::isIgnoreNbt, this::setIgnoreNbt));
+        return group;
     }
 
     @Override
     public boolean test(FluidStack other) {
-        return testAmount(other) > 0;
+        return testFluidAmount(other) > 0L;
     }
 
     @Override
-    @Range(from = 0, to = Integer.MAX_VALUE)
-    public int testAmount(FluidStack fluidStack) {
+    public int testFluidAmount(FluidStack fluidStack) {
         int totalFluidAmount = getTotalConfiguredFluidAmount(fluidStack);
 
         if (isBlackList) {
@@ -140,11 +136,6 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
         }
 
         return totalFluidAmount;
-    }
-
-    @Override
-    public Filter<FluidStack> createCopy() {
-        return new SimpleFluidFilter(isBlackList, ignoreNbt, Arrays.asList(matches));
     }
 
     public int getTotalConfiguredFluidAmount(FluidStack fluidStack) {
@@ -165,7 +156,8 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
         this.maxStackSize = maxStackSize;
 
         for (CustomFluidTank slot : fluidStorageSlots) {
-            slot.setCapacity(maxStackSize);
+            if (slot != null)
+                slot.setCapacity(maxStackSize);
         }
 
         for (FluidStack match : matches) {

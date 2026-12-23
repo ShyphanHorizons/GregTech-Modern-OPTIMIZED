@@ -3,203 +3,174 @@ package com.gregtechceu.gtceu.api.machine;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.gui.editor.EditableMachineUI;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.mui.factory.PanelFactory;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
-import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
-import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
-import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
-import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
-import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
+
+import com.lowdragmc.lowdraglib.utils.ShapeUtils;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
-import brachy.modularui.theme.ThemeAPI;
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.*;
 
 /**
  * Representing basic information of a machine.
  */
-public class MachineDefinition implements ItemLike {
+public class MachineDefinition implements Supplier<MetaMachineBlock> {
 
     public static final IdMapper<MachineRenderState> RENDER_STATE_REGISTRY = new IdMapper<>(512);
 
     @Getter
     private final ResourceLocation id;
-    private final DeferredHolder<Block, ? extends MetaMachineBlock> blockHolder;
-    private final DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
-    private final Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
-
-    private GTRecipeType @Nullable [] recipeTypes = null;
-    private final List<DeferredHolder<RecipeType<?>, GTRecipeType>> unresolvedRecipeTypes;
-
+    // This is only stored here for KJS use.
     @Getter
-    private final int tier;
+    @Setter
+    @Nullable
+    private String langValue;
+    @Setter
+    private Supplier<? extends Block> blockSupplier;
+    @Setter
+    private Supplier<? extends MetaMachineItem> itemSupplier;
+    @Setter
+    private Supplier<BlockEntityType<? extends BlockEntity>> blockEntityTypeSupplier;
     @Getter
-    private final IntSupplier defaultPaintingColor;
+    @Setter
+    private @NotNull GTRecipeType @NotNull [] recipeTypes;
     @Getter
-    private final RecipeModifier recipeModifier;
+    @Setter
+    private int tier;
     @Getter
-    private final boolean alwaysTryModifyRecipe;
+    @Setter
+    private int defaultPaintingColor;
     @Getter
-    private final BiPredicate<IRecipeLogicMachine, @Nullable GTRecipe> beforeWorking;
+    @Setter
+    private RecipeModifier recipeModifier;
     @Getter
-    private final Predicate<IRecipeLogicMachine> onWorking;
+    @Setter
+    private boolean alwaysTryModifyRecipe;
+    @NotNull
     @Getter
-    private final Consumer<IRecipeLogicMachine> onWaiting;
+    @Setter
+    private BiPredicate<IRecipeLogicMachine, GTRecipe> beforeWorking = (machine, recipe) -> true;
+    @NotNull
     @Getter
-    private final Consumer<IRecipeLogicMachine> afterWorking;
+    @Setter
+    private Predicate<IRecipeLogicMachine> onWorking = (machine) -> true;
+    @NotNull
     @Getter
-    private final boolean regressWhenWaiting;
+    @Setter
+    private Consumer<IRecipeLogicMachine> onWaiting = (machine) -> {};
+    @NotNull
+    @Getter
+    @Setter
+    private Consumer<IRecipeLogicMachine> afterWorking = (machine) -> {};
+    @Getter
+    @Setter
+    private boolean regressWhenWaiting = true;
     /** Whether this machine can be rotated or face upwards. */
     @Getter
-    private final boolean allowExtendedFacing;
+    @Setter
+    private boolean allowExtendedFacing;
+
     @Getter
-    private final RotationState rotationState;
-    private final VoxelShape shape;
+    @Setter
+    private RotationState rotationState;
+    @Setter
+    private VoxelShape shape;
+    @Getter
+    @Setter
+    private boolean renderWorldPreview;
+    @Getter
+    @Setter
+    private boolean renderXEIPreview;
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
-    private final GTCustomTooltip<ItemStack> tooltip;
+    @Setter
+    private BiConsumer<ItemStack, List<Component>> tooltipBuilder;
     @Getter
-    private final Supplier<BlockState> appearance;
+    @Setter
+    private Supplier<BlockState> appearance;
     @Getter
-    private final boolean allowCoverOnFront;
-    @Getter
+    @Setter
+    private boolean allowCoverOnFront;
     @Nullable
-    private final PanelFactory UI;
     @Getter
-    private final String themeId;
+    @Setter
+    private EditableMachineUI editableUI;
     @Getter
-    private final Reference2IntMap<RecipeCapability<?>> recipeOutputLimits;
+    @Setter
+    private Reference2IntMap<RecipeCapability<?>> recipeOutputLimits = new Reference2IntOpenHashMap<>();
+
     @Getter
-    private final StateDefinition<MachineDefinition, MachineRenderState> stateDefinition;
+    @Setter(onMethod_ = @ApiStatus.Internal)
+    private StateDefinition<MachineDefinition, MachineRenderState> stateDefinition;
     @Accessors(fluent = true)
     @Getter
-    private final MachineRenderState defaultRenderState;
+    private MachineRenderState defaultRenderState;
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    public MachineDefinition(ResourceLocation id, Properties properties) {
+    public MachineDefinition(ResourceLocation id) {
         this.id = id;
-
-        this.rotationState = properties.rotationState();
-        this.UI = properties.ui();
-        this.themeId = properties.themeId();
-        this.unresolvedRecipeTypes = properties.recipeTypes();
-        this.blockHolder = properties.blockHolder();
-        this.itemHolder = properties.itemHolder();
-        this.tier = properties.tier();
-        this.recipeOutputLimits = properties.recipeOutputLimits();
-        this.blockEntityTypeSupplier = properties.blockEntityTypeSupplier();
-        this.tooltip = properties.tooltip();
-        this.recipeModifier = properties.recipeModifier();
-        this.alwaysTryModifyRecipe = properties.alwaysTryModifyRecipe();
-        this.beforeWorking = properties.beforeWorking();
-        this.onWorking = properties.onWorking();
-        this.onWaiting = properties.onWaiting();
-        this.afterWorking = properties.afterWorking();
-        this.regressWhenWaiting = properties.regressWhenWaiting();
-        this.allowCoverOnFront = properties.allowCoverOnFront();
-
-        for (DeferredHolder<RecipeType<?>, GTRecipeType> type : unresolvedRecipeTypes) {
-            ResourceKey<RecipeType<?>> key = type.getKey();
-            if (!GTRecipeCategory.ICON_CACHE.containsKey(key)) {
-                GTRecipeCategory.ICON_CACHE.put(key, this::asStack);
-            }
-        }
-
-        if (properties.appearance() == null) {
-            properties.appearance(() -> blockHolder.value().defaultBlockState());
-        }
-        this.appearance = properties.appearance();
-        this.allowExtendedFacing = properties.allowExtendedFacing();
-        this.shape = properties.shape();
-        this.defaultPaintingColor = properties.paintingColor();
-
-        // Initialise render state
-
-        StateDefinition.Builder<MachineDefinition, MachineRenderState> builder = new StateDefinition.Builder<>(
-                this);
-        properties.modelProperties().keySet().forEach(builder::add);
-        stateDefinition = builder.create(MachineDefinition::defaultRenderState, MachineRenderState::new);
-
-        MachineRenderState defaultState = getStateDefinition().any();
-        for (var entry : properties.modelProperties().entrySet()) {
-            if (entry.getValue() == null) continue;
-            defaultState = defaultState.setValue((Property) entry.getKey(), (Comparable) entry.getValue());
-        }
-        this.defaultRenderState = defaultState;
     }
 
-    public GTRecipeType[] getRecipeTypes() {
-        if (recipeTypes != null) return recipeTypes;
-        recipeTypes = unresolvedRecipeTypes.stream().map(DeferredHolder::get).toArray(GTRecipeType[]::new);
-
-        return recipeTypes;
+    public final void registerDefaultState(MachineRenderState state) {
+        this.defaultRenderState = state;
     }
 
-    public boolean isTiered() {
-        return tier != -1;
+    public Block getBlock() {
+        return blockSupplier.get();
     }
 
-    public MetaMachineBlock getBlock() {
-        return blockHolder.get();
+    public MetaMachineItem getItem() {
+        return itemSupplier.get();
     }
 
-    @Override
-    public Item asItem() {
-        return itemHolder.get();
+    public BlockEntityType<? extends BlockEntity> getBlockEntityType() {
+        return blockEntityTypeSupplier.get();
     }
 
     public ItemStack asStack() {
-        return new ItemStack(this);
+        return new ItemStack(getItem());
     }
 
     public ItemStack asStack(int count) {
-        return new ItemStack(this, count);
-    }
-
-    public BlockEntityType<? extends MetaMachine> getBlockEntityType() {
-        return blockEntityTypeSupplier.get();
+        return new ItemStack(getItem(), count);
     }
 
     public VoxelShape getShape(Direction direction) {
         if (shape.isEmpty() || shape == Shapes.block() || direction == Direction.NORTH) return shape;
-        return this.cache.computeIfAbsent(direction, dir -> GTUtil.rotateVoxelShape(shape, dir));
+        return this.cache.computeIfAbsent(direction, dir -> ShapeUtils.rotate(shape, dir));
+    }
+
+    @Override
+    public MetaMachineBlock get() {
+        return (MetaMachineBlock) blockSupplier.get();
     }
 
     public String getName() {
@@ -212,7 +183,7 @@ public class MachineDefinition implements ItemLike {
     }
 
     public String getDescriptionId() {
-        return id.toLanguageKey("machine");
+        return getBlock().getDescriptionId();
     }
 
     public BlockState defaultBlockState() {
@@ -234,80 +205,17 @@ public class MachineDefinition implements ItemLike {
         return id.hashCode();
     }
 
-    static final ThreadLocal<@Nullable MachineDefinition> STATE = new ThreadLocal<>();
+    static final ThreadLocal<MachineDefinition> STATE = new ThreadLocal<>();
 
-    @ApiStatus.Internal
     public static MachineDefinition getBuilt() {
-        return Objects.requireNonNull(STATE.get());
+        return STATE.get();
     }
 
-    @ApiStatus.Internal
     public static void setBuilt(MachineDefinition state) {
         STATE.set(state);
     }
 
-    @ApiStatus.Internal
     public static void clearBuilt() {
         STATE.remove();
-    }
-
-    /**
-     * Gets the input size for a machine for the capability with the machine having the specified recipe types
-     */
-    public int getInputSize(RecipeCapability<?> cap, GTRecipeType... recipeTypes) {
-        int recipeTypeInputSize = 0;
-        for (var recipeType : recipeTypes) {
-            recipeTypeInputSize = Math.max(recipeType.getMaxInputs(cap), recipeTypeInputSize);
-        }
-        return recipeTypeInputSize;
-    }
-
-    /**
-     * Gets the output size for a machine for the capability with the machine having the specified recipe types
-     */
-    public int getOutputSize(RecipeCapability<?> cap, GTRecipeType... recipeTypes) {
-        int recipeTypeOutputSize = 0;
-        for (var recipeType : recipeTypes) {
-            recipeTypeOutputSize = Math.max(recipeType.getMaxOutputs(cap), recipeTypeOutputSize);
-        }
-        int machineTypeOutputLimit = this.getRecipeOutputLimits().getOrDefault(cap, recipeTypeOutputSize);
-        return Math.min(recipeTypeOutputSize, machineTypeOutputLimit);
-    }
-
-    @Accessors(fluent = true)
-    @Getter
-    @Setter
-    public static class Properties {
-
-        private DeferredHolder<Block, ? extends MetaMachineBlock> blockHolder;
-        private DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
-        private Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
-
-        @Nullable
-        private MachineBuilder.ModelInitializer model = null;
-        private @Nullable NonNullBiConsumer<DataGenContext<Block, ? extends Block>, GTBlockstateProvider> blockModel = null;
-        protected final Map<Property<?>, @Nullable Comparable<?>> modelProperties = new IdentityHashMap<>();
-        private VoxelShape shape = Shapes.block();
-        private RotationState rotationState = RotationState.NON_Y_AXIS;
-        private boolean allowExtendedFacing = false;
-        private boolean hasBER = ConfigHolder.INSTANCE.client.machinesHaveBERsByDefault;
-        private List<DeferredHolder<RecipeType<?>, GTRecipeType>> recipeTypes = new ObjectArrayList<>();
-        private int tier = -1;
-        private Reference2IntMap<RecipeCapability<?>> recipeOutputLimits = new Reference2IntOpenHashMap<>();
-        private IntSupplier paintingColor = () -> ConfigHolder.INSTANCE.client.getDefaultPaintingColor();
-        private PartAbility[] abilities = new PartAbility[0];
-        private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
-        private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
-        private boolean alwaysTryModifyRecipe;
-        private BiPredicate<IRecipeLogicMachine, GTRecipe> beforeWorking = (machine, recipe) -> true;
-        private Predicate<IRecipeLogicMachine> onWorking = (machine) -> true;
-        private Consumer<IRecipeLogicMachine> onWaiting = (machine) -> {};
-        private Consumer<IRecipeLogicMachine> afterWorking = (machine) -> {};
-        private boolean regressWhenWaiting = true;
-        private boolean allowCoverOnFront = false;
-        @Nullable
-        private PanelFactory ui = null;
-        private String themeId = ThemeAPI.DEFAULT_ID;
-        private @Nullable Supplier<BlockState> appearance;
     }
 }

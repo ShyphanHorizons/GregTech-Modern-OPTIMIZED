@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
@@ -12,8 +13,8 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IToolGridHighlight;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
@@ -21,13 +22,13 @@ import com.gregtechceu.gtceu.api.machine.feature.*;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTraitHolder;
+import com.gregtechceu.gtceu.api.machine.trait.MachineTraitType;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IFrontFacingTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IInteractionTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRedstoneSignalTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRenderingTrait;
-import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.misc.*;
-import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -39,15 +40,18 @@ import com.gregtechceu.gtceu.common.cover.FluidFilterCover;
 import com.gregtechceu.gtceu.common.cover.ItemFilterCover;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
+import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.item.behavior.MachineConfigCopyBehaviour;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.common.machine.owner.PlayerOwner;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTStringUtils;
-import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.data.TagCompatibilityFixer;
+
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.utils.DummyWorld;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.model.BakedModel;
@@ -55,6 +59,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
@@ -80,7 +85,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.drawable.UITexture;
 import com.mojang.datafixers.util.Pair;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -95,7 +99,7 @@ import java.util.function.Predicate;
  * The base BlockEntity for all GT machines.
  */
 public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBlockEntity, IToolGridHighlight,
-                         IPaintable, IMachineFeature, ICopyable {
+                         IFancyTooltip, IPaintable, IMachineFeature, ICopyable {
 
     private static final int MIN_OFFSET_BOUND = 20;
 
@@ -150,6 +154,12 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     // ***** Machine Lifecycle ******//
     //////////////////////////////////////
 
+    @Override
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        TagCompatibilityFixer.fixMachineAutoOutputTag(tag);
+        super.loadAdditional(tag, registries);
+    }
+
     /**
      * Called when this machine is loaded.<br>
      * On the server side, the entire world may not be loaded when this method is called.<br>
@@ -158,7 +168,6 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     @MustBeInvokedByOverriders
     public void onLoad() {
-        getTraitHolder().machineLoaded();
         getAllTraits().forEach(MachineTrait::onMachineLoad);
 
         // update the painted model property if the machine is painted
@@ -220,10 +229,6 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public void modifyDrops(List<ItemStack> drops) {}
 
-    public void saveToItem(ItemStack stack, HolderLookup.Provider registries) {
-        stack.applyComponents(this.collectComponents());
-    }
-
     /**
      * Applies item stack component data when this machine is placed.
      *
@@ -252,6 +257,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             var subscription = new TickableSubscription(runnable);
             waitingToAdd.add(subscription);
             return subscription;
+        } else if (getLevel() instanceof DummyWorld) {
+            var subscription = new TickableSubscription(runnable);
+            waitingToAdd.add(subscription);
+            return subscription;
         }
         return null;
     }
@@ -268,11 +277,21 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         executeTick();
     }
 
+    public boolean isFirstDummyWorldTick = true;
+
     /**
      * Called every tick on the client side.
      */
     @OnlyIn(Dist.CLIENT)
-    public void clientTick() {}
+    public void clientTick() {
+        if (getLevel() instanceof DummyWorld) {
+            if (isFirstDummyWorldTick) {
+                isFirstDummyWorldTick = false;
+                onLoad();
+            }
+            executeTick();
+        }
+    }
 
     private void executeTick() {
         if (!waitingToAdd.isEmpty()) {
@@ -280,26 +299,16 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             waitingToAdd.clear();
         }
 
-        // Subscriptions are appended to waitingToAdd, not serverTicks, while
-        // callbacks run. An indexed pass therefore avoids creating an Iterator
-        // every server tick while retaining safe in-place removal semantics.
-        for (int index = 0; index < serverTicks.size();) {
-            TickableSubscription tickable = serverTicks.get(index);
+        for (var iter = serverTicks.iterator(); iter.hasNext();) {
+            var tickable = iter.next();
             if (tickable.isStillSubscribed()) {
                 tickable.run();
             }
             if (isRemoved()) break;
             if (!tickable.isStillSubscribed()) {
-                serverTicks.remove(index);
-            } else {
-                index++;
+                iter.remove();
             }
         }
-
-        if (getOffsetTimer() % BlockSpoilTicker.UPDATE_FREQUENCY != 0) return;
-        getTraits(NotifiableItemStackHandler.class).forEach(v -> {
-            SpoilUtils.updateBlockItemHandler(v, getLevel(), getBlockPos());
-        });
     }
 
     //////////////////////////////////////
@@ -338,87 +347,69 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     /**
      * Registers a trait with data to be saved or synced to the client.
      * Do not register a persistent trait and also store that trait as a syncable machine field, otherwise the trait
-     * data will be duplicated. Use only one sync method.<br>
-     * Note: Persistent traits must be attached before data load, or they will not be loaded correctly.
+     * data will be duplicated. Use only one sync method.
      *
      * @param traitName Unique identifier for this trait.
      * @param trait     The trait to register
      */
-    public MetaMachine attachPersistentTrait(String traitName, MachineTrait trait) {
-        traitHolder.attachPersistentTrait(traitName, trait);
-        return this;
+    public <T extends MachineTrait> T attachPersistentTrait(String traitName, T trait) {
+        traitHolder.attachTrait(trait);
+        traitHolder.registerPersistentTrait(traitName, trait);
+        return trait;
     }
 
     /**
      * Registers a trait with data to be saved or synced to the client.
      * Do not register a persistent trait and also store that trait as a syncable machine field, otherwise the trait
-     * data will be duplicated. Use only one sync method.<br>
-     * Note: Persistent traits must be attached before data load, or they will not be loaded correctly.
+     * data will be duplicated. Use only one sync method.
      *
      * @param traitName        Unique identifier for this trait.
      * @param callbackPriority The trait's callback priority. Traits with a higher priority will have their events fired
      *                         first, which may prevent traits with a lower priority from handling some events.
      * @param trait            The trait to register
      */
-    public MetaMachine attachPersistentTrait(String traitName, MachineTrait trait, int callbackPriority) {
-        traitHolder.attachPersistentTrait(traitName, trait, callbackPriority);
-        return this;
+    public <T extends MachineTrait> T attachPersistentTrait(String traitName, T trait, int callbackPriority) {
+        traitHolder.attachTrait(trait, callbackPriority);
+        traitHolder.registerPersistentTrait(traitName, trait);
+        return trait;
     }
 
     /**
-     * Gets a trait registered by {@code registerPersistentTrait}.
+     * Gets a trait registered by {@code registerPersistentTrait}
      *
-     * @param traitName The unique identifier for the trait.
-     * @return The trait, or null if not present.
+     * @param traitName the unique identifier for the trait
+     * @return the trait, or null if not present
      */
     public @Nullable <T extends MachineTrait> T getPersistentTrait(String traitName) {
         return traitHolder.getPersistentTrait(traitName);
     }
 
     /**
-     * Gets the first trait (trait with highest priority) with the specified class.
-     * Also includes traits that are a subtype of the specified class.
+     * Gets the first trait (trait with highest priority) of a specified type
      *
-     * @param type The trait class to get
+     * @param type The trait type to get
      * @return The trait, or null if no traits of the given type are present.
      */
-    public <T extends MachineTrait> @Nullable T getTrait(Class<T> type) {
+    public <T extends MachineTrait> @Nullable T getTrait(MachineTraitType<T> type) {
         return traitHolder.getTrait(type);
     }
 
     /**
-     * Gets the first trait (trait with highest priority) with the specified class.
-     * Also includes traits that are a subtype of the specified class.
+     * Gets the first trait (trait with highest priority) of a specified type
      *
-     * @param type The trait class to get
+     * @param type The trait type to get
      * @return An optional result containing the trait if present.
      */
-    public <T extends MachineTrait> Optional<T> getTraitOptional(Class<T> type) {
+    public <T extends MachineTrait> Optional<T> getTraitOptional(MachineTraitType<T> type) {
         return Optional.ofNullable(getTrait(type));
     }
 
     /**
-     * Gets the first trait (trait with the highest priority) with the specified class.<br>
-     * Also includes traits that are a subtype of the specified class.<br>
-     * Throws if no trait is present.
-     * 
-     * @param type The trait class to get
-     * @return The trait
-     */
-    public <T extends MachineTrait> T getTraitOrThrow(Class<T> type) {
-        T trait = getTrait(type);
-        if (trait == null) throw new NoSuchElementException("No trait present");
-        return trait;
-    }
-
-    /**
-     * Get all traits with the specified class.<br>
-     * Also includes traits that are a subtype of the specified class.
+     * Get all traits with the specified type.
      *
-     * @param type The trait class to get
-     * @return An unmodifiable list containing all traits of the specified class.
+     * @return An unmodifiable list containing all traits of the specified type.
      */
-    public <T extends MachineTrait> @Unmodifiable List<T> getTraits(Class<T> type) {
+    public <T extends MachineTrait> @Unmodifiable List<T> getTraits(MachineTraitType<T> type) {
         return traitHolder.getTraits(type);
     }
 
@@ -471,9 +462,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
         if (result != null && result.getSecond() != InteractionResult.PASS) return result;
 
-        for (var trait : getTraitHolder().getTraitsByInterface(IInteractionTrait.class)) {
-            var r = trait.onToolClick(context);
-            if (r.getSecond() != InteractionResult.PASS) return r;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IInteractionTrait interactionTrait) {
+                var r = interactionTrait.onToolClick(context);
+                if (r.getSecond() != InteractionResult.PASS) return r;
+            }
         }
 
         return result != null ? result : Pair.of(null, InteractionResult.PASS);
@@ -487,14 +480,13 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             if (!isRemote()) {
                 mufflableMachine.setMuffled(!mufflableMachine.isMuffled());
                 context.getPlayer().sendSystemMessage(Component.translatable(mufflableMachine.isMuffled() ?
-                        "machine.gtceu.muffle.on" : "machine.gtceu.muffle.off"));
+                        "gtceu.machine.muffle.on" : "gtceu.machine.muffle.off"));
             }
             return InteractionResult.sidedSuccess(isRemote());
         }
         return InteractionResult.PASS;
     }
 
-    @SuppressWarnings("unused")
     protected InteractionResult onCrowbarClick(ExtendedUseOnContext context) {
         return InteractionResult.PASS;
     }
@@ -503,8 +495,8 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         var player = context.getPlayer();
         var gridSide = context.getGridSide();
         if (gridSide == getFrontFacing() && allowExtendedFacing()) {
-            Direction newUpwards = GTUtil.cross(getFrontFacing(), getUpwardsFacing());
-            setUpwardsFacing(player.isShiftKeyDown() ? newUpwards : newUpwards.getOpposite());
+            setUpwardsFacing(player.isShiftKeyDown() ? getUpwardsFacing().getCounterClockWise() :
+                    getUpwardsFacing().getClockWise());
             return InteractionResult.sidedSuccess(isRemote());
         }
         if (player.isShiftKeyDown()) {
@@ -526,7 +518,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (!isRemote()) {
             controllable.setWorkingEnabled(!controllable.isWorkingEnabled());
             context.getPlayer().sendSystemMessage(Component.translatable(controllable.isWorkingEnabled() ?
-                    "common.gtceu.workable.enabled" : "common.gtceu.workable.disabled_next_cycle"));
+                    "behaviour.soft_hammer.enabled" : "behaviour.soft_hammer.disabled_cycle"));
         }
         return InteractionResult.sidedSuccess(getLevel().isClientSide);
     }
@@ -569,18 +561,16 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public InteractionResult onUse(ExtendedUseOnContext context) {
         if (context.getPlayer().isShiftKeyDown()) {
-            var cover = coverContainer.getCoverAtSide(context.getGridSide());
-            if (cover != null) {
-                var result = cover.onScrewdriverClick(context);
+            var cover = coverContainer.getCoverAtSide(context.getClickedFace());
+            if (cover != null) cover.onScrewdriverClick(context);
+        }
+
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IInteractionTrait interactionTrait) {
+                InteractionResult result = interactionTrait.onUse(context);
                 if (result != InteractionResult.PASS) return result;
             }
         }
-
-        for (var trait : getTraitHolder().getTraitsByInterface(IInteractionTrait.class)) {
-            InteractionResult result = trait.onUse(context);
-            if (result != InteractionResult.PASS) return result;
-        }
-
         return InteractionResult.PASS;
     }
 
@@ -593,8 +583,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * @return true to cancel the click event, false to continue processing
      */
     public boolean onLeftClick(Player player, InteractionHand hand, @Nullable Direction face) {
-        for (var trait : getTraitHolder().getTraitsByInterface(IInteractionTrait.class)) {
-            if (trait.onLeftClick(player, hand, face)) return true;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IInteractionTrait interactionTrait) {
+                if (interactionTrait.onLeftClick(player, hand, face)) return true;
+            }
         }
         return false;
     }
@@ -667,36 +659,40 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             return true;
         }
 
-        for (var trait : getTraitHolder().getTraitsByInterface(IRenderingTrait.class)) {
-            var result = trait.shouldRenderGridOverlay(player, pos, state, held, toolTypes);
-            if (result) return true;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRenderingTrait renderingTrait) {
+                var result = renderingTrait.shouldRenderGridOverlay(player, pos, state, held, toolTypes);
+                if (result) return true;
+            }
         }
 
         return false;
     }
 
     @Override
-    public @Nullable UITexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
-                                        ItemStack held, Direction side) {
+    public @Nullable ResourceTexture sideTips(Player player, BlockPos pos, BlockState state,
+                                              Set<GTToolType> toolTypes, ItemStack held, Direction side) {
         if (toolTypes.contains(GTToolType.WRENCH) || held.canPerformAction(GTItemAbilities.WRENCH_ROTATE)) {
             if (player.isShiftKeyDown()) {
                 if (isFacingValid(side) || (allowExtendedFacing() && hasFrontFacing() && side == getFrontFacing())) {
-                    return GTGuiTextures.TOOL_FRONT_FACING_ROTATION;
+                    return GuiTextures.TOOL_FRONT_FACING_ROTATION;
                 }
             }
         } else if (toolTypes.contains(GTToolType.SOFT_MALLET) || held.canPerformAction(GTItemAbilities.MALLET_PAUSE)) {
             if (this instanceof IControllable controllable) {
-                return controllable.isWorkingEnabled() ? GTGuiTextures.TOOL_START : GTGuiTextures.TOOL_PAUSE;
+                return controllable.isWorkingEnabled() ? GuiTextures.TOOL_START : GuiTextures.TOOL_PAUSE;
             }
         } else if (toolTypes.contains(GTToolType.HARD_HAMMER) || held.canPerformAction(GTItemAbilities.HAMMER_MUTE)) {
             if (this instanceof IMufflableMachine mufflableMachine) {
-                return mufflableMachine.isMuffled() ? GTGuiTextures.TOOL_SOUND : GTGuiTextures.TOOL_MUTE;
+                return mufflableMachine.isMuffled() ? GuiTextures.TOOL_SOUND : GuiTextures.TOOL_MUTE;
             }
         }
 
-        for (var trait : getTraitHolder().getTraitsByInterface(IRenderingTrait.class)) {
-            var result = trait.getGridOverlayIcon(player, pos, state, toolTypes, held, side);
-            if (result != null) return result;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRenderingTrait renderingTrait) {
+                var result = renderingTrait.getGridOverlayIcon(player, pos, state, toolTypes, held, side);
+                if (result != null) return result;
+            }
         }
 
         return null;
@@ -768,8 +764,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     public boolean isFacingValid(Direction facing) {
         if (hasFrontFacing() && facing == getFrontFacing()) return false;
 
-        for (var trait : getTraitHolder().getTraitsByInterface(IFrontFacingTrait.class)) {
-            if (!trait.isValidFrontFace(facing)) return false;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IFrontFacingTrait modifyFacingTrait) {
+                if (!modifyFacingTrait.isValidFrontFace(facing)) return false;
+            }
         }
 
         return getRotationState().test(facing);
@@ -793,7 +791,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         var oldFacing = getFrontFacing();
         if (oldFacing == facing) return;
 
-        if (getUpwardsFacing().getAxis() == facing.getAxis()) {
+        if (allowExtendedFacing()) {
             var newUpwardsFacing = RelativeDirection.simulateAxisRotation(facing, oldFacing, getUpwardsFacing());
             setUpwardsFacing(newUpwardsFacing);
         }
@@ -815,7 +813,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public Direction getUpwardsFacing() {
         return this.allowExtendedFacing() ? this.getBlockState().getValue(GTBlockStateProperties.UPWARDS_FACING) :
-                Direction.UP;
+                Direction.NORTH;
     }
 
     /**
@@ -827,7 +825,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (!getDefinition().isAllowExtendedFacing()) {
             return;
         }
-
+        if (upwardsFacing.getAxis() == Direction.Axis.Y) {
+            GTCEu.LOGGER.error("Tried to set upwards facing to invalid facing {}! Skipping", upwardsFacing);
+            return;
+        }
         var blockState = getBlockState();
         if (blockState.getBlock() instanceof MetaMachineBlock &&
                 blockState.getValue(GTBlockStateProperties.UPWARDS_FACING) != upwardsFacing) {
@@ -925,6 +926,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         return server.getTickCount() + getOffset();
     }
 
+    @Override
+    public boolean isRemote() {
+        return IGregtechBlockEntity.super.isRemote();
+    }
+
     ////////////////////////////////
     // ***** Redstone Signals ****//
     ////////////////////////////////
@@ -944,9 +950,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (cover != null) return cover.getRedstoneSignalOutput();
 
         var signal = 0;
-
-        for (var trait : getTraitHolder().getTraitsByInterface(IRedstoneSignalTrait.class)) {
-            signal = Math.max(signal, trait.getOutputSignal(side));
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRedstoneSignalTrait redstoneSignalTrait) {
+                signal = Math.max(signal, redstoneSignalTrait.getOutputSignal(side));
+            }
         }
 
         return signal;
@@ -959,17 +966,11 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * @return Direct output signal
      */
     public int getOutputDirectSignal(@Nullable Direction side) {
-        if (side == null) return 0;
-
-        // For some reason, Minecraft requests the output signal from the opposite side...
-        CoverBehavior cover = getCoverContainer().getCoverAtSide(side.getOpposite());
-
-        if (cover != null) return cover.getRedstoneSignalOutput();
-
         var signal = 0;
-
-        for (var trait : getTraitHolder().getTraitsByInterface(IRedstoneSignalTrait.class)) {
-            signal = Math.max(signal, trait.getOutputDirectSignal(side));
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRedstoneSignalTrait redstoneSignalTrait) {
+                signal = Math.max(signal, redstoneSignalTrait.getOutputDirectSignal(side));
+            }
         }
 
         return signal;
@@ -982,8 +983,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      */
     public int getAnalogOutputSignal() {
         var signal = 0;
-        for (var trait : getTraitHolder().getTraitsByInterface(IRedstoneSignalTrait.class)) {
-            signal = Math.max(signal, trait.getAnalogOutputSignal());
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRedstoneSignalTrait redstoneSignalTrait) {
+                signal = Math.max(signal, redstoneSignalTrait.getAnalogOutputSignal());
+            }
         }
 
         return signal;
@@ -995,14 +998,15 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
      * @param side The side to check
      * @return If redstone can be connected
      */
-    public boolean canConnectRedstone(@Nullable Direction side) {
+    public boolean canConnectRedstone(Direction side) {
         CoverBehavior cover = getCoverContainer().getCoverAtSide(side);
         if (cover != null) return cover.canConnectRedstone();
 
-        for (var trait : getTraitHolder().getTraitsByInterface(IRedstoneSignalTrait.class)) {
-            if (trait.canConnectRedstone(side)) return true;
+        for (var trait : getAllTraits()) {
+            if (trait instanceof IRedstoneSignalTrait redstoneSignalTrait) {
+                if (redstoneSignalTrait.canConnectRedstone(side)) return true;
+            }
         }
-
         return false;
     }
 
@@ -1018,9 +1022,38 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         return MachineOwner.getPlayerOwner(ownerUUID);
     }
 
+    //////////////////////////////////////
+    // ******** GUI *********//
+    //////////////////////////////////////
+    @Override
+    public IGuiTexture getFancyTooltipIcon() {
+        return GuiTextures.INFO_ICON;
+    }
+
+    @Override
+    public final List<Component> getFancyTooltip() {
+        var tooltips = new ArrayList<Component>();
+        onAddFancyInformationTooltip(tooltips);
+        return tooltips;
+    }
+
+    @Override
+    public boolean showFancyTooltip() {
+        return !getFancyTooltip().isEmpty();
+    }
+
+    public void onAddFancyInformationTooltip(List<Component> tooltips) {
+        getDefinition().getTooltipBuilder().accept(getDefinition().asStack(), tooltips);
+        String mainKey = String.format("%s.machine.%s.tooltip", getDefinition().getId().getNamespace(),
+                getDefinition().getId().getPath());
+        if (Language.getInstance().has(mainKey)) {
+            tooltips.addFirst(Component.translatable(mainKey));
+        }
+    }
+
     @Override
     public int getDefaultPaintingColor() {
-        return getDefinition().getDefaultPaintingColor().getAsInt();
+        return getDefinition().getDefaultPaintingColor();
     }
 
     //////////////////////////////////////
@@ -1095,7 +1128,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (list.isEmpty()) return null;
 
         var io = IO.BOTH;
-        var autoOutputTrait = getTrait(AutoOutputTrait.class);
+        var autoOutputTrait = getTrait(AutoOutputTrait.TYPE);
         if (side != null && autoOutputTrait != null && autoOutputTrait.getItemOutputDirection() == side &&
                 !autoOutputTrait.allowsItemInputFromOutputSide()) {
             io = IO.OUT;
@@ -1103,9 +1136,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
         IOFilteredInvWrapper handlerList = new IOFilteredInvWrapper(list, io,
                 getItemCapFilter(side, IO.IN), getItemCapFilter(side, IO.OUT));
-        if (!useCoverCapability || side == null) {
-            return handlerList;
-        }
+        if (!useCoverCapability || side == null) return handlerList;
 
         CoverBehavior cover = getCoverContainer().getCoverAtSide(side);
         return cover != null ? cover.getItemHandlerCap(handlerList) : handlerList;
@@ -1129,7 +1160,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (list.isEmpty()) return null;
 
         var io = IO.BOTH;
-        var autoOutputTrait = getTrait(AutoOutputTrait.class);
+        var autoOutputTrait = getTrait(AutoOutputTrait.TYPE);
         if (side != null && autoOutputTrait != null && autoOutputTrait.getFluidOutputDirection() == side &&
                 !autoOutputTrait.allowsFluidInputFromOutputSide()) {
             io = IO.OUT;
@@ -1162,7 +1193,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     public void copyConfig(CompoundTag tag) {
         tag.putString(FACING_DIR, MachineConfigCopyBehaviour.directionToString(getFrontFacing()));
 
-        var outputTrait = getTrait(AutoOutputTrait.class);
+        var outputTrait = getTrait(AutoOutputTrait.TYPE);
         if (outputTrait != null && outputTrait.supportsAutoOutputItems() &&
                 outputTrait.getItemOutputDirection() != null) {
             tag.putString(ITEM_OUTPUT_SIDE,
@@ -1183,10 +1214,12 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             tag.putBoolean(MUFFLED, mufflableMachine.isMuffled());
         }
 
-        var circuit = getTrait(ProgrammableCircuitSlotTrait.class);
-
-        if (circuit != null && circuit.isEnabled() && circuit.getCurrentCircuit() != 0) {
-            tag.putInt(CIRCUIT, circuit.getCurrentCircuit());
+        if (this instanceof IHasCircuitSlot circuitMachine) {
+            var circuit = IntCircuitBehaviour
+                    .getCircuitConfiguration(circuitMachine.getCircuitInventory().getStackInSlot(0));
+            if (circuitMachine.isCircuitSlotEnabled() && circuit != 0) {
+                tag.putInt(CIRCUIT, circuit);
+            }
         }
 
         var coverTag = new CompoundTag();
@@ -1196,7 +1229,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
 
     @Override
     public void pasteConfig(ServerPlayer player, CompoundTag tag) {
-        var outputTrait = getTrait(AutoOutputTrait.class);
+        var outputTrait = getTrait(AutoOutputTrait.TYPE);
         if (outputTrait != null) {
             if (tag.contains(ITEM_OUTPUT_SIDE))
                 outputTrait.setItemOutputDirection(
@@ -1220,9 +1253,9 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             if (tag.contains(MUFFLED)) mufflableMachine.setMuffled(tag.getBoolean(MUFFLED));
         }
 
-        if (tag.contains(CIRCUIT)) {
-            getTraitOptional(ProgrammableCircuitSlotTrait.class)
-                    .ifPresent(t -> t.setCurrentCircuit(tag.getInt(CIRCUIT)));
+        if (this instanceof IHasCircuitSlot circuitMachine) {
+            if (tag.contains(CIRCUIT))
+                circuitMachine.getCircuitInventory().setStackInSlot(0, IntCircuitBehaviour.stack(tag.getInt(CIRCUIT)));
         }
 
         getCoverContainer().pasteConfig(player, tag.getCompound(COVER));
@@ -1231,12 +1264,5 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     @Override
     public List<ItemStack> getItemsRequiredToPaste() {
         return coverContainer.getItemsRequiredToPaste();
-    }
-
-    public static MachineDefinition definitionOf(BlockEntityCreationInfo info) {
-        if (info.state().getBlock() instanceof MetaMachineBlock machineBlock) {
-            return machineBlock.getDefinition();
-        }
-        throw new IllegalStateException("MetaMachine created for an incompatible block: " + info.state().getBlock());
     }
 }

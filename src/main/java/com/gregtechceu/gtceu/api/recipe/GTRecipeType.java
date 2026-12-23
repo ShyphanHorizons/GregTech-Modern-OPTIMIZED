@@ -2,23 +2,26 @@ package com.gregtechceu.gtceu.api.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
+import com.gregtechceu.gtceu.api.gui.SteamTexture;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
-import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
+import com.gregtechceu.gtceu.api.recipe.chance.boost.ChanceBoostFunction;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeAdditionHandler;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeDB;
+import com.gregtechceu.gtceu.api.recipe.ui.GTRecipeTypeUI;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -29,44 +32,57 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.*;
 
 @Accessors(chain = true)
-@SuppressWarnings("unused")
 public class GTRecipeType implements RecipeType<GTRecipe> {
 
     public static final String LANGUAGE_KEY_PATH = "recipe_type";
 
     @Getter
+    @Setter(onMethod_ = { @ApiStatus.Internal })
     public GTRecipeSerializer serializer;
 
     @Getter
-    public final ResourceLocation id;
+    public final ResourceLocation registryName;
     public final String group;
-
     public final Object2IntSortedMap<RecipeCapability<?>> maxInputs = new Object2IntAVLTreeMap<>(
             RecipeCapability.COMPARATOR);
     public final Object2IntSortedMap<RecipeCapability<?>> maxOutputs = new Object2IntAVLTreeMap<>(
             RecipeCapability.COMPARATOR);
     @Getter
-    private final GTRecipeBuilder recipeBuilder;
+    @Setter
+    private GTRecipeBuilder recipeBuilder;
+    @Getter
+    @Setter
+    private ChanceBoostFunction chanceFunction = ChanceBoostFunction.NONE;
+    @Getter
+    @Setter
+    private GTRecipeTypeUI recipeUI = new GTRecipeTypeUI(this);
+    @Setter
+    @Getter
+    private GTRecipeType smallRecipeMap;
+    @Setter
     @Getter
     @Nullable
-    @Setter
     private Supplier<ItemStack> iconSupplier;
     @Nullable
+    @Setter
     @Getter
-    protected final Holder<SoundEntry> sound;
+    protected SoundEntry sound;
     @Getter
-    protected List<Function<CompoundTag, Component>> dataInfos = new ArrayList<>();
+    protected List<Function<CompoundTag, String>> dataInfos = new ArrayList<>();
     @Getter
+    @Setter
     protected boolean isScanner;
     // Does this recipe type have a research item slot? If this is true you MUST create a custom UI.
     @Getter
-    protected final boolean hasResearchSlot;
+    @Setter
+    protected boolean hasResearchSlot;
     @Getter
     protected final Map<RecipeType<?>, List<RecipeHolder<GTRecipe>>> proxyRecipes;
     @Getter
@@ -77,53 +93,119 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     @ApiStatus.Internal
     @Getter
     private final RecipeAdditionHandler additionHandler = new RecipeAdditionHandler(db);
+    @Setter
+    @Getter
+    private boolean offsetVoltageText = false;
+    @Setter
+    @Getter
+    private int voltageTextOffset = 20;
     private final Map<String, Collection<GTRecipe>> researchEntries = new Object2ObjectOpenHashMap<>();
     @Getter
     private final List<ICustomRecipeLogic> customRecipeLogicRunners = new ArrayList<>();
     @Getter
-    private final GTRecipeTypeUILayout uiLayout;
+    private int minRecipeConditions = 0;
 
-    public GTRecipeType(ResourceLocation id, Properties properties) {
-        this.id = id;
-        this.group = properties.group();
+    public GTRecipeType(ResourceLocation registryName, String group, RecipeType<?>... proxyRecipes) {
+        this.registryName = registryName;
+        this.group = group;
         this.category = GTRecipeCategory.registerDefault(this);
-        this.serializer = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, this.id,
-                new GTRecipeSerializer());
-
-        this.maxInputs.putAll(properties.maxInputs());
-        this.maxOutputs.putAll(properties.maxOutputs());
-        this.customRecipeLogicRunners.addAll(properties.customRecipeLogicRunners());
-        this.iconSupplier = properties.iconSupplier();
-        this.hasResearchSlot = properties.hasResearchSlot();
-        this.isScanner = properties.isScanner();
-        this.sound = properties.sound();
-        this.recipeBuilder = new GTRecipeBuilder(id, this);
-        if (properties.builderPreparer() != null) properties.builderPreparer().accept(recipeBuilder);
-        if (properties.onRecipeBuild() != null) recipeBuilder.onSave(properties.onRecipeBuild());
-        if (properties.uiLayout() != null) {
-            this.uiLayout = properties.uiLayout().apply(new GTRecipeTypeUILayout.Builder(this)).build();
-        } else {
-            this.uiLayout = new GTRecipeTypeUILayout.Builder(this).build();
-        }
+        recipeBuilder = new GTRecipeBuilder(registryName, this);
         // must be linked to stop json contents from shuffling
         Map<RecipeType<?>, List<RecipeHolder<GTRecipe>>> map = new Object2ObjectLinkedOpenHashMap<>();
-        for (RecipeType<?> proxyRecipe : properties.proxyRecipes()) {
+        for (RecipeType<?> proxyRecipe : proxyRecipes) {
             map.put(proxyRecipe, new ArrayList<>());
         }
         this.proxyRecipes = map;
-        category.setXEIVisible(properties.recipeViewerCategoryVisible());
     }
 
-    public ResourceKey<RecipeType<?>> getKey() {
-        return ResourceKey.create(Registries.RECIPE_TYPE, id);
+    public GTRecipeType setMaxIOSize(int maxInputs, int maxOutputs, int maxFluidInputs, int maxFluidOutputs) {
+        return setMaxSize(IO.IN, ItemRecipeCapability.CAP, maxInputs)
+                .setMaxSize(IO.IN, FluidRecipeCapability.CAP, maxFluidInputs)
+                .setMaxSize(IO.OUT, ItemRecipeCapability.CAP, maxOutputs)
+                .setMaxSize(IO.OUT, FluidRecipeCapability.CAP, maxFluidOutputs);
+    }
+
+    public GTRecipeType setEUIO(IO io) {
+        if (io.support(IO.IN)) {
+            setMaxSize(IO.IN, EURecipeCapability.CAP, 1);
+        }
+        if (io.support(IO.OUT)) {
+            setMaxSize(IO.OUT, EURecipeCapability.CAP, 1);
+        }
+        return this;
+    }
+
+    public GTRecipeType setMaxSize(IO io, RecipeCapability<?> cap, int max) {
+        if (io == IO.IN || io == IO.BOTH) {
+            maxInputs.put(cap, max);
+        }
+        if (io == IO.OUT || io == IO.BOTH) {
+            maxOutputs.put(cap, max);
+        }
+        return this;
+    }
+
+    public GTRecipeType setSlotOverlay(boolean isOutput, boolean isFluid, IGuiTexture slotOverlay) {
+        this.recipeUI.setSlotOverlay(isOutput, isFluid, slotOverlay);
+        return this;
+    }
+
+    public GTRecipeType setSlotOverlay(boolean isOutput, boolean isFluid, boolean isLast, IGuiTexture slotOverlay) {
+        this.recipeUI.setSlotOverlay(isOutput, isFluid, isLast, slotOverlay);
+        return this;
+    }
+
+    public GTRecipeType setProgressBar(ResourceTexture progressBar, ProgressTexture.FillDirection moveType) {
+        this.recipeUI.setProgressBar(progressBar, moveType);
+        return this;
+    }
+
+    public GTRecipeType setSteamProgressBar(SteamTexture progressBar, ProgressTexture.FillDirection moveType) {
+        this.recipeUI.setSteamProgressBarTexture(progressBar);
+        this.recipeUI.setSteamMoveType(moveType);
+        return this;
+    }
+
+    public GTRecipeType setUiBuilder(BiConsumer<GTRecipe, WidgetGroup> uiBuilder) {
+        this.recipeUI.setUiBuilder(uiBuilder);
+        return this;
+    }
+
+    public GTRecipeType setMaxTooltips(int maxTooltips) {
+        this.recipeUI.setMaxTooltips(maxTooltips);
+        return this;
+    }
+
+    public GTRecipeType setXEIVisible(boolean XEIVisible) {
+        this.category.setXEIVisible(XEIVisible);
+        return this;
+    }
+
+    public GTRecipeType addDataInfo(Function<CompoundTag, String> dataInfo) {
+        this.dataInfos.add(dataInfo);
+        return this;
+    }
+
+    public void setMinRecipeConditions(int n) {
+        minRecipeConditions = Math.max(minRecipeConditions, n);
+    }
+
+    /**
+     *
+     * @param recipeLogic A function which is passed the normal findRecipe() result. Returns null if no valid recipe for
+     *                    the custom logic is found.
+     */
+    public GTRecipeType addCustomRecipeLogic(ICustomRecipeLogic recipeLogic) {
+        this.customRecipeLogicRunners.add(recipeLogic);
+        return this;
     }
 
     @Override
     public String toString() {
-        return id.toString();
+        return registryName.toString();
     }
 
-    public Iterator<GTRecipe> searchRecipe(IRecipeCapabilityHolder holder, Predicate<GTRecipe> canHandle) {
+    public @NotNull Iterator<GTRecipe> searchRecipe(IRecipeCapabilityHolder holder, Predicate<GTRecipe> canHandle) {
         if (!holder.hasCapabilityProxies()) return Collections.emptyIterator();
         var iterator = db.iterator(holder, canHandle);
         if (iterator == null) {
@@ -157,13 +239,14 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         return maxOutputs.getOrDefault(cap, 0);
     }
 
-    public int getMaxSlots(RecipeCapability<?> cap, IO io) {
-        return io == IO.IN ? getMaxInputs(cap) : getMaxOutputs(cap);
-    }
-
     //////////////////////////////////////
     // ***** Recipe Builder ******//
     //////////////////////////////////////
+
+    public GTRecipeType prepareBuilder(Consumer<GTRecipeBuilder> onPrepare) {
+        onPrepare.accept(recipeBuilder);
+        return this;
+    }
 
     public GTRecipeBuilder recipeBuilder(ResourceLocation id) {
         return recipeBuilder.copy(id);
@@ -180,12 +263,10 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         return recipeBuilder(id);
     }
 
-    @ApiStatus.Internal
     public GTRecipeBuilder recipeBuilder(String id) {
         return recipeBuilder(GTCEu.id(id));
     }
 
-    @ApiStatus.Internal
     public GTRecipeBuilder recipeBuilder(String id, Object... append) {
         return recipeBuilder(GTCEu.id(id), append);
     }
@@ -194,17 +275,22 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         return recipeBuilder.copyFrom(builder);
     }
 
-    public void addDataStickEntry(String researchId, GTRecipe recipe) {
+    public GTRecipeType onRecipeBuild(BiConsumer<GTRecipeBuilder, RecipeOutput> onBuild) {
+        recipeBuilder.onSave(onBuild);
+        return this;
+    }
+
+    public void addDataStickEntry(@NotNull String researchId, @NotNull GTRecipe recipe) {
         Collection<GTRecipe> collection = researchEntries.computeIfAbsent(researchId, (k) -> new ObjectOpenHashSet<>());
         collection.add(recipe);
     }
 
     @Nullable
-    public Collection<GTRecipe> getDataStickEntry(String researchId) {
+    public Collection<GTRecipe> getDataStickEntry(@NotNull String researchId) {
         return researchEntries.get(researchId);
     }
 
-    public boolean removeDataStickEntry(String researchId, GTRecipe recipe) {
+    public boolean removeDataStickEntry(@NotNull String researchId, @NotNull GTRecipe recipe) {
         Collection<GTRecipe> collection = researchEntries.get(researchId);
         if (collection == null) return false;
         if (collection.remove(recipe)) {
@@ -253,14 +339,14 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     }
 
     public String getTranslationKey() {
-        return this.id.toLanguageKey(LANGUAGE_KEY_PATH);
+        return this.registryName.toLanguageKey(LANGUAGE_KEY_PATH);
     }
 
     public Component getName() {
         return Component.translatable(getTranslationKey());
     }
 
-    public RecipeDB db() {
+    public @NotNull RecipeDB db() {
         return db;
     }
 
@@ -268,11 +354,6 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     public void beginStagingRecipes() {
         categoryMap.clear();
         additionHandler.beginStaging();
-    }
-
-    @ApiStatus.Internal
-    public void completeStagingRecipes() {
-        additionHandler.completeStaging();
     }
 
     public interface ICustomRecipeLogic {
@@ -290,36 +371,5 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
          * Not required, can NOOP if unneeded.
          */
         default void buildRepresentativeRecipes() {}
-    }
-
-    @Getter
-    @Setter
-    @Accessors(fluent = true)
-    public static class Properties {
-
-        public String group;
-        public final RecipeType<?>[] proxyRecipes;
-
-        private final Object2IntSortedMap<RecipeCapability<?>> maxInputs = new Object2IntAVLTreeMap<>(
-                RecipeCapability.COMPARATOR);
-        private final Object2IntSortedMap<RecipeCapability<?>> maxOutputs = new Object2IntAVLTreeMap<>(
-                RecipeCapability.COMPARATOR);
-        private final List<ICustomRecipeLogic> customRecipeLogicRunners = new ArrayList<>();
-
-        @Nullable
-        private Supplier<ItemStack> iconSupplier;
-        @Nullable
-        protected Holder<SoundEntry> sound = null;
-        protected boolean isScanner = false;
-        protected boolean hasResearchSlot = false;
-        private boolean recipeViewerCategoryVisible = true;
-        private @Nullable Function<GTRecipeTypeUILayout.Builder, GTRecipeTypeUILayout.Builder> uiLayout = null;
-        private @Nullable Consumer<GTRecipeBuilder> builderPreparer = null;
-        private @Nullable BiConsumer<GTRecipeBuilder, RecipeOutput> onRecipeBuild = null;
-
-        public Properties(String group, RecipeType<?>... proxyRecipes) {
-            this.group = group;
-            this.proxyRecipes = proxyRecipes;
-        }
     }
 }

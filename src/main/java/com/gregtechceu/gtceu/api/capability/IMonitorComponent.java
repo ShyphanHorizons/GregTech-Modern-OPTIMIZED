@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.api.capability;
 
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
 import org.jetbrains.annotations.Nullable;
 
 public interface IMonitorComponent {
@@ -13,15 +13,9 @@ public interface IMonitorComponent {
         return false;
     }
 
-    IDrawable getIcon();
+    IGuiTexture getComponentIcon();
 
-    default BlockPos getComponentPos() {
-        if (this instanceof BlockEntity be) {
-            return be.getBlockPos();
-        }
-        throw new UnsupportedOperationException(
-                "IMonitorComponent implementations that are not BlockEntities must override getComponentPos()");
-    }
+    BlockPos getBlockPos();
 
     default @Nullable IItemHandler getDataItems() {
         return null;

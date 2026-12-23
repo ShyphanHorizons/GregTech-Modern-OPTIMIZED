@@ -1,48 +1,31 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.PhantomSlotWidget;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.cover.data.TransferMode;
-import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.PhantomItemSlotSyncHandler;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
-import org.jetbrains.annotations.Range;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
-import javax.annotation.ParametersAreNonnullByDefault;
+public class SimpleItemFilter implements ItemFilter {
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
-public class SimpleItemFilter extends Filter<ItemStack> {
-
-    // spotless:off
     public static final Codec<SimpleItemFilter> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.fieldOf("is_blacklist").forGetter(val -> val.isBlackList),
             Codec.BOOL.fieldOf("ignore_components").forGetter(val -> val.ignoreNbt),
             ItemStack.OPTIONAL_CODEC.listOf().fieldOf("matches").forGetter(val -> Arrays.stream(val.matches).toList()))
-    .apply(instance, SimpleItemFilter::new));
-    //spotless:on
+            .apply(instance, SimpleItemFilter::new));
+
     @Getter
     protected boolean isBlackList;
     @Getter
@@ -50,10 +33,13 @@ public class SimpleItemFilter extends Filter<ItemStack> {
     @Getter
     protected ItemStack[] matches = new ItemStack[9];
 
-    @Getter
-    protected int maxStackSize = TransferMode.MAX_SIZE_STACK;
+    protected Consumer<SimpleItemFilter> itemWriter = filter -> {};
+    protected Consumer<SimpleItemFilter> onUpdated = filter -> itemWriter.accept(filter);
 
-    public SimpleItemFilter() {
+    @Getter
+    protected int maxStackSize;
+
+    protected SimpleItemFilter() {
         Arrays.fill(matches, ItemStack.EMPTY);
         maxStackSize = 1;
     }
@@ -61,130 +47,83 @@ public class SimpleItemFilter extends Filter<ItemStack> {
     public SimpleItemFilter(boolean isBlackList, boolean ignoreNbt, List<ItemStack> matches) {
         this.isBlackList = isBlackList;
         this.ignoreNbt = ignoreNbt;
-
-        Arrays.setAll(this.matches, i -> {
-            if (i < matches.size()) {
-                return matches.get(i);
-            } else {
-                return ItemStack.EMPTY;
-            }
-        });
+        this.matches = matches.toArray(ItemStack[]::new);
     }
 
-    public static SimpleItemFilter forItems(boolean ignoreNbt, ItemStack... items) {
-        SimpleItemFilter filter = new SimpleItemFilter(false, ignoreNbt, List.of(GTItems.ITEM_FILTER.asStack()));
-        int i = 0;
-        for (ItemStack item : items) {
-            filter.matches[i] = item.copy();
-            ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(filter.matches[i]);
-            if (spoilable != null) spoilable.freezeSpoiling();
-            i++;
-        }
-        filter.updateAndSaveFilter();
-        return filter;
+    public static SimpleItemFilter loadFilter(ItemStack itemStack) {
+        SimpleItemFilter handler = itemStack.getOrDefault(GTDataComponents.SIMPLE_ITEM_FILTER, new SimpleItemFilter());
+        handler.itemWriter = filter -> itemStack.set(GTDataComponents.SIMPLE_ITEM_FILTER, filter);
+        return handler;
     }
 
     @Override
-    public boolean supportsAmounts() {
-        return !isBlackList();
+    public void setOnUpdated(Consumer<ItemFilter> onUpdated) {
+        this.onUpdated = filter -> {
+            this.itemWriter.accept(filter);
+            onUpdated.accept(filter);
+        };
+    }
+
+    @Override
+    public boolean isBlank() {
+        return !isBlackList && !ignoreNbt && Arrays.stream(matches).allMatch(ItemStack::isEmpty);
     }
 
     public void setBlackList(boolean blackList) {
         isBlackList = blackList;
-        updateAndSaveFilter();
+        onUpdated.accept(this);
     }
 
     public void setIgnoreNbt(boolean ingoreNbt) {
         this.ignoreNbt = ingoreNbt;
-        updateAndSaveFilter();
+        onUpdated.accept(this);
     }
 
-    @Override
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        FilterItemStackHandler handler = new FilterItemStackHandler(matches, this);
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new PhantomItemSlot()
-                        .size(16)
-                        .syncHandler(new PhantomItemSlotSyncHandler(new ModularSlot(handler, i)
-                                .ignoreMaxStackSize(true).accessibility(true, false))));
+    public WidgetGroup openConfigurator(int x, int y) {
+        WidgetGroup group = new WidgetGroup(x, y, 18 * 3 + 25, 18 * 3); // 80 55
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                final int index = i * 3 + j;
 
-        BooleanSyncValue blacklist = new BooleanSyncValue(this::isBlackList, this::setBlackList).allowC2S();
-        syncManager.syncValue("blacklist", blacklist);
+                var handler = new CustomItemStackHandler(matches[index]);
 
-        BooleanSyncValue ignoreNBT = new BooleanSyncValue(this::isIgnoreNbt, this::setIgnoreNbt).allowC2S();
-        syncManager.syncValue("ignoreNBT", ignoreNBT);
+                var slot = new PhantomSlotWidget(handler, 0, i * 18, j * 18) {
 
-        Flow filterConfigButtons = Flow.col()
-                .coverChildren()
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.blacklist").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
-                        .syncHandler("blacklist"))
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
-                        .syncHandler("ignoreNBT"));
-        return Flow.row()
-                .coverChildrenHeight()
-                .child(filterGrid.horizontalCenter())
-                .child(filterConfigButtons.marginLeft(118));
-    }
+                    @Override
+                    public void updateScreen() {
+                        super.updateScreen();
+                        setMaxStackSize(maxStackSize);
+                    }
 
-    public static class FilterItemStackHandler extends CustomItemStackHandler {
+                    @Override
+                    public void detectAndSendChanges() {
+                        super.detectAndSendChanges();
+                        setMaxStackSize(maxStackSize);
+                    }
+                };
 
-        private final ItemStack[] matches;
-        private final SimpleItemFilter filter;
+                slot.setChangeListener(() -> {
+                    matches[index] = handler.getStackInSlot(0);
+                    onUpdated.accept(this);
+                }).setBackground(GuiTextures.SLOT);
 
-        public FilterItemStackHandler(SimpleItemFilter filter) {
-            this(filter.matches, filter);
-        }
-
-        public FilterItemStackHandler(ItemStack[] matches, SimpleItemFilter simpleItemFilter) {
-            super(matches.length);
-            this.matches = matches;
-            this.filter = simpleItemFilter;
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return matches[slot];
-        }
-
-        @Override
-        protected int getStackLimit(int slot, ItemStack stack) {
-            return TransferMode.MAX_SIZE_STACK;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount >= matches[slot].getCount()) {
-                matches[slot] = ItemStack.EMPTY;
+                group.addWidget(slot);
             }
-            return matches[slot];
         }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
-        }
-
-        @Override
-        public void setStackInSlot(int slot, ItemStack stack) {
-            super.setStackInSlot(slot, stack);
-            matches[slot] = stack.copy();
-            filter.updateAndSaveFilter();
-        }
+        group.addWidget(new ToggleButtonWidget(18 * 3 + 5, 0, 20, 20,
+                GuiTextures.BUTTON_BLACKLIST, this::isBlackList, this::setBlackList));
+        group.addWidget(new ToggleButtonWidget(18 * 3 + 5, 20, 20, 20,
+                GuiTextures.BUTTON_FILTER_NBT, this::isIgnoreNbt, this::setIgnoreNbt));
+        return group;
     }
 
     @Override
     public boolean test(ItemStack itemStack) {
-        return testAmount(itemStack) > 0;
+        return testItemCount(itemStack) > 0;
     }
 
     @Override
-    @Range(from = 0, to = Integer.MAX_VALUE)
-    public int testAmount(ItemStack itemStack) {
+    public int testItemCount(ItemStack itemStack) {
         int totalItemCount = getTotalConfiguredItemCount(itemStack);
 
         if (isBlackList) {
@@ -192,11 +131,6 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         }
 
         return totalItemCount;
-    }
-
-    @Override
-    public Filter<ItemStack> createCopy() {
-        return new SimpleItemFilter(isBlackList, ignoreNbt, Arrays.asList(matches));
     }
 
     public int getTotalConfiguredItemCount(ItemStack itemStack) {
