@@ -381,7 +381,6 @@ public abstract class ProspectorMode<T> {
                 }
             }
         }
-
     };
 
     public final String unlocalizedName;
