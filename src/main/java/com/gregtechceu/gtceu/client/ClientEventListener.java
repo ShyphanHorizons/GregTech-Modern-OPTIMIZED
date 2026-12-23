@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.client.renderer.BlockHighlightRenderer;
-import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.client.renderer.cover.FacadeCoverRenderer;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.commands.GTClientCommands;
@@ -72,7 +71,6 @@ public class ClientEventListener {
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
 
         // render the preview in every stage; it filters itself
-        PatternPreviewRenderer.INSTANCE.draw(poseStack, bufferSource, camera, event.getStage(), partialTick,
                 event.getModelViewMatrix());
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
@@ -179,7 +177,6 @@ public class ClientEventListener {
     public static void onClientTickEvent(ClientTickEvent.Post event) {
         TooltipHelper.onClientTick();
         EnvironmentalHazardClientHandler.INSTANCE.onClientTick();
-        PatternPreviewRenderer.INSTANCE.clientTick();
         GTValues.CLIENT_TIME++;
     }
 

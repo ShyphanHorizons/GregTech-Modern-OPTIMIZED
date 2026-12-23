@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -32,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import brachy.modularui.drawable.UITexture;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import org.jetbrains.annotations.NotNull;
@@ -82,13 +83,13 @@ public class BlockHighlightRenderer {
                                     gridHighlight = new IToolGridHighlight() {
 
                                         @Override
-                                        public @Nullable UITexture sideTips(@NotNull Player player,
+                                        public @Nullable IGuiTexture sideTips(@NotNull Player player,
                                                                             @NotNull BlockPos pos,
                                                                             @NotNull BlockState state,
                                                                             @NotNull Set<GTToolType> toolTypes,
                                                                             ItemStack held, @NotNull Direction side) {
                                             return behavior.showSideTip(state, side) ?
-                                                    GTGuiTextures.TOOL_FRONT_FACING_ROTATION :
+                                                    GuiTextures.TOOL_FRONT_FACING_ROTATION :
                                                     null;
                                         }
                                     };
@@ -141,7 +142,7 @@ public class BlockHighlightRenderer {
                 poseStack.pushPose();
 
                 drawGridOverlays(poseStack, multiBufferSource, cameraPos, target,
-                        side -> coverable.hasCover(side) ? null : GTGuiTextures.TOOL_ATTACH_COVER);
+                        side -> coverable.hasCover(side) ? null : GuiTextures.TOOL_ATTACH_COVER);
 
                 poseStack.popPose();
             }
@@ -169,7 +170,7 @@ public class BlockHighlightRenderer {
     private static float bColour;
 
     private static void drawGridOverlays(PoseStack poseStack, MultiBufferSource bufferSource, Vec3 cameraPos,
-                                         BlockHitResult blockHitResult, Function<Direction, UITexture> texture) {
+                                         BlockHitResult blockHitResult, Function<Direction, IGuiTexture> texture) {
         rColour = gColour = 0.2F + (float) Math.sin((System.currentTimeMillis() % (Mth.PI * 800)) / 800) / 2;
         bColour = 1f;
         BlockPos blockPos = blockHitResult.getBlockPos();
@@ -216,12 +217,12 @@ public class BlockHighlightRenderer {
         shiftX.rotate(rotation);
         shiftY.rotate(rotation);
 
-        UITexture leftBlocked = texture.apply(left);
-        UITexture rightBlocked = texture.apply(right);
-        UITexture topBlocked = texture.apply(top);
-        UITexture bottomBlocked = texture.apply(bottom);
-        UITexture frontBlocked = texture.apply(front);
-        UITexture backBlocked = texture.apply(back);
+        ResourceTexture leftBlocked = asResourceTexture(texture.apply(left));
+        ResourceTexture rightBlocked = asResourceTexture(texture.apply(right));
+        ResourceTexture topBlocked = asResourceTexture(texture.apply(top));
+        ResourceTexture bottomBlocked = asResourceTexture(texture.apply(bottom));
+        ResourceTexture frontBlocked = asResourceTexture(texture.apply(front));
+        ResourceTexture backBlocked = asResourceTexture(texture.apply(back));
 
         topRight.add(cubeCenter);
         bottomRight.add(cubeCenter);
@@ -300,13 +301,18 @@ public class BlockHighlightRenderer {
                 .setNormal(normal.x(), normal.y(), normal.z());
     }
 
+    @Nullable
+    private static ResourceTexture asResourceTexture(@Nullable IGuiTexture texture) {
+        return texture instanceof ResourceTexture resourceTexture ? resourceTexture : null;
+    }
+
     private static void drawOverlayTexture(PoseStack poseStack, MultiBufferSource bufferSource,
-                                           UITexture texture, int color,
+                                           ResourceTexture texture, int color,
                                            float x, float y, float w, float h) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(texture.location));
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(texture.imageLocation));
         var pose = poseStack.last().pose();
-        float u0 = texture.u0, v0 = texture.v0;
-        float u1 = texture.u1, v1 = texture.v1;
+        float u0 = texture.offsetX, v0 = texture.offsetY;
+        float u1 = texture.imageWidth, v1 = texture.imageHeight;
         // spotless:off
         consumer.addVertex(pose, x, y + h, 0).setColor(color).setUv(u0, v0 + v1).setLight(LightTexture.FULL_BRIGHT);
         consumer.addVertex(pose, x + w, y + h, 0).setColor(color).setUv(u0 + u1, v0 + v1).setLight(LightTexture.FULL_BRIGHT);
@@ -316,7 +322,7 @@ public class BlockHighlightRenderer {
     }
 
     private static void drawOverlayTextureWithMargin(PoseStack poseStack, MultiBufferSource bufferSource,
-                                                     UITexture texture, int color,
+                                                     ResourceTexture texture, int color,
                                                      float x, float y, float m) {
         drawOverlayTexture(poseStack, bufferSource, texture, color,
                 x + m, y + m, (float) 4 - 2 * m, (float) 4 - 2 * m);

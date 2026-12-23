@@ -1,13 +1,9 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.client.TooltipsHandler;
-import com.gregtechceu.gtceu.integration.xei.entry.fluid.FluidEntryList;
-import com.gregtechceu.gtceu.integration.xei.entry.fluid.FluidStackList;
-import com.gregtechceu.gtceu.integration.xei.entry.fluid.FluidTagList;
-import com.gregtechceu.gtceu.integration.xei.handlers.fluid.CycleFluidEntryHandler;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import com.lowdragmc.lowdraglib.gui.editor.annotation.Configurable;
@@ -56,8 +52,6 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import me.shedaniel.rei.api.common.entry.EntryIngredient;
-import me.shedaniel.rei.api.common.util.EntryStacks;
 import mezz.jei.api.helpers.IPlatformFluidHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -66,8 +60,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @SuppressWarnings("unused")
 @LDLRegister(name = "gtm_fluid_slot", group = "widget.gtm_container", priority = 50)
@@ -215,8 +207,6 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
     private Object convertIngredient(FluidStack fluidStack) {
         if (GTCEu.Mods.isEMILoaded()) {
             return EMICallWrapper.getEMIIngredient(fluidStack, getXEIChance());
-        } else if (GTCEu.Mods.isREILoaded()) {
-            return REICallWrapper.getREIIngredient(fluidStack);
         } else if (GTCEu.Mods.isJEILoaded() && !fluidStack.isEmpty()) {
             return JEICallWrapper.getJEIFluidClickable(fluidStack, getPosition(), getSize());
         }
@@ -229,10 +219,6 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
         if (self().isMouseOverElement(mouseX, mouseY)) {
             if (lastFluidInTank == null || lastFluidInTank.isEmpty()) return null;
 
-            if (fluidTank instanceof CycleFluidEntryHandler entryHandler) {
-                return getXEIIngredientsClickable(entryHandler, tank).getFirst();
-            }
-
             return convertIngredient(lastFluidInTank);
         }
         return null;
@@ -242,23 +228,7 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
     public List<Object> getXEIIngredients() {
         if (lastFluidInTank == null || lastFluidInTank.isEmpty()) return Collections.emptyList();
 
-        if (fluidTank instanceof CycleFluidEntryHandler entryHandler) {
-            return getXEIIngredientsClickable(entryHandler, tank);
-        }
-
         return List.of(convertIngredient(lastFluidInTank));
-    }
-
-    private List<Object> getXEIIngredientsClickable(CycleFluidEntryHandler handler, int index) {
-        FluidEntryList entryList = handler.getEntry(index);
-        if (GTCEu.Mods.isEMILoaded()) {
-            return EMICallWrapper.getEMIIngredients(entryList, getXEIChance());
-        } else if (GTCEu.Mods.isREILoaded()) {
-            return REICallWrapper.getREIIngredients(entryList);
-        } else if (GTCEu.Mods.isJEILoaded()) {
-            return JEICallWrapper.getJEIIngredientsClickable(entryList, getPosition(), getSize());
-        }
-        return Collections.emptyList();
     }
 
     @Override
@@ -606,14 +576,6 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
      */
     public static final class JEICallWrapper {
 
-        public static List<Object> getJEIIngredientsClickable(FluidEntryList list, Position pos, Size size) {
-            return list.getStacks()
-                    .stream()
-                    .filter(stack -> !stack.isEmpty())
-                    .map(stack -> getJEIFluidClickable(stack, pos, size))
-                    .toList();
-        }
-
         public static Object getJEIFluidClickable(FluidStack fluidStack, Position pos, Size size) {
             return _getJEIFluidClickable(JEIPlugin.jeiHelpers.getPlatformFluidHelper(), fluidStack, pos,
                     size);
@@ -630,67 +592,11 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
         }
     }
 
-    public static final class REICallWrapper {
-
-        public static dev.architectury.fluid.FluidStack toREIStack(FluidStack stack) {
-            return dev.architectury.fluid.FluidStack.create(stack.getFluid(), stack.getAmount(),
-                    stack.getComponentsPatch());
-        }
-
-        private static EntryIngredient toREIIngredient(Stream<FluidStack> stream) {
-            return EntryIngredient.of(stream
-                    .map(REICallWrapper::toREIStack)
-                    .map(EntryStacks::of)
-                    .toList());
-        }
-
-        public static List<Object> getREIIngredients(FluidStackList list) {
-            return List.of(toREIIngredient(list.stream()));
-        }
-
-        public static List<Object> getREIIngredients(FluidTagList list) {
-            return list.getEntries().stream()
-                    .map(FluidTagList.FluidTagEntry::stacks)
-                    .map(REICallWrapper::toREIIngredient)
-                    .collect(Collectors.toList());
-        }
-
-        public static List<Object> getREIIngredients(FluidEntryList list) {
-            if (list instanceof FluidTagList tagList) return getREIIngredients(tagList);
-            if (list instanceof FluidStackList stackList) return getREIIngredients(stackList);
-            return Collections.emptyList();
-        }
-
-        public static Object getREIIngredient(FluidStack fluidStack) {
-            return EntryStacks.of(REICallWrapper.toREIStack(fluidStack));
-        }
-    }
-
     public static final class EMICallWrapper {
-
-        private static EmiIngredient toEMIIngredient(Stream<FluidStack> stream) {
-            return EmiIngredient.of(stream.map(NeoForgeEmiStack::of).toList());
-        }
-
-        public static List<Object> getEMIIngredients(FluidStackList list, float xeiChance) {
-            return List.of(toEMIIngredient(list.stream()).setChance(xeiChance));
-        }
-
-        public static List<Object> getEMIIngredients(FluidTagList list, float xeiChance) {
-            return list.getEntries().stream()
-                    .map(FluidTagList.FluidTagEntry::stacks)
-                    .map(stream -> toEMIIngredient(stream).setChance(xeiChance))
-                    .collect(Collectors.toList());
-        }
-
-        public static List<Object> getEMIIngredients(FluidEntryList list, float xeiChance) {
-            if (list instanceof FluidTagList tagList) return getEMIIngredients(tagList, xeiChance);
-            if (list instanceof FluidStackList stackList) return getEMIIngredients(stackList, xeiChance);
-            return Collections.emptyList();
-        }
 
         public static Object getEMIIngredient(FluidStack fluidStack, float xeiChance) {
             return NeoForgeEmiStack.of(fluidStack).setChance(xeiChance);
         }
     }
+
 }
