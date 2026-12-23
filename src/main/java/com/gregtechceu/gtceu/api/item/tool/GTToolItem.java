@@ -184,6 +184,11 @@ public class GTToolItem extends TieredItem implements IGTTool {
     }
 
     @Override
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
+        return definition$onEntitySwing(entity, stack);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         return definition$use(level, player, usedHand);
     }

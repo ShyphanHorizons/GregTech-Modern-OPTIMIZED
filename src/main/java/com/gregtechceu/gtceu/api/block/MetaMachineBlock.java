@@ -315,7 +315,7 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
             if (machine instanceof IUIMachine) {
                 if (player instanceof ServerPlayer serverPlayer) {
                     // Open the machine's LDLib 1.x UI through its registered factory.
-                    MachineUIFactory.INSTANCE.openUI(machine, serverPlayer);
+                    com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory.INSTANCE.openUI(machine, serverPlayer);
                 }
                 return InteractionResult.sidedSuccess(machine.isRemote());
             }

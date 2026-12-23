@@ -167,7 +167,7 @@ public class CircuitFancyConfigurator implements IFancyConfigurator, IFancyCusto
     public List<Component> getTooltips() {
         var list = new ArrayList<>(IFancyConfigurator.super.getTooltips());
         list.addAll(Arrays.stream(
-                LangHandler.getMultiLang("gtceu.gui.configurator_slot.tooltip").toArray(new MutableComponent[0]))
+                new MutableComponent[] {Component.translatable("gtceu.gui.configurator_slot.tooltip")})
                 .toList());
         return list;
     }

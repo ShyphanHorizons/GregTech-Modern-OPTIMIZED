@@ -21,7 +21,7 @@ public interface IDisplayUIMachine extends IUIMachine {
 
     default void addDisplayText(List<Component> textList) {
         for (var part : self().getParts()) {
-            part.addMultiText(textList);
+            if (part instanceof IMultiPart multiPart) multiPart.addMultiText(textList);
         }
     }
 

@@ -64,7 +64,7 @@ public class MachineModeFancyConfigurator implements IFancyUIProvider {
     }
 
     private void setActiveRecipeTypeAndUpdateTickSubs(int activeRecipeType) {
-        boolean needUpdateTickSubs = !machine.keepSubscribing() && activeRecipeType != machine.getActiveRecipeType();
+        boolean needUpdateTickSubs = activeRecipeType != machine.getActiveRecipeType();
         machine.setActiveRecipeType(activeRecipeType);
         if (needUpdateTickSubs) {
             machine.getRecipeLogic().updateTickSubscription();
