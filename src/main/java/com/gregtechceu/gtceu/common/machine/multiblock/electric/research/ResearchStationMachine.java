@@ -16,15 +16,12 @@ import com.gregtechceu.gtceu.api.recipe.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ObjectHolderMachine;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.PanelSyncManager;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -128,22 +125,6 @@ public class ResearchStationMachine extends WorkableElectricMultiblockMachine
         super.invalidateStructure(name);
     }
 
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
-                () -> Component.translatable("gui.gtceu.machine.research_station.researching")
-                        .withStyle(ChatFormatting.GREEN)));
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addOutputLines(this, syncManager));
-        // .addComputationUsageExactLine(computationProvider.getMaxCWUt()) // TODO: (Onion)
-        widgets.add(GTMultiblockTextUtil.addProgressLinePercentOnly(this, syncManager));
-        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
-
-        return widgets;
-    }
 
     public static class ResearchStationRecipeLogic extends RecipeLogic {
 
