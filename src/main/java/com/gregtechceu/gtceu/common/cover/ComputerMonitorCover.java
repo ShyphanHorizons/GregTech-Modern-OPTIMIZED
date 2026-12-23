@@ -194,5 +194,4 @@ public class ComputerMonitorCover extends CoverBehavior
         return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
 
-    @Override
 }
