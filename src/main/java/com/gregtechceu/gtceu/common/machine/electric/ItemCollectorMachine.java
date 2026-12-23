@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -17,9 +17,6 @@ import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -27,20 +24,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.IntInputWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,7 +45,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class ItemCollectorMachine extends TieredEnergyMachine
-                                  implements IMuiMachine, IWorkable {
+                                  implements IFancyUIMachine, IWorkable {
 
     @Getter
     private static final int[] INVENTORY_SIZES = { 4, 9, 16, 25, 25 };
@@ -262,40 +255,19 @@ public class ItemCollectorMachine extends TieredEnergyMachine
     //////////////////////////////////////
     // TODO(Onion): fix the gui stuff for this
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var outputItemGrid = GTMuiWidgets.createGrid(output.getSize(), (int) Math.sqrt(output.getSize()), true, 'i');
-
-        mainWidget
-                .name("content")
-                .coverChildren()
-                .child(Flow.col()
-                        .coverChildren()
-                        .margin(0, 3)
-                        .childPadding(2)
-                        .child(Flow.row()
-                                .coverChildren()
-                                .childPadding(2)
-                                .horizontalCenter()
-                                .child(new TextWidget<>(Text.lang("gui.gtceu.machine.item_collector.range")))
-                                .child(new TextFieldWidget()
-                                        .setNumbers(1, maxRange)
-                                        .value(SyncHandlers.intNumber(this::getRange, this::setRange))))
-                        .child(Flow.row()
-                                .name("mainRow")
-                                .horizontalCenter()
-                                .coverChildren()
-                                .margin(2, 3)
-                                .childPadding(3)
-                                .child(new ItemSlot()
-                                        .slot(filterInventory, 0)
-                                        .background(GTGuiTextures.SLOT, GTGuiTextures.FILTER_SLOT_OVERLAY))
-                                .child(GTMuiMachineUtil.createSlotGroupFromInventory(output.storage,
-                                        "output_item_inv", output.getSize(), 'i', slot -> {
-                                            slot.getSlot().accessibility(false, true);
-                                            return slot;
-                                        },
-                                        syncManager, outputItemGrid))
-                                .padding(4, 0)));
+    public Widget createUIWidget() {
+        int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(output.getSize()))));
+        int rows = (output.getSize() + columns - 1) / columns;
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
+        group.addWidget(new LabelWidget(4, 4, "Collection range"));
+        group.addWidget(new IntInputWidget(100, 2, 70, 20, this::getRange, this::setRange));
+        group.addWidget(new SlotWidget(filterInventory.storage, 0, 4, 32)
+                .setBackground(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
+        for (int i = 0; i < output.getSize(); i++) {
+            group.addWidget(new SlotWidget(output.storage, i,
+                    30 + (i % columns) * 18, 32 + (i / columns) * 18)
+                    .setBackground(GuiTextures.SLOT));
+        }
+        return group;
     }
 }
