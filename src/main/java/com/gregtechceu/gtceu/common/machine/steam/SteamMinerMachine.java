@@ -6,14 +6,15 @@ import com.gregtechceu.gtceu.api.capability.IMiner;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.*;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.gregtechceu.gtceu.api.machine.steam.SteamWorkableMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.ExhaustVentMachineTrait;
 import com.gregtechceu.gtceu.common.machine.trait.miner.SteamMinerLogic;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -26,17 +27,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.api.drawable.IIcon;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ListWidget;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +40,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class SteamMinerMachine extends SteamWorkableMachine implements IControllable,
-                               IDataInfoProvider, IMiner, IMuiMachine {
+                               IDataInfoProvider, IMiner, IFancyUIMachine {
 
     @SaveField
     public final NotifiableItemStackHandler exportItems;
@@ -143,6 +133,26 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
     //////////////////////////////////////
     // *********** GUI ***********//
     //////////////////////////////////////
+
+    @Override
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 180, 112);
+        group.addWidget(new LabelWidget(4, 4,
+                () -> Objects.requireNonNullElse(getRecipeLogic().getCustomProgressLine(), Component.empty())
+                        .getString()));
+        group.addWidget(new LabelWidget(4, 18, () -> "X: " + getRecipeLogic().getStartX()
+                + " -> " + getRecipeLogic().getMineX()));
+        group.addWidget(new LabelWidget(4, 32, () -> "Y: " + getRecipeLogic().getStartY()
+                + " -> " + getRecipeLogic().getMineY()));
+        group.addWidget(new LabelWidget(4, 46, () -> "Z: " + getRecipeLogic().getStartZ()
+                + " -> " + getRecipeLogic().getMineZ()));
+        group.addWidget(new LabelWidget(4, 60, () -> "Working area: "
+                + IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius())));
+        group.addWidget(new LabelWidget(4, 74, () -> getRecipeLogic().isInventoryFull() ? "Inventory full"
+                : getRecipeLogic().isDone() ? "Mining complete"
+                : isWorkingEnabled() ? "Working" : "Paused"));
+        return group;
+    }
 
     @Override
     public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
