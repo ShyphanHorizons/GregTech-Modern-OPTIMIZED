@@ -73,7 +73,7 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitiveWorkableMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.integration.kjs.builders.block.ActiveBlockBuilder;
@@ -307,7 +307,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         event.add("GTMachineModels", GTMachineModels.class);
         event.add("GTModelProperties", GTMachineModelProperties.class);
         event.add("GTDynamicRenders", DynamicRenderHelper.class);
-        event.add("GTGuiTextures", GTGuiTextures.class);
+        event.add("GTGuiTextures", GuiTextures.class);
         event.add("IO", IO.class);
         event.add("GTCommonComponents", GTCommonComponents.class);
 
