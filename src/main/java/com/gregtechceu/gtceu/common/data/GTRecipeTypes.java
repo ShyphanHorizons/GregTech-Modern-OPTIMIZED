@@ -588,7 +588,7 @@ public class GTRecipeTypes {
     //////////////////////////////////////
     public static final GTRecipeTypeEntry LARGE_BOILER_RECIPES = REGISTRATE.recipeType("large_boiler", MULTIBLOCK)
             .setMaxIOSize(1, 0, 1, 1)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL))
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(false)))
             .addCustomRecipeLogic(LargeBoilerLogic.INSTANCE)
             .setSound(GTSoundEntries.FURNACE)
             .register();

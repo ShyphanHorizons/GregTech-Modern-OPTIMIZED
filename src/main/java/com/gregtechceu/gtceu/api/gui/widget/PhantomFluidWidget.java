@@ -19,6 +19,8 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
+import mezz.jei.api.ingredients.ITypedIngredient;
+
 import com.google.common.collect.Lists;
 import com.lowdragmc.lowdraglib.gui.editor.annotation.ConfigSetter;
 import com.lowdragmc.lowdraglib.gui.editor.annotation.LDLRegister;
@@ -106,8 +108,8 @@ public class PhantomFluidWidget extends TankWidget implements IGhostIngredientTa
     private static Object convertIngredient(Object ingredient) {
         if (GTCEu.Mods.isEMILoaded()) {
             ingredient = EMICallWrapper.tryWrap(ingredient);
-        } else if (GTCEu.Mods.isJEILoaded()) {
-            ingredient = JEICallWrapper.tryWrap(ingredient);
+        } else if (GTCEu.Mods.isJEILoaded() && ingredient instanceof ITypedIngredient<?> typed) {
+            ingredient = typed.getIngredient();
         }
         return ingredient;
     }

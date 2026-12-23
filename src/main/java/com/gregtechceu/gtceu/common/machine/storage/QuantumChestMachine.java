@@ -253,8 +253,10 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 () -> "Stored items: " + FormattingUtil.formatNumbers(storedAmount)));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(cache, 0, 116, 22)
                 .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(lockedItem, 0, 116, 48)
-                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT).setPhantom(true));
+        var lockedSlot = new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(lockedItem, 0, 116, 48);
+        lockedSlot.setPhantom(true);
+        lockedSlot.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT);
+        group.addWidget(lockedSlot);
         group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 72, 20, 20,
                 com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isLocked, this::setLocked));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(28, 76, "Lock item"));

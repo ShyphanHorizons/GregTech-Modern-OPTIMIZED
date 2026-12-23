@@ -20,6 +20,8 @@ import com.lowdragmc.lowdraglib.utils.BlockPosFace;
 import com.lowdragmc.lowdraglib.utils.Position;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import java.util.List;
+
 public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
 
     private static final IGuiTexture TEXTURE_OFF = new GuiTextureGroup(
