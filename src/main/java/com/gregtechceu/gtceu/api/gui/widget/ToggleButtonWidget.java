@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
-
-import net.minecraft.network.chat.Component;
+import com.gregtechceu.gtceu.data.datagen.lang.LangHandler;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.SwitchWidget;
+
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 
 import java.util.List;
@@ -61,7 +61,12 @@ public class ToggleButtonWidget extends SwitchWidget {
 
     protected void updateHoverTooltips() {
         if (tooltipText != null) {
-            setHoverTooltips(List.of(Component.translatable(tooltipText + (isPressed ? ".enabled" : ".disabled"))));
+            if (!isMultiLang) {
+                setHoverTooltips(tooltipText + (isPressed ? ".enabled" : ".disabled"));
+            } else {
+                setHoverTooltips(
+                        List.copyOf(LangHandler.getMultiLang(tooltipText + (isPressed ? ".enabled" : ".disabled"))));
+            }
         }
     }
 }

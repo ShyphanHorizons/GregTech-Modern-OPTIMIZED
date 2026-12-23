@@ -5,6 +5,9 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.IUICover;
 
+import com.lowdragmc.lowdraglib.gui.factory.UIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -12,9 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-
-import com.lowdragmc.lowdraglib.gui.factory.UIFactory;
-import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
 public class CoverUIFactory extends UIFactory<CoverBehavior> {
 
@@ -48,7 +48,7 @@ public class CoverUIFactory extends UIFactory<CoverBehavior> {
 
     @Override
     protected void writeHolderToSyncData(RegistryFriendlyByteBuf syncData, CoverBehavior holder) {
-        syncData.writeBlockPos(holder.coverHolder.getBlockPos());
+        syncData.writeBlockPos(holder.coverHolder.getPos());
         syncData.writeEnum(holder.attachedSide);
     }
 }

@@ -2,14 +2,21 @@ package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.misc.PacketProspecting;
+import com.gregtechceu.gtceu.api.gui.misc.ProspectorMode;
 import com.gregtechceu.gtceu.api.gui.texture.ProspectingTexture;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
-import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 import com.gregtechceu.gtceu.common.item.behavior.ProspectorScannerBehavior;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.integration.map.cache.client.GTClientCache;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
+
+import com.lowdragmc.lowdraglib.gui.editor.ColorPattern;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
+import com.lowdragmc.lowdraglib.gui.widget.*;
+import com.lowdragmc.lowdraglib.utils.LocalizationUtils;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -24,12 +31,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import com.lowdragmc.lowdraglib.gui.editor.ColorPattern;
-import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
-import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
-import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
-import com.lowdragmc.lowdraglib.gui.widget.*;
-import com.lowdragmc.lowdraglib.utils.LocalizationUtils;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -115,7 +116,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
             for (int z = 0; z < mode.cellSize; z++) {
                 for (var item : data[x][z]) {
                     newItems.add(item);
-                    addNewItem(mode.getUniqueId(item), Component.empty().append(mode.getDescription(item)), mode.getItemIcon(item),
+                    addNewItem(mode.getUniqueID(item), mode.getDescription(item), mode.getItemIcon(item),
                             mode.getItemColor(item));
                 }
             }
@@ -270,7 +271,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
                 clickedItem.name,
                 clickedItem.color,
                 gui.entityPlayer.level().dimension(),
-                clickedItem.position);
+                clickedItem.position.getX(), clickedItem.position.getY(), clickedItem.position.getZ());
         gui.entityPlayer.displayClientMessage(
                 Component.translatable("behavior.prospector.added_waypoint", veinName), false);
         playButtonClickSound();
@@ -302,7 +303,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
         // If the ores are filtered use its name
         if (!texture.getSelected().equals(ProspectingTexture.SELECTED_ALL)) {
             for (var item : items) {
-                if (!texture.getSelected().equals(mode.getUniqueId(item))) continue;
+                if (!texture.getSelected().equals(mode.getUniqueID(item))) continue;
                 var name = mode.getDescription(item).getString();
                 var color = mode.getItemColor(item);
                 return new WaypointItem(blockPos, name, color);
@@ -341,7 +342,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
     @Override
     public void selectResult(Object item) {
         if (isRemote()) {
-            var uid = mode.getUniqueId(item);
+            var uid = mode.getUniqueID(item);
             texture.setSelected(uid);
             var selected = selectedMap.get(uid);
             if (selected != null) {
@@ -355,7 +356,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
         var added = new HashSet<String>();
         for (var item : this.items) {
             if (Thread.currentThread().isInterrupted()) return;
-            var id = mode.getUniqueId(item);
+            var id = mode.getUniqueID(item);
             if (!added.contains(id)) {
                 added.add(id);
                 var localized = LocalizationUtils.format(resultDisplay(item));

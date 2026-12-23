@@ -1,6 +1,20 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.integration.xei.entry.item.ItemEntryList;
+import com.gregtechceu.gtceu.integration.xei.entry.item.ItemStackList;
+import com.gregtechceu.gtceu.integration.xei.entry.item.ItemTagList;
+import com.gregtechceu.gtceu.integration.xei.handlers.item.CycleItemEntryHandler;
+
+import com.lowdragmc.lowdraglib.gui.editor.annotation.LDLRegister;
+import com.lowdragmc.lowdraglib.gui.editor.configurator.ConfiguratorGroup;
+import com.lowdragmc.lowdraglib.gui.editor.configurator.WrapperConfigurator;
+import com.lowdragmc.lowdraglib.gui.editor.runtime.ConfiguratorParser;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
+import com.lowdragmc.lowdraglib.jei.JEIPlugin;
+import com.lowdragmc.lowdraglib.utils.Position;
+import com.lowdragmc.lowdraglib.utils.Size;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
@@ -12,17 +26,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-import com.lowdragmc.lowdraglib.gui.editor.annotation.LDLRegister;
-import com.lowdragmc.lowdraglib.gui.editor.configurator.ConfiguratorGroup;
-import com.lowdragmc.lowdraglib.gui.editor.configurator.WrapperConfigurator;
-import com.lowdragmc.lowdraglib.gui.editor.runtime.ConfiguratorParser;
-import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
-import com.lowdragmc.lowdraglib.jei.IngredientIO;
-import com.lowdragmc.lowdraglib.jei.JEIPlugin;
-import com.lowdragmc.lowdraglib.utils.Position;
-import com.lowdragmc.lowdraglib.utils.Size;
+import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import lombok.Getter;
+import me.shedaniel.rei.api.common.entry.EntryIngredient;
+import me.shedaniel.rei.api.common.util.EntryStacks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,6 +39,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @LDLRegister(name = "gtm_item_slot", group = "widget.gtm_container", priority = 50)
 public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
@@ -179,6 +190,8 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
     private Object convertIngredient(ItemStack itemStack) {
         if (GTCEu.Mods.isEMILoaded()) {
             return EMICallWrapper.getEMIIngredient(itemStack, getXEIChance());
+        } else if (GTCEu.Mods.isREILoaded()) {
+            return REICallWrapper.getREIIngredient(itemStack);
         } else if (GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
             return JEICallWrapper.getJEIStackClickable(itemStack, getPosition(), getSize());
         }
@@ -192,6 +205,12 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
             var handler = getHandler();
             if (handler == null) return null;
             ItemStack realStack = getRealStack(handler.getItem());
+            if (handler instanceof WidgetSlotItemHandler slotHandler) {
+                if (slotHandler.itemHandler instanceof CycleItemEntryHandler entryHandler) {
+                    return getXEIIngredientsClickable(entryHandler, slotHandler.index);
+                }
+            }
+
             return convertIngredient(realStack);
         }
         return null;
@@ -203,7 +222,25 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         var handler = getHandler();
         if (handler == null) return Collections.emptyList();
         ItemStack realStack = getRealStack(handler.getItem());
+        if (handler instanceof WidgetSlotItemHandler slotHandler) {
+            if (slotHandler.itemHandler instanceof CycleItemEntryHandler entryHandler) {
+                return getXEIIngredientsClickable(entryHandler, slotHandler.index);
+            }
+        }
+
         return List.of(convertIngredient(realStack));
+    }
+
+    private List<Object> getXEIIngredientsClickable(CycleItemEntryHandler handler, int index) {
+        ItemEntryList entryList = handler.getEntry(index);
+        if (GTCEu.Mods.isEMILoaded()) {
+            return EMICallWrapper.getEMIIngredients(entryList, getXEIChance(), this::getRealStack);
+        } else if (GTCEu.Mods.isREILoaded()) {
+            return REICallWrapper.getREIIngredients(entryList, this::getRealStack);
+        } else if (GTCEu.Mods.isJEILoaded()) {
+            return JEICallWrapper.getJEIIngredientsClickable(entryList, getPosition(), getSize(), this::getRealStack);
+        }
+        return Collections.emptyList();
     }
 
     public class WidgetSlotItemHandler extends Slot {
@@ -296,9 +333,73 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         public static Object getJEIStackClickable(ItemStack stack, Position pos, Size size) {
             return JEIPlugin.getItemIngredient(stack, pos.x, pos.y, size.width, size.height);
         }
+
+        public static List<Object> getJEIIngredientsClickable(ItemEntryList list, Position pos, Size size,
+                                                              UnaryOperator<ItemStack> realStack) {
+            return list.getStacks()
+                    .stream()
+                    .filter(stack -> !stack.isEmpty())
+                    .map(realStack)
+                    .map(stack -> getJEIStackClickable(stack, pos, size))
+                    .collect(Collectors.toList());
+        }
+    }
+
+    public static final class REICallWrapper {
+
+        private static EntryIngredient toREIIngredient(Stream<ItemStack> stream, UnaryOperator<ItemStack> realStack) {
+            return EntryIngredient.of(stream.map(realStack)
+                    .map(EntryStacks::of)
+                    .toList());
+        }
+
+        public static List<Object> getREIIngredients(ItemStackList list, UnaryOperator<ItemStack> realStack) {
+            return List.of(toREIIngredient(list.stream(), realStack));
+        }
+
+        public static List<Object> getREIIngredients(ItemTagList list, UnaryOperator<ItemStack> realStack) {
+            return list.getEntries().stream()
+                    .map(ItemTagList.ItemTagEntry::stacks)
+                    .map(stream -> toREIIngredient(stream, realStack))
+                    .collect(Collectors.toList());
+        }
+
+        public static List<Object> getREIIngredients(ItemEntryList list, UnaryOperator<ItemStack> realStack) {
+            if (list instanceof ItemTagList tagList) return getREIIngredients(tagList, realStack);
+            if (list instanceof ItemStackList stackList) return getREIIngredients(stackList, realStack);
+            return Collections.emptyList();
+        }
+
+        public static Object getREIIngredient(ItemStack stack) {
+            return EntryStacks.of(stack);
+        }
     }
 
     public static final class EMICallWrapper {
+
+        private static EmiIngredient toEMIIngredient(Stream<ItemStack> stream, UnaryOperator<ItemStack> realStack) {
+            return EmiIngredient.of(stream.map(realStack).map(EmiStack::of).toList());
+        }
+
+        public static List<Object> getEMIIngredients(ItemStackList list, float xeiChance,
+                                                     UnaryOperator<ItemStack> realStack) {
+            return List.of(toEMIIngredient(list.stream(), realStack).setChance(xeiChance));
+        }
+
+        public static List<Object> getEMIIngredients(ItemTagList list, float xeiChance,
+                                                     UnaryOperator<ItemStack> realStack) {
+            return list.getEntries().stream()
+                    .map(ItemTagList.ItemTagEntry::stacks)
+                    .map(stream -> toEMIIngredient(stream, realStack).setChance(xeiChance))
+                    .collect(Collectors.toList());
+        }
+
+        public static List<Object> getEMIIngredients(ItemEntryList list, float xeiChance,
+                                                     UnaryOperator<ItemStack> realStack) {
+            if (list instanceof ItemTagList tagList) return getEMIIngredients(tagList, xeiChance, realStack);
+            if (list instanceof ItemStackList stackList) return getEMIIngredients(stackList, xeiChance, realStack);
+            return Collections.emptyList();
+        }
 
         public static Object getEMIIngredient(ItemStack stack, float xeiChance) {
             return EmiStack.of(stack).setChance(xeiChance);

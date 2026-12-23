@@ -4,13 +4,8 @@ import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
 import com.gregtechceu.gtceu.api.gui.widget.directional.IDirectionalConfigHandler;
-import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import com.gregtechceu.gtceu.api.machine.feature.IAutoOutputFluid;
+import com.gregtechceu.gtceu.api.machine.feature.IAutoOutputItem;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
@@ -18,9 +13,13 @@ import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.gui.widget.*;
 import com.lowdragmc.lowdraglib.utils.BlockPosFace;
 import com.lowdragmc.lowdraglib.utils.Position;
-import com.mojang.blaze3d.vertex.PoseStack;
 
-import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
 
@@ -34,12 +33,12 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
             GuiTextures.VANILLA_BUTTON,
             GuiTextures.IO_CONFIG_FLUID_MODES_BUTTON.getSubTexture(0, 2 / 3f, 1, 1 / 3f));
 
-    private final AutoOutputTrait trait;
+    private final IAutoOutputFluid machine;
     private Direction side;
     private ButtonWidget ioModeButton;
 
-    public AutoOutputFluidConfigHandler(AutoOutputTrait trait) {
-        this.trait = trait;
+    public AutoOutputFluidConfigHandler(IAutoOutputFluid machine) {
+        this.machine = machine;
     }
 
     @Override
@@ -51,29 +50,21 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
             @Override
             public void updateScreen() {
                 super.updateScreen();
-                if (side == null) {
-                    setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.unselected"))
-                            .toArray(Component[]::new));
-                } else if (trait.getFluidOutputDirection() == side) {
-                    if (trait.isAutoOutputFluids()) {
+                if (machine.getOutputFacingFluids() == side) {
+                    if (machine.isAutoOutputFluids()) {
                         setButtonTexture(TEXTURE_AUTO);
-                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.enabled")));
                     } else {
                         setButtonTexture(TEXTURE_OUTPUT);
-                        setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.disabled")));
                     }
                 } else {
                     setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.other_direction"))
-                            .toArray(Component[]::new));
                 }
             }
         });
 
         group.addWidget(new ToggleButtonWidget(
                 19, 0, 18, 18, GuiTextures.BUTTON_FLUID_OUTPUT,
-                trait::allowsFluidInputFromOutputSide, trait::setAllowFluidInputFromOutputSide)
+                machine::isAllowInputFromOutputSideFluids, machine::setAllowInputFromOutputSideFluids)
                 .setShouldUseBaseBackground().setTooltipText("gtceu.gui.fluid_auto_output.allow_input"));
 
         return group;
@@ -83,11 +74,11 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
         if (this.side == null)
             return;
 
-        if (trait.getFluidOutputDirection() == this.side) {
-            trait.setAllowAutoOutputFluids(!trait.isAutoOutputFluids());
+        if (machine.getOutputFacingFluids() == this.side) {
+            machine.setAutoOutputFluids(!machine.isAutoOutputFluids());
         } else {
-            trait.setAllowAutoOutputFluids(false);
-            trait.setFluidOutputDirection(this.side);
+            machine.setAutoOutputFluids(false);
+            machine.setOutputFacingFluids(this.side);
         }
     }
 
@@ -103,14 +94,14 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
 
     @Override
     public void handleClick(ClickData cd, Direction direction) {
-        if (!canHandleClick(cd) || !trait.supportsAutoOutputFluids())
+        if (!canHandleClick(cd) || !machine.hasAutoOutputFluid())
             return;
 
-        if (trait.getFluidOutputDirection() != side) {
-            trait.setFluidOutputDirection(side);
-            trait.setAllowAutoOutputFluids(false);
+        if (machine.getOutputFacingFluids() != side) {
+            machine.setOutputFacingFluids(side);
+            machine.setAutoOutputFluids(false);
         } else {
-            trait.setAllowAutoOutputFluids(!trait.isAutoOutputFluids());
+            machine.setAutoOutputFluids(!machine.isAutoOutputFluids());
         }
     }
 
@@ -119,17 +110,20 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
         if (cd.button == 1)
             return true;
 
+        if (!(machine instanceof IAutoOutputItem) && cd.button == 0)
+            return true;
+
         return false;
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void renderOverlay(SceneWidget sceneWidget, BlockPosFace blockPosFace) {
-        if (trait.getFluidOutputDirection() != blockPosFace.facing())
+        if (machine.getOutputFacingFluids() != blockPosFace.facing())
             return;
 
         sceneWidget.drawFacingBorder(new PoseStack(), blockPosFace,
-                trait.isAutoOutputFluids() ? 0xff00b4ff : 0x8f00b4ff, 2);
+                machine.isAutoOutputFluids() ? 0xff00b4ff : 0x8f00b4ff, 2);
     }
 
     @Override
@@ -138,7 +132,7 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
 
             @Override
             public boolean isVisible() {
-                return trait.isAutoOutputFluids() && trait.getFluidOutputDirection() != null;
+                return machine.isAutoOutputFluids() && machine.getOutputFacingFluids() != null;
             }
         };
 

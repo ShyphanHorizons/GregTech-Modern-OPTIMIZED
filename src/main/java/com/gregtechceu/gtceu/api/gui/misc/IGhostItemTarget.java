@@ -2,6 +2,9 @@ package com.gregtechceu.gtceu.api.gui.misc;
 
 import com.gregtechceu.gtceu.GTCEu;
 
+import com.lowdragmc.lowdraglib.gui.ingredient.IGhostIngredientTarget;
+import com.lowdragmc.lowdraglib.gui.ingredient.Target;
+
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -9,8 +12,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import com.google.common.collect.Lists;
-import com.lowdragmc.lowdraglib.gui.ingredient.IGhostIngredientTarget;
-import com.lowdragmc.lowdraglib.gui.ingredient.Target;
 import dev.emi.emi.api.stack.EmiStack;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import org.jetbrains.annotations.NotNull;

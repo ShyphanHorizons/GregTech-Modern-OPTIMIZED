@@ -149,9 +149,9 @@ public class GuiTextures {
             "gtceu:textures/gui/widget/button_me_auto_pull.png");
     public static final ResourceTexture LOCK = new ResourceTexture("gtceu:textures/gui/widget/lock.png");
     public static final ResourceTexture LOCK_WHITE = new ResourceTexture("gtceu:textures/gui/widget/lock_white.png");
-    public static final ResourceTexture SWITCH = new ResourceTexture("gtceu:textures/gui/widget/button_switch_view.png");
+    public static final ResourceTexture SWITCH = new ResourceTexture("gtceu:textures/gui/widget/switch.png");
     public static final ResourceTexture SWITCH_HORIZONTAL = new ResourceTexture(
-            "gtceu:textures/gui/widget/button_public_private.png");
+            "gtceu:textures/gui/widget/switch_horizontal.png");
     public static final ResourceTexture VANILLA_BUTTON = new ResourceBorderTexture(
             "ldlib:textures/gui/button_common.png", 198, 18, 1, 1);
 
@@ -191,7 +191,7 @@ public class GuiTextures {
     public static final ResourceTexture MAINTENANCE_ICON = new ResourceTexture(
             "gtceu:textures/block/overlay/machine/overlay_maintenance.png");
     public static final ResourceTexture STORAGE_ICON = new ResourceTexture(
-            "gtceu:textures/block/cover/storage.png");
+            "gtceu:textures/item/storage.png");
     public static final ResourceTexture BUTTON_MINER_MODES = new ResourceTexture(
             "gtceu:textures/gui/widget/button_miner_modes.png");
 
@@ -496,53 +496,53 @@ public class GuiTextures {
 
     // Covers
     public static final ResourceTexture COVER_MACHINE_CONTROLLER = new ResourceTexture(
-            "gtceu:textures/item/machine_controller_cover.png");
+            "gtceu:textures/items/machine_controller_cover.png");
 
     // Terminal
     public static final ResourceTexture ICON_REMOVE = new ResourceTexture(
-            "gtceu:textures/gui/icon/close.png");
-    public static final ResourceTexture ICON_UP = new ResourceTexture("gtceu:textures/gui/base/up.png");
+            "gtceu:textures/gui/terminal/icon/remove_hover.png");
+    public static final ResourceTexture ICON_UP = new ResourceTexture("gtceu:textures/gui/terminal/icon/up_hover.png");
     public static final ResourceTexture ICON_DOWN = new ResourceTexture(
-            "gtceu:textures/block/dim_markers/overworld/down.png");
+            "gtceu:textures/gui/terminal/icon/down_hover.png");
     public static final ResourceTexture ICON_RIGHT = new ResourceTexture(
-            "gtceu:textures/gui/widget/right.png");
+            "gtceu:textures/gui/terminal/icon/right_hover.png");
     public static final ResourceTexture ICON_LEFT = new ResourceTexture(
-            "gtceu:textures/gui/widget/left.png");
+            "gtceu:textures/gui/terminal/icon/left_hover.png");
     public static final ResourceTexture ICON_ADD = new ResourceTexture(
-            "gtceu:textures/gui/widget/button_circuit_plus.png");
+            "gtceu:textures/gui/terminal/icon/add_hover.png");
 
     public static final ResourceTexture ICON_NEW_PAGE = new ResourceTexture(
-            "gtceu:textures/item/terminal.png");
+            "gtceu:textures/gui/terminal/icon/system/memory_card_hover.png");
     public static final ResourceTexture ICON_LOAD = new ResourceTexture(
-            "gtceu:textures/gui/widget/button_list.png");
+            "gtceu:textures/gui/terminal/icon/folder_hover.png");
     public static final ResourceTexture ICON_SAVE = new ResourceTexture(
-            "gtceu:textures/gui/widget/button_check.png");
+            "gtceu:textures/gui/terminal/icon/system/save_hover.png");
     public static final ResourceTexture ICON_LOCATION = new ResourceTexture(
-            "gtceu:textures/gui/widget/information.png");
+            "gtceu:textures/gui/terminal/icon/guide_hover.png");
     public static final ResourceTexture ICON_VISIBLE = new ResourceTexture(
-            "gtceu:textures/gui/widget/light_on.png");
+            "gtceu:textures/gui/terminal/icon/appearance_hover.png");
     public static final ResourceTexture ICON_CALCULATOR = new ResourceTexture(
-            "gtceu:textures/gui/widget/button_power.png");
+            "gtceu:textures/gui/terminal/icon/calculator_hover.png");
     public static final ResourceTexture UI_FRAME_SIDE_UP = new ResourceTexture(
-            "gtceu:textures/gui/base/background.png");
+            "gtceu:textures/gui/terminal/frame_side_up.png");
     public static final ResourceTexture UI_FRAME_SIDE_DOWN = new ResourceTexture(
-            "gtceu:textures/gui/base/background_inverse.png");
+            "gtceu:textures/gui/terminal/frame_side_down.png");
 
     // Texture Areas
     public static final ResourceTexture BUTTON_FLUID = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_fluid.png");
+            "gtceu:textures/block/cover/cover_interface_fluid_button.png");
     public static final ResourceTexture BUTTON_ITEM = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_item.png");
+            "gtceu:textures/block/cover/cover_interface_item_button.png");
     public static final ResourceTexture BUTTON_ENERGY = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_energy.png");
+            "gtceu:textures/block/cover/cover_interface_energy_button.png");
     public static final ResourceTexture BUTTON_MACHINE = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_machine_on.png");
+            "gtceu:textures/block/cover/cover_interface_machine_button.png");
     public static final ResourceTexture BUTTON_INTERFACE = new ResourceTexture(
-            "gtceu:textures/block/cover/screen.png");
+            "gtceu:textures/block/cover/cover_interface_computer_button.png");
     public static final ResourceTexture COVER_INTERFACE_MACHINE_ON_PROXY = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_proxy.png");
+            "gtceu:textures/block/cover/cover_interface_machine_on_proxy.png");
     public static final ResourceTexture COVER_INTERFACE_MACHINE_OFF_PROXY = new ResourceTexture(
-            "gtceu:textures/block/cover/cover_interface_proxy.png");
+            "gtceu:textures/blocks/cover/cover_interface_machine_off_proxy.png");
     public static final ResourceTexture SCENE = new ResourceTexture("gtceu:textures/gui/widget/scene.png");
     public static final ResourceBorderTexture DISPLAY_FRAME = new ResourceBorderTexture(
             "gtceu:textures/gui/base/display_frame.png", 16, 16, 4, 4);
