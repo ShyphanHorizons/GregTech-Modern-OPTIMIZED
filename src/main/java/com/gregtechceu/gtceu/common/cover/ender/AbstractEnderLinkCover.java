@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
@@ -15,8 +15,6 @@ import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEntry;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -26,27 +24,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.drawable.Rectangle;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.screen.viewport.GuiContext;
-import brachy.modularui.utils.Color;
-import brachy.modularui.utils.MouseData;
-import brachy.modularui.utils.MutableSingletonList;
-import brachy.modularui.utils.serialization.network.IByteBufAdapter;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.EmptyWidget;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.*;
-import brachy.modularui.widgets.dynamic.DynamicWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import io.netty.buffer.Unpooled;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -59,7 +36,7 @@ import java.util.regex.Pattern;
 
 @SuppressWarnings("SameParameterValue")
 public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends CoverBehavior
-                                            implements IMuiCover, IControllable {
+                                            implements IUICover, IControllable {
 
     public static final Pattern COLOR_INPUT_PATTERN = Pattern.compile("([^0-9a-fA-F])");
 
@@ -253,89 +230,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         }
     }
 
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        var channelManager = syncManager.syncedPanel(
-                "channelManager." + data.getSide().getName().toLowerCase(Locale.ROOT), true,
-                (sm, sh) -> createChannelManagerPanel(data, sm, settings));
-
-        var colorSyncer = new IntSyncValue(this::getColor);
-        EnumSyncValue<IO> ioSync = new EnumSyncValue<>(IO.class, this::getIo, this::setIo).allowC2S();
-
-        syncManager.syncValue("io", ioSync);
-        syncManager.syncValue("color", colorSyncer);
-
-        var currentEntry = GenericSyncValue.<RegistryFriendlyByteBuf, VirtualEntry>builder(VirtualEntry.class)
-                .adapter(new VirtualEntryAdapter())
-                .getter(this::getEntry)
-                .adapter(new VirtualEntryAdapter())
-                .allowC2S()
-                .build();
-        syncManager.syncValue("currentEntry", currentEntry);
-
-        var dynamicLinkedSyncHandler = new DynamicLinkedSyncHandler<>(
-                currentEntry)
-                .widgetProvider((manager, entriesListSyncer) -> createVirtualEntryWidget(manager,
-                        entriesListSyncer.getValue(), 18, 18, 0));
-
-        column.child(coverUIRow()
-                .child(createColorBlock(colorSyncer::getIntValue, 18).asWidget().size(18))
-                .child(new CycleButtonWidget()
-                        .stateCount(3)
-                        .stateOverlay(Permissions.PUBLIC, GTGuiTextures.PRIVATE_MODE_BUTTON[0])
-                        .stateOverlay(Permissions.PROTECTED, GTGuiTextures.PRIVATE_MODE_BUTTON[0])
-                        .stateOverlay(Permissions.PRIVATE, GTGuiTextures.PRIVATE_MODE_BUTTON[1])
-                        .tooltip(0, t -> t.addLine(Text.lang(Permissions.PUBLIC.tooltip)))
-                        .tooltip(1, t -> t.addLine(Text.lang(Permissions.PROTECTED.tooltip)))
-                        .tooltip(2, t -> t.addLine(Text.lang(Permissions.PRIVATE.tooltip)))
-                        .value(new EnumSyncValue<>(Permissions.class, this::getPermission,
-                                this::setPermission).allowC2S()))
-                .child(new TextFieldWidget()
-                        .value(new StringSyncValue(this::getColorStr, this::setColorStr).allowC2S())
-                        .setMaxLength(8)
-                        .setValidator(str -> COLOR_INPUT_PATTERN.matcher(str).replaceAll(""))
-                        .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_name")))
-                .child(new DynamicWidget<>().syncHandler(dynamicLinkedSyncHandler))
-                .child(new ButtonWidget<>()
-                        .overlay(GuiTextures.MORE)
-                        .rightRel(0).tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.ender_link.list_button")))
-                        .onMousePressed((GuiContext context, int button) -> {
-                            channelManager.openPanel();
-                            return true;
-                        })));
-
-        column.child(coverUIRow().child(new TextFieldWidget()
-                .setMaxLength(32)
-                .widthRel(1f)
-                .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_description"))
-                .value(new StringSyncValue(this::getDescription, this::setDescription).allowC2S())));
-
-        IntSyncValue ioSyncInt = new IntSyncValue(ioSync::getIntValue, ioSync::setIntValue).allowC2S();
-
-        CycleButtonWidget modeCycle = new CycleButtonWidget()
-                .stateCount(2)
-                .stateOverlay(IO.IN, IO.IN.getUiTexture())
-                .stateOverlay(IO.OUT, IO.OUT.getUiTexture())
-                .value(ioSyncInt)
-                .tooltip(0, r -> r
-                        .addLine(Text.lang("gui.gtceu.cover.ender_link.download"))
-                        .addLine(Text.lang("gui.gtceu.cover.ender_link.download_info").withStyle(ChatFormatting.GRAY)))
-                .tooltip(1, r -> r
-                        .addLine(Text.lang("gui.gtceu.cover.ender_link.upload"))
-                        .addLine(Text.lang("gui.gtceu.cover.ender_link.upload_info").withStyle(ChatFormatting.GRAY)));
-
-        Flow bottomRow = coverUIRow();
-        bottomRow.child(GTMuiWidgets.createPowerButton(this));
-        bottomRow.child(modeCycle);
-        if (getFilterHandler() != null) {
-            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings,
-                    s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.ender_link.filter_slot").withStyle(ChatFormatting.GRAY))));
-        }
-        column.child(bottomRow);
-    }
-
-    protected ParentWidget<?> getChannelStatusRowShort(PanelSyncManager syncManager, VirtualEntry entry, int idx) {
+        protected ParentWidget<?> getChannelStatusRowShort(PanelSyncManager syncManager, VirtualEntry entry, int idx) {
         TextWidget<?> str;
         if (entry.getDescription().isBlank()) {
             str = Text.lang("gui.gtceu.cover.ender_link.description_empty").asWidget().size(98, 12)
