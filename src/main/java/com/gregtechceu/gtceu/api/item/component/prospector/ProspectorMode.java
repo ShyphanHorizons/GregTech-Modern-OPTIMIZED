@@ -9,13 +9,13 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidVeinSave
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.FluidVeinWorldEntry;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreVeinSavedData;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.common.mui.drawable.CycleDrawable;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.core.mixins.BlockStateAccessor;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.TagUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -36,11 +36,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.drawable.FluidDrawable;
-import brachy.modularui.drawable.GuiDraw;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.screen.viewport.GuiContext;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import lombok.AllArgsConstructor;
@@ -61,7 +58,7 @@ public abstract class ProspectorMode<T> {
         private static final String MATERIAL_PREFIX = "material_";
 
         private final Map<BlockState, Either<Material, BlockState>> BLOCK_CACHE = new HashMap<>();
-        private final Map<Either<Material, BlockState>, IDrawable> ICON_CACHE = new HashMap<>();
+        private final Map<Either<Material, BlockState>, IGuiTexture> ICON_CACHE = new HashMap<>();
 
         @Override
         public void scan(Either<Material, BlockState>[][][] storage, LevelChunk chunk) {
@@ -94,7 +91,7 @@ public abstract class ProspectorMode<T> {
         }
 
         @Override
-        public IDrawable getItemIcon(Either<Material, BlockState> item) {
+        public IGuiTexture getItemIcon(Either<Material, BlockState> item) {
             return ICON_CACHE.computeIfAbsent(item, either -> {
                 List<ItemLike> items = either.map(material -> {
                     List<ItemLike> oreItems = ChemicalHelper.getItems(new MaterialEntry(TagPrefix.rawOre, material));
@@ -116,12 +113,9 @@ public abstract class ProspectorMode<T> {
                     }
                     return oreItems;
                 });
-                ItemDrawable[] drawables = items.stream()
-                        .map(itemLike -> itemLike.asItem().getDefaultInstance())
-                        .map(ItemDrawable::new)
-                        .toArray(ItemDrawable[]::new);
-
-                return new CycleDrawable(drawables);
+                ItemStack icon = items.isEmpty() ? Items.BARRIER.getDefaultInstance() :
+                        items.getFirst().asItem().getDefaultInstance();
+                return new ItemStackTexture(icon);
             });
         }
 
@@ -249,8 +243,8 @@ public abstract class ProspectorMode<T> {
         }
 
         @Override
-        public IDrawable getItemIcon(FluidInfo item) {
-            return new FluidDrawable(item.asStack());
+        public IGuiTexture getItemIcon(FluidInfo item) {
+            return new ItemStackTexture(Items.WATER_BUCKET.getDefaultInstance());
         }
 
         @Override
@@ -291,20 +285,7 @@ public abstract class ProspectorMode<T> {
             }
         }
 
-        @Override
-        @OnlyIn(Dist.CLIENT)
-        public void drawSpecialGrid(GuiContext context, FluidInfo[] items, int x, int y, int width, int height) {
-            if (items.length == 0) {
-                return;
-            }
-            FluidInfo item = items[0];
-            // left is a percentage of the vein's operations that are left
-            float filled = Math.min(Math.max(item.left, 0), 100) / 100.0f;
 
-            GuiDraw.drawFluidTexture(context.getGraphics(), item.asStack(),
-                    x, y + (1.0f - filled) * height, width, height * filled,
-                    context.getCurrentDrawingZ());
-        }
     };
 
     public record BedrockOreInfo(Material material, int weight, int left, int yield) {}
@@ -334,7 +315,7 @@ public abstract class ProspectorMode<T> {
         }
 
         @Override
-        public IDrawable getItemIcon(BedrockOreInfo item) {
+        public IGuiTexture getItemIcon(BedrockOreInfo item) {
             Material material = item.material;
             ItemStack stack = GTUtil.getFirstNonEmpty(
                     ChemicalHelper
@@ -344,7 +325,7 @@ public abstract class ProspectorMode<T> {
                     ChemicalHelper.get(TagPrefix.gem, material),
                     ChemicalHelper.get(TagPrefix.ore, material),
                     ChemicalHelper.get(TagPrefix.dust, material));
-            return new ItemDrawable(stack);
+            return new ItemStackTexture(stack);
         }
 
         @Override
@@ -406,7 +387,7 @@ public abstract class ProspectorMode<T> {
 
     public abstract int getItemColor(T item);
 
-    public abstract IDrawable getItemIcon(T item);
+    public abstract IGuiTexture getItemIcon(T item);
 
     public abstract Component getDescription(T item);
 
@@ -421,5 +402,5 @@ public abstract class ProspectorMode<T> {
     public abstract void appendTooltips(List<T[]> items, List<Component> tooltips, String selected);
 
     @OnlyIn(Dist.CLIENT)
-    public void drawSpecialGrid(GuiContext graphics, T[] items, int x, int y, int width, int height) {}
+    public void drawSpecialGrid(GuiGraphics graphics, T[] items, int x, int y, int width, int height) {}
 }
