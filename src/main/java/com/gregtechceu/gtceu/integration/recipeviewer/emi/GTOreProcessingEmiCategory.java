@@ -89,12 +89,12 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
             List<EmiIngredient> ingredients = new ArrayList<>();
             for (var entry : byProduct.getItemInputs()) {
                 if (!entry.isEmpty() && !entry.getStacks().isEmpty()) {
-                    ingredients.add(EmiIngredient.of(EmiStack.of(entry.getStacks().getFirst())));
+                    ingredients.add(EmiIngredient.of(List.of(EmiStack.of(entry.getStacks().getFirst()))));
                 }
             }
             for (var entry : byProduct.getFluidInputs()) {
                 if (!entry.isEmpty() && !entry.getStacks().isEmpty()) {
-                    ingredients.add(EmiIngredient.of(NeoForgeEmiStack.of(entry.getStacks().getFirst())));
+                    ingredients.add(EmiIngredient.of(List.of(NeoForgeEmiStack.of(entry.getStacks().getFirst()))));
                 }
             }
             return ingredients;

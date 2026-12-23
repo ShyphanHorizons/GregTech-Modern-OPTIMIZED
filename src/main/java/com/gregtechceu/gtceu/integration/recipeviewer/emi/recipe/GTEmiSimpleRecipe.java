@@ -31,7 +31,7 @@ public abstract class GTEmiSimpleRecipe implements EmiRecipe {
         for (EmiStack output : getOutputs()) {
             int x = 154;
             int y = 4 + (outputIndex % 7) * 18;
-            widgets.addSlot(EmiIngredient.of(output), x, y).drawBack(true);
+            widgets.addSlot(EmiIngredient.of(List.of(output)), x, y).drawBack(true);
             outputIndex++;
         }
     }

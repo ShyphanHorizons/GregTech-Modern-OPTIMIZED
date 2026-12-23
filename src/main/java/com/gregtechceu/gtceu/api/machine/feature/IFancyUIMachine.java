@@ -128,7 +128,8 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
 
     @Override
     default void attachTooltips(TooltipsPanel tooltipsPanel) {
-        tooltipsPanel.attachTooltips(this);
+        tooltipsPanel.attachTooltips(new IFancyTooltip.Basic(
+                this::getTabIcon, this::getTabTooltips, () -> true, this::getTabTooltipComponent));
         self().getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
                 .map(IFancyTooltip.class::cast)
                 .forEach(tooltipsPanel::attachTooltips);

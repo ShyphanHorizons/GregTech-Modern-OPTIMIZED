@@ -53,7 +53,7 @@ public class GTEmiRecipe implements EmiRecipe {
         for (EmiStack output : getOutputs()) {
             int x = 154;
             int y = 4 + outputIndex * 18;
-            widgets.addSlot(EmiIngredient.of(output), x, y).drawBack(true);
+            widgets.addSlot(EmiIngredient.of(List.of(output)), x, y).drawBack(true);
             outputIndex++;
         }
     }
@@ -73,22 +73,20 @@ public class GTEmiRecipe implements EmiRecipe {
         for (var itemContent : items) {
             float chance = (float) itemContent.chance() / itemContent.maxChance();
 
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
+            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            for (var stack : mapped.getStacks()) {
-                ingredients.add(EmiIngredient.of(EmiStack.of(stack).setChance(chance)));
+            for (var stack : mapped) {
+                ingredients.add(EmiIngredient.of(List.of(EmiStack.of(stack).setChance(chance))));
             }
         }
 
         for (var fluidContent : fluids) {
             float chance = (float) fluidContent.chance() / fluidContent.maxChance();
 
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
+            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
 
-            for (var stack : mapped.getStacks()) {
-                ingredients.add(EmiIngredient.of(NeoForgeEmiStack.of(stack).setChance(chance)));
+            for (var stack : mapped) {
+                ingredients.add(EmiIngredient.of(List.of(NeoForgeEmiStack.of(stack).setChance(chance))));
             }
         }
 
@@ -105,18 +103,16 @@ public class GTEmiRecipe implements EmiRecipe {
         for (var itemContent : items) {
             float chance = (float) itemContent.chance() / itemContent.maxChance();
 
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
+            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            outputs.add(EmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            if (mapped.length > 0) outputs.add(EmiStack.of(mapped[0]).setChance(chance));
         }
 
         for (var fluidContent : fluids) {
             float chance = (float) fluidContent.chance() / fluidContent.maxChance();
 
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
-            outputs.add(NeoForgeEmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
+            if (mapped.length > 0) outputs.add(NeoForgeEmiStack.of(mapped[0]).setChance(chance));
         }
 
         return outputs;

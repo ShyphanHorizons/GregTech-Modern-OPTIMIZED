@@ -80,31 +80,27 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
         var fluidOut = recipe.getOutputContents(FluidRecipeCapability.CAP);
 
         for (var itemContent : itemIn) {
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
+            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(mapped.getStacks());
+            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(List.of(mapped));
         }
 
         for (var fluidContent : fluidIn) {
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
+            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
 
-            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(NeoForgeTypes.FLUID_STACK, mapped.getStacks());
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
         }
 
         for (var itemContent : itemOut) {
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
+            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(mapped.getStacks());
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(List.of(mapped));
         }
 
         for (var fluidContent : fluidOut) {
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
+            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
 
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(NeoForgeTypes.FLUID_STACK, mapped.getStacks());
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
         }
     }
 

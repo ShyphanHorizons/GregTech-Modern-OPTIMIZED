@@ -67,12 +67,12 @@ public class GTBedrockFluidEmiCategory extends EmiRecipeCategory {
         @Override
         public List<EmiIngredient> getInputs() {
             return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.value().dimensionFilter))
-                    .map(marker -> EmiIngredient.of(EmiStack.of(marker.getIcon()))).toList();
+                    .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override
         public List<EmiStack> getOutputs() {
-            return List.of(NeoForgeEmiStack.of(fluid.value().getStoredFluid()));
+            return List.of(NeoForgeEmiStack.of(new net.neoforged.neoforge.fluids.FluidStack(fluid.value().getStoredFluid(), 1000)));
         }
     }
 }

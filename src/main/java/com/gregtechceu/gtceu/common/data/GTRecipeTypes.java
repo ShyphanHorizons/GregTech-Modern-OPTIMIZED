@@ -70,7 +70,7 @@ public class GTRecipeTypes {
     //////////////////////////////////////
     public static final GTRecipeTypeEntry STEAM_BOILER_RECIPES = REGISTRATE.recipeType("steam_boiler", STEAM)
             .setMaxIOSize(1, 0, 1, 1)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL))
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(false)))
             .onRecipeBuild((builder, provider) -> {
                 // all LBB recipes' duration is 1/4 the small boiler recipe's duration
                 int duration = builder.duration / 4;
@@ -523,7 +523,6 @@ public class GTRecipeTypes {
             .setEUIO(IO.IN)
             .setMaxSize(IO.IN, CWURecipeCapability.CAP, 1)
             .setMaxIOSize(2, 1, 0, 0)
-            .UI(builder -> builder.customRecipeTypeUI(GTRecipeTypeUIs.RESEARCH_STATION))
             .setScanner(true)
             .setSound(GTValues.FOOLS.getAsBoolean() ? GTSoundEntries.SCIENCE : GTSoundEntries.COMPUTATION)
             .register();
@@ -754,7 +753,7 @@ public class GTRecipeTypes {
             .setMaxIOSize(0, 0, 2, 1)
             .setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_FUSION)
-                    .addRecipeUIModifier(FusionReactorMachine::addEUToStartLabel))
+                    )
             .setSound(GTSoundEntries.ARC)
             .register();
 

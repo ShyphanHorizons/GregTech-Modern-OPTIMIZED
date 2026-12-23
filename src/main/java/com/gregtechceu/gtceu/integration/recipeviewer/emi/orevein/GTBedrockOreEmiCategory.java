@@ -68,7 +68,7 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
         @Override
         public List<EmiIngredient> getInputs() {
             return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(bedrockOre.value().dimensionFilter()))
-                    .map(marker -> EmiIngredient.of(EmiStack.of(marker.getIcon()))).toList();
+                    .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override

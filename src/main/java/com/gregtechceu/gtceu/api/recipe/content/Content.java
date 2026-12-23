@@ -85,7 +85,7 @@ public record Content(Object content, int chance, int maxChance) {
                             Component.translatable(logic.getLanguageKey())
                                     .withStyle(ChatFormatting.YELLOW)));
                 } else {
-                    tooltip.addLine(
+                    tooltip.add(
                             FormattingUtil.formatPercentage2Places("gui.gtceu.recipe_content.chance_no_boost",
                                     baseChanceFloat));
                 }

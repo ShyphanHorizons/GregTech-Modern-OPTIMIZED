@@ -61,7 +61,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         public List<EmiIngredient> getInputs() {
             List<EmiIngredient> inputs = new ArrayList<>();
             new MultiblockSchemaInfo(definition).getBlockCounts()
-                    .forEach((block, count) -> inputs.add(EmiIngredient.of(EmiStack.of(block.asItem(), count))));
+                    .forEach((block, count) -> inputs.add(EmiIngredient.of(List.of(EmiStack.of(block.asItem(), count)))));
             return inputs;
         }
 

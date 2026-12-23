@@ -66,7 +66,7 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
         @Override
         public List<EmiIngredient> getInputs() {
             return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(oreDefinition.value().dimensionFilter()))
-                    .map(marker -> EmiIngredient.of(EmiStack.of(marker.getIcon()))).toList();
+                    .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override
