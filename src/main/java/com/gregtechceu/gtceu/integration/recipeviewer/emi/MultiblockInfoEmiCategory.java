@@ -4,11 +4,13 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockSchemaInfo;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -39,17 +41,19 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.multiblock_info");
     }
 
-    public static class MultiblockInfoEmiWrapper extends GTEmiSimpleRecipe {
+    public static class MultiblockInfoEmiWrapper extends ModularEmiRecipe<MultiblockPreviewWidget> {
 
         private final MultiblockMachineDefinition definition;
+        private List<EmiIngredient> cachedInputs;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
+            super(() -> new MultiblockPreviewWidget(definition, null, 200, 180, false));
             this.definition = definition;
         }
 
         @Override
-        public net.minecraft.resources.ResourceLocation getId() {
-            return definition.getId().withPrefix("/multi_info/");
+        public ResourceLocation getId() {
+            return definition.getId().withPrefix("multi_info/");
         }
 
         @Override
@@ -58,11 +62,24 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
+        public int getDisplayWidth() {
+            return 200;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 180;
+        }
+
+        @Override
         public List<EmiIngredient> getInputs() {
-            List<EmiIngredient> inputs = new ArrayList<>();
-            new MultiblockSchemaInfo(definition).getBlockCounts()
-                    .forEach((block, count) -> inputs.add(EmiIngredient.of(List.of(EmiStack.of(block.asItem(), count)))));
-            return inputs;
+            if (cachedInputs == null) {
+                cachedInputs = new ArrayList<>();
+                new MultiblockSchemaInfo(definition).getBlockCounts()
+                        .forEach((block, count) -> cachedInputs.add(
+                                EmiIngredient.of(List.of(EmiStack.of(block.asItem(), count)))));
+            }
+            return cachedInputs;
         }
 
         @Override
