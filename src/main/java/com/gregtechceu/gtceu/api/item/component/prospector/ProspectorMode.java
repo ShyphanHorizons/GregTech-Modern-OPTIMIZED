@@ -372,7 +372,6 @@ public abstract class ProspectorMode<T> {
             }
         }
 
-        @Override
         @OnlyIn(Dist.CLIENT)
         public void drawSpecialGrid(GuiGraphics graphics, FluidInfo[] items, int x, int y, int width, int height) {
             if (items.length == 0) return;

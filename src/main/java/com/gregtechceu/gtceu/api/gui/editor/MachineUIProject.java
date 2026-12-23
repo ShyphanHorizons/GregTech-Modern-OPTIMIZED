@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.gui.editor;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;

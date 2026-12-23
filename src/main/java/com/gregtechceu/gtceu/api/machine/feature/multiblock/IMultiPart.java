@@ -86,8 +86,10 @@ public interface IMultiPart extends IMachineFeature, IFancyUIMachine {
     @Nullable
     default BlockState getFormedAppearance(BlockState sourceState, BlockPos sourcePos, Direction side) {
         for (MultiblockControllerMachine controller : getControllers()) {
-            var appearance = controller.getPartAppearance(this, side, sourceState, sourcePos);
-            if (appearance != null) return appearance;
+            if (this instanceof MultiblockPartMachine part) {
+                var appearance = controller.getPartAppearance(part, side, sourceState, sourcePos);
+                if (appearance != null) return appearance;
+            }
         }
         return null;
     }
@@ -95,7 +97,7 @@ public interface IMultiPart extends IMachineFeature, IFancyUIMachine {
     /**
      * Called per tick in {@link RecipeLogic#handleRecipeWorking()}
      */
-    default boolean onWorking(MultiblockControllerMachine controller) {
+    default boolean onWorking(WorkableMultiblockMachine controller) {
         return true;
     }
 

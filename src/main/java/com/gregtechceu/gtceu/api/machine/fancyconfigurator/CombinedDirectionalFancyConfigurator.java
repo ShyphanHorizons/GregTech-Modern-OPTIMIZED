@@ -76,7 +76,7 @@ public class CombinedDirectionalFancyConfigurator implements IFancyUIProvider {
                 });
         CONFIG_HANDLERS.add(
                 machine -> {
-                    var trait = machine.getTraitHolder().getTrait(AutoOutputTrait.TYPE);
+                    var trait = machine.getTraitHolder().getTrait(AutoOutputTrait.class);
                     return trait != null && trait.supportsAutoOutputFluids() ?
                             () -> new AutoOutputFluidConfigHandler(trait) : null;
                 });

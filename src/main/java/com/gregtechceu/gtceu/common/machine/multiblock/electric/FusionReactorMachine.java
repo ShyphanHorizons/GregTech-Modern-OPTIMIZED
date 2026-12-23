@@ -281,8 +281,6 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
     //////////////////////////////////////
     // ******** GUI *********//
 
-    @Override
-
     //////////////////////////////////////
     // ******** MISC *********//
     //////////////////////////////////////

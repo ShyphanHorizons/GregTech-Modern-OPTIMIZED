@@ -5,6 +5,8 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 
+import java.util.List;
+
 public abstract class GTEmiSimpleRecipe implements EmiRecipe {
 
     @Override

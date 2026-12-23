@@ -270,7 +270,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
                 clickedItem.name,
                 clickedItem.color,
                 gui.entityPlayer.level().dimension(),
-                clickedItem.position.getX(), clickedItem.position.getY(), clickedItem.position.getZ());
+                clickedItem.position);
         gui.entityPlayer.displayClientMessage(
                 Component.translatable("behavior.prospector.added_waypoint", veinName), false);
         playButtonClickSound();
