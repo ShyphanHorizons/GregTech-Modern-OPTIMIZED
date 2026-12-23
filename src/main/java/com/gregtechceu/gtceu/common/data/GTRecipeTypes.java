@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import com.gregtechceu.gtceu.api.sound.ExistingSoundEntry;
-import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
 import com.gregtechceu.gtceu.common.machine.trait.customlogic.*;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeTypeUIs;
@@ -752,8 +751,7 @@ public class GTRecipeTypes {
     public static final GTRecipeTypeEntry FUSION_RECIPES = REGISTRATE.recipeType("fusion_reactor", MULTIBLOCK)
             .setMaxIOSize(0, 0, 2, 1)
             .setEUIO(IO.IN)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_FUSION)
-                    )
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_FUSION))
             .setSound(GTSoundEntries.ARC)
             .register();
 
