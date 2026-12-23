@@ -11,7 +11,8 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -26,11 +27,14 @@ import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
-import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
+
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -64,24 +68,6 @@ import appeng.api.storage.MEStorage;
 import appeng.api.storage.StorageHelper;
 import appeng.crafting.pattern.EncodedPatternItem;
 import appeng.helpers.patternprovider.PatternContainer;
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.DrawableStack;
-import brachy.modularui.drawable.DynamicDrawable;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.*;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenCustomHashMap;
@@ -106,7 +92,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 @ExtensionMethod(SizedIngredientExtensions.class)
 public class MEPatternBufferPartMachine extends MEBusPartMachine
-                                        implements ICraftingProvider, PatternContainer, IDataStickInteractable {
+                                        implements ICraftingProvider, PatternContainer, IDataStickInteractable, IFancyUIMachine {
 
     protected static final int MAX_PATTERN_COUNT = 27;
     private final InternalInventory internalPatternInventory = new InternalInventory() {
@@ -634,146 +620,16 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     //////////////////////////////////////
 
     @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        IPanelHandler renamingPanelHandler = syncManager.syncedPanel("renaming", true,
-                ((syncManager1, syncHandler) -> PopupPanel.createPopupPanel("renaming_panel", 110, 40)
-                        .child(Flow.col()
-                                .coverChildren()
-                                .child(Text.lang("gui.gtceu.machine.pattern_buffer.rename").asWidget())
-                                .child(new TextFieldWidget()
-                                        .size(90, 20)
-                                        .value(SyncHandlers.string(() -> this.customName, this::setCustomName)
-                                                .allowC2S()))
-                                .margin(5))));
-
-        IPanelHandler sharedItemsPanelHandler = syncManager.syncedPanel("shared_items", true,
-                (syncManager1, panelHandler) -> {
-                    SlotGroup sharedItemSlotGroup = new SlotGroup("shared_item_slots", 3, false);
-
-                    return PopupPanel.createPopupPanel("shared_items_panel", 80, 86)
-                            .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.title").asWidget()
-                                    .margin(4))
-                            .child(new Grid()
-                                    .name("shared_item_grid")
-                                    .top(26)
-                                    .height(18 * 3)
-                                    .minElementMargin(0, 0)
-                                    .minColWidth(18).minRowHeight(18)
-                                    .leftRel(0.5f)
-                                    .gridOfSizeWidth(9, 3, (x, y, index) -> new ItemSlot()
-                                            .slot(SyncHandlers.itemSlot(shareInventory.storage, index)
-                                                    .slotGroup(sharedItemSlotGroup)
-                                                    .accessibility(true, true))));
-                });
-
-        IPanelHandler sharedFluidsPanelHandler = syncManager.syncedPanel("shared_fluids", true,
-                (syncManager1, panelHandler) -> PopupPanel.createPopupPanel("shared_fluids_panel", 85, 86)
-                        .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.title").asWidget().margin(4))
-                        .child(GTMuiMachineUtil.createSlotGroupFromInventory(syncManager1, shareTank,
-                                "shared_fluid_slots", 9, 'F',
-                                GTMuiMachineUtil.createSquareMatrix(9, 'F'))
-                                .top(26)
-                                .leftRel(0.5f)));
-
-        BooleanSyncValue canRefundValue = SyncHandlers.bool(this::canRefund, b -> {});
-        syncManager.syncValue("can_refund", canRefundValue);
-
-        syncManager.registerServerSyncedAction("refundButtonPressed", packet -> refundAll());
-
-        return MachineUIPanelBuilder.panelBuilder(this).leftConfigurators(f -> {
-            f.child(new ButtonWidget<>() // Shared items subpanel
-                    .size(18)
-                    .onMousePressed((context, b) -> {
-                        if (b == InputConstants.MOUSE_BUTTON_LEFT) {
-                            sharedItemsPanelHandler.openPanel();
-                            return true;
-                        }
-                        return false;
-                    })
-                    .overlay(GTGuiTextures.BUTTON_ITEM_OUTPUT)
-                    .tooltip(new RichTooltip()
-                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.0"))
-                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))))
-                    .child(new ButtonWidget<>() // Shared fluids subpanel
-                            .size(18)
-                            .onMousePressed((context, b) -> {
-                                if (b == InputConstants.MOUSE_BUTTON_LEFT) {
-                                    sharedFluidsPanelHandler.openPanel();
-                                    return true;
-                                }
-                                return false;
-                            })
-                            .overlay(GTGuiTextures.BUTTON_FLUID_OUTPUT)
-                            .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.desc.0"))
-                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))))
-                    .child(new ButtonWidget<>() // Refund button
-                            .size(18)
-                            .onMousePressed((context, b) -> {
-                                if (canRefundValue.getBoolValue() && b == InputConstants.MOUSE_BUTTON_LEFT) {
-                                    syncManager.callSyncedAction("refundButtonPressed");
-                                    return true;
-                                }
-                                return false;
-                            })
-                            .overlay(new DynamicDrawable(() -> {
-                                if (canRefundValue.getBoolValue()) {
-                                    return GTGuiTextures.REFUND_OVERLAY
-                                            .asIcon().size(16);
-                                } else {
-                                    return new DrawableStack(GTGuiTextures.REFUND_OVERLAY,
-                                            new ItemDrawable(Items.BARRIER))
-                                            .asIcon().size(16);
-                                }
-                            }))
-                            .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.refund"))))
-                    .child(new ButtonWidget<>() // Renaming button
-                            .size(18)
-                            .onMousePressed((context, b) -> {
-                                if (b == InputConstants.MOUSE_BUTTON_LEFT) {
-                                    renamingPanelHandler.openPanel();
-                                    return true;
-                                }
-                                return false;
-                            })
-                            .overlay(Text.str("✎")
-                                    .asIcon()
-                                    .size(16))
-                            .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.rename"))));
-        });
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        SlotGroup patternSlotGroup = new SlotGroup("pattern_slots", 9, 0, true);
-
-        BooleanSyncValue isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
-
-        var flow = Flow.col().coverChildren();
-
-        flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gui.gtceu.machine.me_part.network.online") :
-                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
-                .asWidget().marginTop(2).marginBottom(4));
-
-        flow.child(new Grid()
-                .height(18 * (MAX_PATTERN_COUNT / 9))
-                .minElementMargin(0, 0)
-                .minColWidth(18).minRowHeight(18)
-                .leftRel(0.5f)
-                .gridOfSizeWidth(MAX_PATTERN_COUNT, 9, (x, y, index) -> new ItemSlot()
-                        .slot(SyncHandlers.itemSlot(patternInventory, index)
-                                .slotGroup(patternSlotGroup)
-                                .accessibility(true, true)
-                                .filter(stack -> stack.getItem() instanceof EncodedPatternItem)
-                                .changeListener((i, o, c, init) -> onPatternChange(index)))
-                        .background(GTGuiTextures.SLOT, GTGuiTextures.PATTERN_OVERLAY)));
-
-        mainWidget.child(flow.center());
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 86);
+        group.addWidget(new LabelWidget(4, 4, () -> isOnline() ? "Network online" : "Network offline"));
+        for (int i = 0; i < MAX_PATTERN_COUNT; i++) {
+            int x = 4 + (i % 9) * 18;
+            int y = 22 + (i / 9) * 18;
+            group.addWidget(new SlotWidget(patternInventory, i, x, y, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.PATTERN_OVERLAY)));
+        }
+        return group;
     }
 
     public boolean canRefund() {
