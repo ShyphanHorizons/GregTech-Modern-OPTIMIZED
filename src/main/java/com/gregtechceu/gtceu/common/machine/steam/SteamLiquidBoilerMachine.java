@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.steam.SteamBoilerMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
@@ -18,18 +17,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.FluidSlot;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 
@@ -75,34 +62,6 @@ public class SteamLiquidBoilerMachine extends SteamBoilerMachine {
     }
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        super.buildMainUI(mainWidget, guiData, syncManager, settings);
-
-        UITexture progressTexture = isHighPressure() ? GTGuiTextures.PROGRESS_BAR_BOILER_FUEL_STEEL :
-                GTGuiTextures.PROGRESS_BAR_BOILER_FUEL_BRONZE;
-
-        DoubleSyncValue progressPercent = syncManager.getOrCreateSyncHandler("progressPercent", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(() -> {
-                    if (recipeLogic == null) return -1f;
-                    return recipeLogic.getProgressPercent();
-                }));
-
-        mainWidget.child(Flow.row()
-                .coverChildren()
-                .right(12).top(12)
-                .childPadding(4)
-                .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                .child(new ProgressWidget()
-                        .size(18)
-                        .texture(progressTexture, ProgressDrawable.Direction.UP)
-                        .value(progressPercent)
-                        .setEnabledIf((w) -> progressPercent.getFloatValue() > -1f))
-                .child(new FluidSlot()
-                        .syncHandler(new FluidSlotSyncHandler(fuelTank.getStorages()[0])
-                                .canFillSlot(true).canDrainSlot(true))
-                        .size(14, 54)));
-    }
 
     @Override
     protected void randomDisplayTick(RandomSource random, float x, float y, float z) {
