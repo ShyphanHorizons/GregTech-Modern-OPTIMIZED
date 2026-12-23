@@ -126,7 +126,7 @@ public interface IMaintenanceMachine extends IMultiPart {
     }
 
     @Override
-    default boolean onWorking(IWorkableMultiController controller) {
+    default boolean onWorking(MultiblockControllerMachine controller) {
         calculateMaintenance(this);
         if (hasMaintenanceProblems()) {
             controller.getRecipeLogic().markLastRecipeDirty();

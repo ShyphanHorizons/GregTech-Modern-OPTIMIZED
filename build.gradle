@@ -115,6 +115,14 @@ apply from: "$rootDir/gradle/scripts/publishing.gradle"
 apply from: "$rootDir/gradle/scripts/spotless.gradle"
 apply from: "$rootDir/gradle/scripts/docs.gradle"
 
+// Explicitly wire Lombok for the Java compiler; generated accessors are part of the machine API.
+dependencies {
+    compileOnly "org.projectlombok:lombok:1.18.38"
+    annotationProcessor "org.projectlombok:lombok:1.18.38"
+    testCompileOnly "org.projectlombok:lombok:1.18.38"
+    testAnnotationProcessor "org.projectlombok:lombok:1.18.38"
+}
+
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
