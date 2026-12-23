@@ -2,10 +2,7 @@ package com.gregtechceu.gtceu.common.machine.multiblock.primitive;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -21,87 +18,21 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-import brachy.modularui.api.ITheme;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IGuiAction;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.theme.ThemeAPI;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.ItemSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.*;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static com.gregtechceu.gtceu.common.mui.GTMuiWidgets.createTankWidget;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class CokeOvenMachine extends PrimitiveWorkableMachine implements IMuiMachine {
+public class CokeOvenMachine extends PrimitiveWorkableMachine implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
 
     public CokeOvenMachine(BlockEntityCreationInfo info) {
         super(info);
     }
 
     @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.panelBuilder(this).addTraitConfigurators(false)
-                .addDefaultConfigurators(false);
-    }
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        ITheme uiTheme = ThemeAPI.INSTANCE.getTheme(getDefinition().getThemeId());
-
-        DoubleSyncValue progressPercent = syncManager.getOrCreateSyncHandler("progressPercent", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(recipeLogic::getProgressPercent));
-
-        Flow row = Flow.row().coverChildren();
-
-        var progressWidget = new ProgressWidget()
-                .value(progressPercent)
-                .size(20, 20)
-                .texture(GTGuiTextures.PROGRESS_ARROW.main(), ProgressDrawable.Direction.RIGHT)
-                .margin(4, 0)
-                .tooltip(r -> r.add(Text.comp(Component.translatable("gui.gtceu.recipe.show_recipes"))));
-
-        progressWidget.listenGuiAction((IGuiAction.MousePressed) (guiContext, i) -> {
-            if (!guiContext.isMouseAbove(progressWidget)) return false;
-            if (!GTRecipeTypes.COKE_OVEN_RECIPES.getCategory().isXEIVisible()) return false;
-            GTUtil.openRecipeViewerCategory(GTRecipeTypes.COKE_OVEN_RECIPES.getCategory());
-            return true;
-        });
-
-        row.child(new ItemSlot().syncHandler(new ItemSlotSyncHandler(
-                new ModularSlot(importItems.storage, 0)
-                        .slotGroup(new SlotGroup("import_items", 1))))
-                .background(uiTheme.getItemSlotThemeEntry().theme().getBackground(),
-                        GTGuiTextures.PRIMITIVE_FURNACE_OVERLAY))
-                .child(progressWidget)
-                .child(new ItemSlot().syncHandler(new ItemSlotSyncHandler(
-                        new ModularSlot(exportItems.storage, 0)
-                                .slotGroup(new SlotGroup("export_items", 1))
-                                .accessibility(false, true)))
-                        .background(uiTheme.getItemSlotThemeEntry().theme().getBackground(),
-                                GTGuiTextures.PRIMITIVE_FURNACE_OVERLAY))
-
-                .child(createTankWidget()
-                        .overlay(GTGuiTextures.PRIMITIVE_LARGE_FLUID_TANK_OVERLAY)
-                        .background(GTGuiTextures.PRIMITIVE_LARGE_FLUID_TANK)
-                        .syncHandler(new FluidSlotSyncHandler(
-                                exportFluids.getStorages()[0])
-                                .canFillSlot(false))
-                        .marginLeft(20));
-
-        mainWidget.child(row.center());
-    }
 
     @Override
     public void animateTick(RandomSource random) {
