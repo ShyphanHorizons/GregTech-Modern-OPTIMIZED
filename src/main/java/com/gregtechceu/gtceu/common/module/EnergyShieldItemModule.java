@@ -97,7 +97,7 @@ public class EnergyShieldItemModule extends TieredItemModule {
                                 .setData(moduleContext.getData(EnergyShieldModuleData.class).withEnergyPercent(d)),
                         0, 1,
                         d -> "%.0f%%".formatted(d * 100))
-                .progress(Text.lang("gui.gtceu.item_module.hp"),
+                .progress(Component.translatable("gui.gtceu.item_module.hp"),
                         () -> getDamageReduction(moduleContext) * 1d / getMaxDamageReduction(moduleContext),
                         d -> "%d/%d HP".formatted((int) (d * getMaxDamageReduction(moduleContext)),
                                 getMaxDamageReduction(moduleContext)));
