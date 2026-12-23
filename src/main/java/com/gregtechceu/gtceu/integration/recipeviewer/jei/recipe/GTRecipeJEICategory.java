@@ -35,9 +35,11 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
             .memoize(c -> new RecipeType<>(c.id, GTRecipe.class));
 
     private final GTRecipeCategory category;
+    private final IJeiHelpers helpers;
 
     public GTRecipeJEICategory(IJeiHelpers helpers, GTRecipeCategory category) {
         this.category = category;
+        this.helpers = helpers;
     }
 
     @Override
