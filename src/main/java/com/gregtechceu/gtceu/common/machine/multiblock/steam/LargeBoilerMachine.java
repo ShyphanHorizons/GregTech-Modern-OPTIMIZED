@@ -189,76 +189,10 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IVo
         return ModifierFunction.IDENTITY;
     }
 
-    @Override
 
-    @Override
 
-    public static ParentWidget<?> createIntInputWithButtons(IntSyncValue syncValue) {
-        StringSyncValue formattedValue = new StringSyncValue(syncValue::getStringValue, syncValue::setStringValue)
-                .allowC2S();
 
-        var textField = new TextFieldWidget() {
 
-            @Override
-            public boolean onMouseScrolled(double scrollX, double scrollY) {
-                int inc = (int) ((int) scrollX + scrollY) * (MouseData.create(-1).shift() ? 5 : 1);
-                int val = Mth.clamp(syncValue.getIntValue() + inc, 25, 100);
-                syncValue.setIntValue(val, true, true);
-                return true;
-            }
-        }
-                .left(18).right(18)
-                .setTextAlignment(Alignment.Center)
-                .setTextColor(Color.WHITE.darker(1))
-                .setNumbers(25, 100)
-                .value(formattedValue);
-
-        return Flow.row()
-                .coverChildrenHeight()
-                .marginBottom(2)
-                .widthRel(1.0f)
-                .child(new ButtonWidget<>()
-                        .left(0).width(18)
-                        .onMousePressed((context, button) -> {
-                            int val = syncValue.getIntValue() - getIncrementValue(MouseData.create(button));
-                            val = Mth.clamp(val, 25, 100);
-                            syncValue.setIntValue(val, true, true);
-                            return true;
-                        })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false))))
-                .child(textField)
-                .child(new ButtonWidget<>()
-                        .right(0).width(18)
-                        .onMousePressed((context, button) -> {
-                            int val = syncValue.getIntValue() + getIncrementValue(MouseData.create(button));
-                            val = Mth.clamp(val, 25, 100);
-                            syncValue.setIntValue(val, true, true);
-                            return true;
-                        })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true))));
-    }
-
-    private static Text createAdjustOverlay(boolean increment) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append(increment ? '+' : '-');
-        builder.append(getIncrementValue(MouseData.create(-1)));
-
-        float scale = 1f;
-        if (builder.length() == 3) {
-            scale = 0.8f;
-        } else if (builder.length() == 4) {
-            scale = 0.6f;
-        } else if (builder.length() > 4) {
-            scale = 0.5f;
-        }
-        return Text.str(builder.toString())
-                .color(Color.WHITE.main)
-                .scale(scale);
-    }
-
-    private static int getIncrementValue(MouseData data) {
-        return data.shift() ? 5 : 1;
-    }
 
     public static class LargeBoilerRecipeLogic extends RecipeLogic {
 
