@@ -27,8 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.capabilities.ItemCapability;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -121,11 +119,11 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext) {
         IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
-        if (electricItem == null) return super.getSettings(moduleContext, psm, id);
+        if (electricItem == null) return super.getSettings(moduleContext);
         ItemModuleSettingsBuilder settings = super.getSettings(moduleContext, psm, id)
-                .progress(Text.lang("gui.gtceu.item_module.charge"),
+                .progress(Component.translatable("gui.gtceu.item_module.charge"),
                         () -> (double) electricItem.getCharge() / electricItem.getMaxCharge(),
                         x -> GTStringUtils.formatInt((long) (x * electricItem.getMaxCharge())) + " EU");
         ItemStack stack = moduleContext.getAppliedTo();
