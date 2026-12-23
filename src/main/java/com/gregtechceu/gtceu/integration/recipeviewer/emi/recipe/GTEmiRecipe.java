@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import brachy.modularui.integration.emi.EmiStackConverter;
 import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -14,7 +13,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.List;
-import java.util.function.UnaryOperator;
 
 public class GTEmiRecipe implements EmiRecipe {
 
@@ -78,7 +76,9 @@ public class GTEmiRecipe implements EmiRecipe {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            ingredients.add(EmiStackConverter.ITEM.convertTo(mapped, chance, UnaryOperator.identity()));
+            for (var stack : mapped.getStacks()) {
+                ingredients.add(EmiIngredient.of(EmiStack.of(stack).setChance(chance)));
+            }
         }
 
         for (var fluidContent : fluids) {
@@ -87,7 +87,9 @@ public class GTEmiRecipe implements EmiRecipe {
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
 
-            ingredients.add(EmiStackConverter.FLUID.convertTo(mapped, chance, UnaryOperator.identity()));
+            for (var stack : mapped.getStacks()) {
+                ingredients.add(EmiIngredient.of(NeoForgeEmiStack.of(stack).setChance(chance)));
+            }
         }
 
         return ingredients;
