@@ -83,8 +83,6 @@ public class FluidVoidingCover extends PumpCover implements IUICover {
     }
 
     @Override
-
-    @Override
     public InteractionResult onSoftMalletClick(ExtendedUseOnContext context) {
         if (!context.getItemInHand().canPerformAction(GTItemAbilities.MALLET_PAUSE)) {
             return InteractionResult.PASS;
