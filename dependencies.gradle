@@ -11,11 +11,9 @@ dependencies {
     jarJar(api(forge.configuration.get()))
 
     // Math Parser
+    evalExSource(libs.evalEx.get())
+    localRuntime(files(tasks.named("wrapEvalExLib")))
     jarJar(api(libs.evalEx.get()))
-    implementation(libs.evalEx.get())
-    runtimeOnly(libs.evalEx.get()) // Required by the NeoForge GameTest dev runtime.
-    testImplementation(libs.evalEx.get())
-    testRuntimeOnly(libs.evalEx.get())
 
     // LDLib 1.x UI framework
     jarJar(api(forge.ldlib.get()))
