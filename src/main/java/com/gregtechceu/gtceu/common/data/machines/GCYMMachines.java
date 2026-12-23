@@ -460,7 +460,6 @@ public class GCYMMachines {
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/blast_alloy_smelter"))
-            )
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_AUTOCLAVE = REGISTRATE
@@ -822,7 +821,6 @@ public class GCYMMachines {
             })
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/rotary_hearth_furnace"))
-            )
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MEGA_VACUUM_FREEZER = REGISTRATE
