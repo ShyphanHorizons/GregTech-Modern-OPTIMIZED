@@ -5,11 +5,10 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.ControllerMode;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
@@ -23,21 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.drawable.Rectangle;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.Widget;
-import brachy.modularui.widgets.SliderWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +36,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class MachineControllerCover extends CoverBehavior implements IMuiCover {
+public class MachineControllerCover extends CoverBehavior implements IUICover {
 
     @SaveField
     @Getter
@@ -195,116 +179,7 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
     // *********** GUI ***********//
     //////////////////////////////////////
 
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        EnumSyncValue<ControllerMode> controllerModeValue = new EnumSyncValue<>(ControllerMode.class,
-                this::getControllerMode, this::setControllerMode).allowC2S();
-
-        syncManager.syncValue("controllerMode", controllerModeValue);
-
-        Flow invertRow = coverUIRow()
-                .child(new ToggleButton().size(18).marginRight(2)
-                        .value(new BooleanSyncValue(this::isInverted,
-                                this::setInverted).allowC2S())
-                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_ON)
-                        .tooltip(r -> {
-                            r.addLine(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable"));
-                        }))
-                .child(new ToggleButton()
-                        .size(18).marginRight(2)
-                        .value(new BooleanSyncValue(() -> !this.isInverted(),
-                                ($) -> this.setInverted(!$)).allowC2S())
-                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_OFF)
-                        .tooltip(r -> {
-                            r.addLine(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable"));
-                        }))
-                .child(Text.lang("gui.gtceu.cover.machine_controller.control_mode.title").withStyle(ChatFormatting.UNDERLINE)
-                        .asWidget()
-                        .tooltip(r -> {
-                            r.addLine(Component.empty()
-                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable")
-                                            .withStyle(ChatFormatting.YELLOW))
-                                    .append(": ")
-                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable_description")
-                                            .withStyle(ChatFormatting.GRAY)));
-
-                            r.addLine(Component.empty()
-                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable")
-                                            .withStyle(ChatFormatting.YELLOW))
-                                    .append(": ")
-                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable_description")
-                                            .withStyle(ChatFormatting.GRAY)));
-                        })
-                        .height(18).rightRel(0.f));
-
-        Consumer<RichTooltip> powerfailTooltip = r -> {
-            LangUtil.getListMultiLang("gui.gtceu.cover.machine_controller.suspend_powerfail_description")
-                    .stream().map(v -> v.withStyle(ChatFormatting.GRAY))
-                    .forEach(r::addLine);
-        };
-
-        Flow suspendPowerfailRow = coverUIRow()
-                .child(new ToggleButton()
-                        .size(16).left(0)
-                        .value(new BooleanSyncValue(() -> preventPowerFail,
-                                bool -> preventPowerFail = bool).allowC2S())
-                        .background(false, GTGuiTextures.BUTTON_POWER[0])
-                        .background(true, GTGuiTextures.BUTTON_POWER[1]))
-                .child(Text.lang("gui.gtceu.cover.machine_controller.suspend_powerfail")
-                        .withStyle(ChatFormatting.UNDERLINE)
-                        .asWidget()
-                        .tooltip(powerfailTooltip)
-                        .heightRel(1.0f).rightRel(0f));
-
-        column
-                .child(invertRow)
-                .child(suspendPowerfailRow)
-                .child(coverUIRow()
-                        .child(Text
-                                .dynamic(() -> Component.translatable("gui.gtceu.cover.machine_controller.min_redstone_strength",
-                                        redstoneSignalOutput))
-                                .asWidget()
-                                .tooltip(t -> t.addLine(Text.lang("gui.gtceu.cover.machine_controller.min_redstone_strength.description")
-                                        .withStyle(ChatFormatting.GRAY)))
-                                .height(16).leftRel(0f)))
-                .child(coverUIRow()
-                        .child(new SliderWidget()
-                                .background(GTGuiTextures.FLUID_SLOT)
-                                .widthRel(0.9f)
-                                .height(16)
-                                .leftRel(0.5f)
-                                .bounds(0, 15)
-                                .stopper(1.0)
-                                .tooltip(t -> t.addLine(Text.lang("gui.gtceu.cover.machine_controller.min_redstone_strength.description")
-                                        .withStyle(ChatFormatting.GRAY)))
-                                .value(new DoubleSyncValue(() -> (double) redstoneSignalOutput,
-                                        v -> redstoneSignalOutput = (int) v).allowC2S())))
-                // Separating line
-                .child(coverUIRow().child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                        .height(1).widthRel(0.9f).leftRel(0.5f)).margin(0, 2))
-
-                .child(coverUIRow()
-                        .child(Text.lang("gui.gtceu.cover.machine_controller.controller_target")
-                                .asWidget()
-                                .tooltip(r -> {
-                                    LangUtil.getListMultiLang("gui.gtceu.cover.machine_controller.controller_target.description")
-                                            .stream().map(v -> v.withStyle(ChatFormatting.GRAY))
-                                            .forEach(r::addLine);
-                                })
-                                .height(16)))
-
-                // Controlling selector
-                .child(coverUIRow()
-                        .child(modeButton(controllerModeValue, ControllerMode.MACHINE).bottom(0))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_UP, Text.str("U")))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_DOWN, Text.str("D")))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH, Text.str("N")))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH, Text.str("S")))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST, Text.str("E")))
-                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W"))));
-    }
-
-    private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {
+        private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {
         return Flow.column().width(18).height(28)
                 .child(title.asWidget().height(10).leftRel(0.5f))
                 .child(modeButton(syncValue, mode).bottom(0));
