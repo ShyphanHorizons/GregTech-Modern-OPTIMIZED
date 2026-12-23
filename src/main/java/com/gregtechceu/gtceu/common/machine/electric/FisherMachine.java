@@ -6,18 +6,13 @@ import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ISubscription;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -28,6 +23,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -36,19 +37,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.BoolValue;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -58,7 +46,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class FisherMachine extends TieredEnergyMachine
-                           implements IMuiMachine, IWorkable {
+                           implements IFancyUIMachine, IWorkable {
 
     @SaveField
     protected final NotifiableItemStackHandler cache;
@@ -254,52 +242,21 @@ public class FisherMachine extends TieredEnergyMachine
     //////////////////////////////////////
 
     @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.panelBuilder(this)
-                .rightConfigurators(configuratorFlow -> configuratorFlow
-                        .child(new ToggleButton()
-                                .value(new BoolValue.Dynamic(this::isJunkEnabled, this::setJunkEnabled))
-                                .overlay(new ItemDrawable(Items.NAME_TAG))
-                                .tooltipAutoUpdate(true)
-                                .tooltipDynamic((r) -> {
-                                    var lines = LangUtil.getMultiLang("gui.gtceu.machine.fisher.fisher_mode");
-                                    for (var line : lines) {
-                                        r.addLine(line);
-                                    }
-                                })));
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var outputItemGrid = GTMuiWidgets.createGrid(cache.getSize(), (int) Math.sqrt(cache.getSize()), true, 'i');
-
-        DoubleSyncValue progressPercent = syncManager.getOrCreateSyncHandler("progressPercent", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(() -> progress / (double) maxProgress));
-
-        mainWidget
-                .name("content")
-                .coverChildrenWidth()
-                .coverChildrenHeight(54)
-                .child(Flow.row()
-                        .name("mainRow")
-                        .center()
-                        .coverChildren()
-                        .margin(2, 3)
-                        .childPadding(4)
-                        .child(new ItemSlot()
-                                .slot(new ModularSlot(baitHandler.storage, 0).singletonSlotGroup(0).accessibility(true,
-                                        true))
-                                .background(GTGuiTextures.SLOT, GTGuiTextures.STRING_SLOT_OVERLAY))
-                        .child(new ProgressWidget()
-                                .texture(GTGuiTextures.PROGRESS_ARROW.main(), ProgressDrawable.Direction.RIGHT)
-                                .value(progressPercent))
-                        .child(GTMuiMachineUtil.createSlotGroupFromInventory(cache.storage,
-                                "output_item_inv", cache.getSize(), 'i', slot -> {
-                                    slot.getSlot().accessibility(false, true);
-                                    return slot;
-                                },
-                                syncManager, outputItemGrid))
-                        .padding(4, 0));
+    public Widget createUIWidget() {
+        int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(cache.getSize()))));
+        int rows = (cache.getSize() + columns - 1) / columns;
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
+        group.addWidget(new LabelWidget(4, 4, () -> "Fishing progress: " + progress + "/" + maxProgress));
+        group.addWidget(new ToggleButtonWidget(4, 26, 20, 20, GuiTextures.TOGGLE_BUTTON_BACK,
+                this::isJunkEnabled, this::setJunkEnabled));
+        group.addWidget(new LabelWidget(28, 30, () -> "Discard junk: " + (isJunkEnabled() ? "yes" : "no")));
+        group.addWidget(new SlotWidget(baitHandler.storage, 0, 4, 52)
+                .setBackground(GuiTextures.SLOT, GuiTextures.STRING_SLOT_OVERLAY));
+        for (int i = 0; i < cache.getSize(); i++) {
+            group.addWidget(new SlotWidget(cache.storage, i,
+                    30 + (i % columns) * 18, 52 + (i / columns) * 18)
+                    .setBackground(GuiTextures.SLOT));
+        }
+        return group;
     }
 }
