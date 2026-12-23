@@ -1,0 +1,30 @@
+name: Prepare 7.0.2 UI parity workspace
+
+on:
+  push:
+    branches:
+      - work/restore-702-ui-parity
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Fetch 7.0.2 baseline
+        run: git clone --depth 1 --branch v7.0.2-1.21.1 https://github.com/GregTechCEu/GregTech-Modern.git /tmp/gtceu-702
+      - name: Package source and build metadata
+        run: |
+          mkdir -p /tmp/parity/current /tmp/parity/702
+          cp -a src gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew /tmp/parity/current/
+          cp -a /tmp/gtceu-702/src /tmp/gtceu-702/gradle /tmp/gtceu-702/build.gradle.kts /tmp/gtceu-702/settings.gradle.kts /tmp/gtceu-702/gradle.properties /tmp/gtceu-702/gradlew /tmp/parity/702/
+          tar -czf gtceu-702-ui-parity-workspace.tar.gz -C /tmp/parity current 702
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-702-ui-parity-workspace
+          path: gtceu-702-ui-parity-workspace.tar.gz
+          if-no-files-found: error
