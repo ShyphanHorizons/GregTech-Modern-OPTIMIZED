@@ -84,20 +84,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
     }
 
     @Override
-    protected IWidget createVirtualEntryWidget(PanelSyncManager manager, VirtualEntry entry, int w, int h, int index) {
-        if (!(entry instanceof VirtualTank tank)) return new ParentWidget<>().size(w, h);
-
-        manager.getOrCreateSyncHandler("ender_link_cover_fluid_slot", index, FluidSlotSyncHandler.class,
-                () -> SyncHandlers.fluidSlot(tank.getFluidTank()));
-
-        return new FluidSlot()
-                .syncHandler("ender_link_cover_fluid_slot", index)
-                .tooltipDynamic(r -> {
-                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
-                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.fluid").withStyle(ChatFormatting.GRAY));
-                })
-                .size(w, h);
-    }
 
     private int doTransferFluids(int platformTransferLimit) {
         var ownFluidHandler = getOwnFluidHandler();
