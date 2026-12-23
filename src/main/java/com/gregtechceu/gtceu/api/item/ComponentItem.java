@@ -400,7 +400,6 @@ public class ComponentItem extends Item implements IComponentItem, HeldItemUIFac
         return null;
     }
 
-    @Override
     public boolean shouldOpenUI() {
         for (IItemComponent component : getComponents()) {
             if (component instanceof IItemUIFactory) return true;

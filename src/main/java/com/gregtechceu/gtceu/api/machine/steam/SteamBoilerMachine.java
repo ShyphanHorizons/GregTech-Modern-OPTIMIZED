@@ -306,8 +306,8 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
         WidgetGroup group = new WidgetGroup(0, 0, 176, 90);
         group.addWidget(new LabelWidget(6, 8, () -> "Boiler temperature: " + getCurrentTemperature() + " K"));
         group.addWidget(new LabelWidget(6, 24, () -> "Maximum temperature: " + getMaxTemperature() + " K"));
-        group.addWidget(new LabelWidget(6, 40, () -> "Water: " + waterTank.getFluidAmount() + " mB"));
-        group.addWidget(new LabelWidget(6, 56, () -> "Steam: " + steamTank.getFluidAmount() + " mB"));
+        group.addWidget(new LabelWidget(6, 40, () -> "Water: " + waterTank.getFluidInTank(0).getAmount() + " mB"));
+        group.addWidget(new LabelWidget(6, 56, () -> "Steam: " + steamTank.getFluidInTank(0).getAmount() + " mB"));
         group.addWidget(new LabelWidget(6, 72, () -> "Steam output: " + getTotalSteamOutput() + " mB/t"));
         return group;
     }

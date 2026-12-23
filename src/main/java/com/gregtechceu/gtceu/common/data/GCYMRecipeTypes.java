@@ -20,7 +20,7 @@ public class GCYMRecipeTypes {
                     .setItemSlotsOverlay(IO.IN, 0, 8, GuiTextures.FURNACE_OVERLAY_1)
                     .setFluidSlotsOverlay(IO.IN, 0, 2, GuiTextures.FURNACE_OVERLAY_2)
                     .setFluidSlotOverlay(IO.OUT, 0, GuiTextures.FURNACE_OVERLAY_2)
-                    .setProgressBar(GuiTextures.PROGRESS_ARROW)
+                    .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW)
                     .addRecipeUIModifier(GTRecipeUIModifiers.TEMP_COIL_INFO))
             .setSound(GTSoundEntries.ARC)
             .register();

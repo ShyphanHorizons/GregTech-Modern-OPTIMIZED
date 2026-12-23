@@ -227,7 +227,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     static boolean couldSlotMatchContents(InternalSlot slot, Map<RecipeCapability<?>, List<Object>> contents) {
         List<Object> itemContents = contents.get(ItemRecipeCapability.CAP);
         if (itemContents != null && !slot.isItemEmpty()) {
-            Set<Item> itemTypes = slot.getItemTypes();
+            Set<net.minecraft.world.item.Item> itemTypes = slot.getItemTypes();
             for (Object obj : itemContents) {
                 if (!(obj instanceof SizedIngredient ing) || ing.ingredient().isEmpty()) {
                     continue;
@@ -777,7 +777,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         private final Object2LongOpenHashMap<FluidStack> fluidInventory = new Object2LongOpenHashMap<>();
         private @Nullable List<ItemStack> itemStacks = null;
         private @Nullable List<FluidStack> fluidStacks = null;
-        private @Nullable Set<Item> cachedItemTypes = null;
+        private @Nullable Set<net.minecraft.world.item.Item> cachedItemTypes = null;
         private @Nullable Set<Fluid> cachedFluidTypes = null;
 
         public InternalSlot() {}
@@ -794,7 +794,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             return isItemEmpty() && isFluidEmpty();
         }
 
-        public Set<Item> getItemTypes() {
+        public Set<net.minecraft.world.item.Item> getItemTypes() {
             if (cachedItemTypes == null) {
                 cachedItemTypes = new ReferenceOpenHashSet<>(itemInventory.size());
                 itemInventory.keySet().forEach(s -> cachedItemTypes.add(s.getItem()));
