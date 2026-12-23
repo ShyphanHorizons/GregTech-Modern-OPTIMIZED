@@ -25,15 +25,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.Dialog;
-import brachy.modularui.widgets.ListWidget;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -91,59 +82,19 @@ public class AutoChargeItemModule extends TieredItemModule {
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext context, PanelSyncManager psm, int id) {
-        ItemModuleSettingsBuilder settings = super.getSettings(context, psm, id);
-        IntSyncValue tier = new IntSyncValue(() -> context.getData(AutoChargeModuleData.class).getVoltageTier(),
-                value -> context.setData(context.getData(AutoChargeModuleData.class)
-                        .withVoltageTier(Mth.clamp(value, 0, getTier()))))
-                .allowC2S();
-        IntSyncValue amps = new IntSyncValue(() -> context.getData(AutoChargeModuleData.class).getAmperage(),
-                value -> context.setData(context.getData(AutoChargeModuleData.class)
-                        .withAmperage(Mth.clamp(value, 1, 16))))
-                .allowC2S();
-        psm.syncValue("charger_tier", id, tier);
-        psm.syncValue("charger_amps", id, amps);
-        IPanelHandler tiers = psm.syncedPanel("charger_tiers_" + id, false,
-                (manager, handler) -> createSelector("charger_tiers_" + id, handler, tier, 0, getTier() + 1,
-                        value -> GTValues.VNF[value]));
-        IPanelHandler amperages = psm.syncedPanel("charger_amps_" + id, false,
-                (manager, handler) -> createSelector("charger_amps_" + id, handler, amps, 1, 16,
-                        value -> value + "A"));
-        settings.add(Flow.row().coverChildren().childPadding(5)
-                .child(Text.lang("common.gtceu.voltage_label").asWidget())
-                .child(new ButtonWidget<>().size(50, 18)
-                        .overlay(Text.dynamic(() -> Component.literal(GTValues.VNF[tier.getIntValue()])))
-                        .onMousePressed((ctx, button) -> {
-                            if (button != 0) return false;
-                            amperages.closePanel();
-                            tiers.togglePanel();
-                            return true;
-                        })));
-        settings.add(Flow.row().coverChildren().childPadding(5)
-                .child(Text.lang("common.gtceu.amperage_label").asWidget())
-                .child(new ButtonWidget<>().size(50, 18)
-                        .overlay(Text.dynamic(() -> Component.literal(amps.getIntValue() + "A")))
-                        .onMousePressed((ctx, button) -> {
-                            if (button != 0) return false;
-                            tiers.closePanel();
-                            amperages.togglePanel();
-                            return true;
-                        })));
-        return settings;
-    }
-
-    private ModularPanel<?> createSelector(String name, IPanelHandler handler, IntSyncValue value, int first, int count,
-                                           java.util.function.IntFunction<String> label) {
-        return new Dialog<>(name).disablePanelsBelow(false).closeOnOutOfBoundsClick(true).size(76, 108)
-                .child(new ListWidget<>().pos(4, 4).size(68, 100)
-                        .children(count, index -> new ButtonWidget<>().size(60, 18)
-                                .overlay(Text.str(label.apply(first + index)))
-                                .onMousePressed((ctx, button) -> {
-                                    if (button != 0) return false;
-                                    value.setIntValue(first + index);
-                                    handler.closePanel();
-                                    return true;
-                                })));
+    public ItemModuleSettingsBuilder getSettings(ModuleContext context) {
+        ItemModuleSettingsBuilder settings = super.getSettings(context);
+        return settings
+                .num(Component.translatable("common.gtceu.voltage_label"),
+                        () -> context.getData(AutoChargeModuleData.class).getVoltageTier(),
+                        value -> context.setData(context.getData(AutoChargeModuleData.class)
+                                .withVoltageTier(Mth.clamp(value, 0, getTier()))),
+                        0, getTier())
+                .num(Component.translatable("common.gtceu.amperage_label"),
+                        () -> context.getData(AutoChargeModuleData.class).getAmperage(),
+                        value -> context.setData(context.getData(AutoChargeModuleData.class)
+                                .withAmperage(Mth.clamp(value, 1, 16))),
+                        1, 16);
     }
 
     private @Nullable MetaMachine getLinkedMachine(MinecraftServer server, ModuleContext moduleContext) {
