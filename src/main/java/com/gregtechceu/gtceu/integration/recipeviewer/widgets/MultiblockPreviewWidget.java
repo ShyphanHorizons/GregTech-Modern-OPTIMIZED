@@ -35,12 +35,17 @@ public class MultiblockPreviewWidget extends WidgetGroup {
 
         addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
         TrackedDummyWorld world = new TrackedDummyWorld();
-        world.addBlock(BlockPos.ZERO, BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
+        var structure = this.multiblockSchemaInfo.getStructureBlocks();
+        structure.forEach((pos, info) -> world.addBlock(pos,
+                BlockInfo.fromBlockState(info.getBlockState())));
+        if (structure.isEmpty()) {
+            world.addBlock(BlockPos.ZERO, BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
+        }
         SceneWidget scene = new SceneWidget(0, 20, width, Math.max(40, height - 20), world);
         scene.useOrtho(true).setOrthoRange(0.6f).setScalable(false).setDraggable(false)
                 .setRenderFacing(false).setRenderSelect(false);
         addWidget(scene);
-        scene.setRenderedCore(List.of(BlockPos.ZERO), null);
+        scene.setRenderedCore(structure.isEmpty() ? List.of(BlockPos.ZERO) : List.copyOf(structure.keySet()), null);
     }
 
     public MultiblockSchemaInfo getMultiblockSchemaInfo() {
