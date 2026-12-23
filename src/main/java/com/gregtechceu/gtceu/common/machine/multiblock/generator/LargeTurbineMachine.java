@@ -14,24 +14,14 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.RotorHolderPartMachine;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -124,88 +114,6 @@ public class LargeTurbineMachine extends WorkableElectricMultiblockMachine imple
             return rotorHolder.getRotorDurabilityPercent();
         }
         return -1;
-    }
-
-    //////////////////////////////////////
-    // ******* GUI ********//
-    //////////////////////////////////////
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-        BooleanSyncValue isActive = syncManager.getOrCreateSyncHandler("isActive",
-                BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isActive));
-
-        BooleanSyncValue hasRotor = new BooleanSyncValue(this::hasRotor);
-        IntSyncValue rotorSpeed = new IntSyncValue(this::getRotorSpeed);
-        IntSyncValue maxRotorSpeed = new IntSyncValue(this::getMaxRotorHolderSpeed);
-        IntSyncValue efficiency = new IntSyncValue(this::getTotalEfficiency);
-        IntSyncValue rotorDurability = new IntSyncValue(this::getRotorDurabilityPercent);
-
-        LongSyncValue euOutput = new LongSyncValue(this::getCurrentProduction);
-        LongSyncValue maxOutput = new LongSyncValue(this::getOverclockVoltage);
-        LongSyncValue turbineVoltage = new LongSyncValue(this::getDisplayRecipeVoltage);
-
-        syncManager.syncValue("hasRotor", hasRotor);
-        syncManager.syncValue("rotorSpeed", rotorSpeed);
-        syncManager.syncValue("maxRotorSpeed", maxRotorSpeed);
-        syncManager.syncValue("efficiency", efficiency);
-        syncManager.syncValue("rotorDurability", rotorDurability);
-
-        syncManager.syncValue("euOutput", euOutput);
-        syncManager.syncValue("maxOutput", maxOutput);
-        syncManager.syncValue("turbineVoltage", turbineVoltage);
-
-        var hasNoRotorWarning = Text.lang("gui.gtceu.machine.large_turbine.missing_rotor")
-                .withStyle(ChatFormatting.RED)
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && !hasRotor.getBoolValue());
-        var rotorSpeedDisplay = Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_turbine.rotor_speed",
-                FormattingUtil.formatNumbers(rotorSpeed.getIntValue()),
-                FormattingUtil.formatNumbers(maxRotorSpeed.getIntValue())))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && hasRotor.getBoolValue());
-        var turbineEfficiencyDisplay = Text
-                .dynamic(() -> Component.translatable("gui.gtceu.machine.large_turbine.efficiency", efficiency.getIntValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && hasRotor.getBoolValue());
-        var turbinePowerDisplay = Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_turbine.energy_per_tick",
-                FormattingUtil.formatNumbers(euOutput.getIntValue()),
-                FormattingUtil.formatNumbers(maxOutput.getIntValue())))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && hasRotor.getBoolValue() && isActive.getBoolValue());
-        var rotorDurabilityDisplay = Text
-                .dynamic(() -> Component.translatable("gui.gtceu.machine.large_turbine.rotor_durability",
-                        rotorDurability.getIntValue())
-                        .withStyle(rotorDurability.getIntValue() > MIN_DURABILITY_TO_WARN ?
-                                ChatFormatting.GRAY :
-                                ChatFormatting.RED))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && hasRotor.getBoolValue());
-
-        List<IWidget> widgets = new ArrayList<>();
-
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager, euOutput, turbineVoltage, true));
-        widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addRecipeTypeField(this, syncManager));
-
-        widgets.add(hasNoRotorWarning);
-        widgets.add(rotorSpeedDisplay);
-        widgets.add(turbineEfficiencyDisplay);
-        widgets.add(turbinePowerDisplay);
-        widgets.add(rotorDurabilityDisplay);
-
-        widgets.addAll(getDefinition().getAdditionalDisplay().getAdditionalWidgets(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addTotalRunsLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addOutputLines(this, syncManager));
-        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
-
-        return widgets;
     }
 
     //////////////////////////////////////
