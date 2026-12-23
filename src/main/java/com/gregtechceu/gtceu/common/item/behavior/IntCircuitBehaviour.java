@@ -64,14 +64,16 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIFactory {
     }
 
     @Override
-    public ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player player) {
-        ItemStack held = player.getMainHandItem();
+    public ModularUI createUI(Player player, HeldItemUIFactory.HeldItemHolder holder) {
+        ItemStack held = holder.getHeld();
         WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
         group.addWidget(new LabelWidget(4, 4, "Programmed circuit"));
         group.addWidget(new IntInputWidget(4, 24, 168, 20,
                 () -> getCircuitConfiguration(held),
                 value -> setCircuitConfiguration(held, value)));
-        return new ModularUI(176, 82, holder, player).widget(group);
+        ModularUI ui = new ModularUI(holder, player);
+        ui.mainGroup.addWidget(group);
+        return ui;
     }
 
     @Override
