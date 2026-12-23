@@ -373,7 +373,7 @@ public abstract class ProspectorMode<T> {
                 int totalWeight = Arrays.stream(array).mapToInt(BedrockOreInfo::weight).sum();
                 for (BedrockOreInfo item : array) {
                     float chance = (float) item.weight / totalWeight * 100;
-                    tooltips.add(Component.empty().append(getDescription(item))
+                    tooltips.add(Component.empty().append(item.material.getLocalizedName())
                             .append(" (")
                             .append(Component.translatable("gui.gtceu.recipe_content.chance_base",
                                     FormattingUtil.formatNumber2Places(chance)))
