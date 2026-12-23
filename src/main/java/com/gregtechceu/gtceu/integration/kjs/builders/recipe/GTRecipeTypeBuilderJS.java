@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
-import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 
 import net.minecraft.core.Holder;
@@ -12,8 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import dev.latvian.mods.kubejs.registry.BuilderBase;
 import dev.latvian.mods.rhino.util.HideFromJS;
 import lombok.experimental.Accessors;
@@ -49,7 +48,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
     /**
      * Sets the progress bar texture, e.g. {@code GTGuiTextures.PROGRESS_ARROW}.
      */
-    public GTRecipeTypeBuilderJS setProgressBar(ProgressBarTextureSet progressBar) {
+    public GTRecipeTypeBuilderJS setProgressBar(IGuiTexture progressBar) {
         return ui(builder -> builder.setProgressBar(progressBar));
     }
 
@@ -61,7 +60,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * @param cap       The slot capability.
      * @param overlay   The slot overlay.
      */
-    public GTRecipeTypeBuilderJS setSlotOverlay(IO ioMode, int slotIndex, RecipeCapability<?> cap, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setSlotOverlay(IO ioMode, int slotIndex, RecipeCapability<?> cap, IGuiTexture overlay) {
         return ui(builder -> builder.setSlotOverlay(ioMode, slotIndex, cap, overlay));
     }
 
@@ -121,7 +120,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
         return ui(builder -> builder.addRecipeUIModifier((recipe, widget) -> {
             Component text = info.apply(recipe);
             if (text == null || text.getString().isEmpty()) return;
-            widget.textComponents.child(Text.of(text).asWidget());
+            widget.addWidget(new LabelWidget(0, widget.getSize().height, text.getString()));
         }));
     }
 
