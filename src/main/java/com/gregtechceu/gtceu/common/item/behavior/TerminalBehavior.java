@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
@@ -204,6 +205,12 @@ public class TerminalBehavior implements IItemUIFactory, IAddInformation {
         preview.setFlipped(controllerInfo.flipped());
         preview.refreshSchema();
         return new ModularUI(200, 200, holder, player).widget(preview);
+    }
+
+    private static MultiblockSchemaInfo defaultSchemaInfo(ControllerInfo info) {
+        MultiblockSchemaInfo schemaInfo = new MultiblockSchemaInfo(info.definition());
+        schemaInfo.setFlipped(info.flipped());
+        return schemaInfo;
     }
 
     @Override
