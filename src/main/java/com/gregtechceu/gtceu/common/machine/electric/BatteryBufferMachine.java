@@ -131,11 +131,12 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     public Widget createUIWidget() {
         int columns = inventorySize == 8 ? 4 : (int) Math.ceil(Math.sqrt(inventorySize));
         int rows = (int) Math.ceil((double) inventorySize / columns);
-        WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 8);
+        WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 22);
         group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Battery buffer"));
         for (int i = 0; i < inventorySize; i++) {
             int x = 4 + (i % columns) * 18;
-            int y = 4 + (i / columns) * 18;
+            int y = 18 + (i / columns) * 18;
             group.addWidget(new SlotWidget(batteryInventory, i, x, y, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
         }
