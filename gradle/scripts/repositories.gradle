@@ -1,6 +1,11 @@
 repositories {
     mavenLocal()
     mavenCentral()
+
+    maven { // LDLib 1.x
+        name = "FirstDarkDev Maven"
+        url = "https://maven.firstdarkdev.xyz/snapshots/"
+    }
     // force gradle to download FastUtil and LWJGL from the central maven so we can get source artifacts
     exclusiveContent { // Force
         forRepository { mavenCentral() }
