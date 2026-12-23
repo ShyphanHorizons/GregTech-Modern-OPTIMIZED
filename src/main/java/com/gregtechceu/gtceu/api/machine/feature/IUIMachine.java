@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.feature;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +38,8 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
 
     @Override
     default boolean isRemote() {
-        return self().isRemote();
+        var level = self().getLevel();
+        return level == null ? GTCEu.isClientThread() : level.isClientSide;
     }
 
     @Override
