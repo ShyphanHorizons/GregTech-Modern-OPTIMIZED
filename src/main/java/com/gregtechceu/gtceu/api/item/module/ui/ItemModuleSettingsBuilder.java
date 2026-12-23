@@ -1,143 +1,86 @@
 package com.gregtechceu.gtceu.api.item.module.ui;
 
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.DrawableStack;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.drawable.Rectangle;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandler;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.Widget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.SliderWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
-
-import java.util.ArrayList;
 import java.util.function.*;
 
-public final class ItemModuleSettingsBuilder extends ArrayList<IWidget> {
+public final class ItemModuleSettingsBuilder extends WidgetGroup {
 
-    private final PanelSyncManager psm;
-    private final int id;
-    private int current = 0;
+    private int currentY = 4;
 
-    public ItemModuleSettingsBuilder(PanelSyncManager psm, int id) {
-        this.psm = psm;
-        this.id = id;
+    public ItemModuleSettingsBuilder() {
+        super(0, 0, 176, 160);
     }
 
-    private String registerSyncValue(SyncHandler<?> syncHandler) {
-        String key = "module_setting" + current;
-        current++;
-        psm.syncValue(key, id, syncHandler);
-        return key;
-    }
-
-    private ItemModuleSettingsBuilder pop() {
-        remove(size() - 1);
+    private ItemModuleSettingsBuilder addLabel(Component label) {
+        addWidget(new LabelWidget(4, currentY, label.getString()));
+        currentY += 18;
         return this;
     }
 
-    private <W extends IWidget> W last() {
-        // noinspection unchecked
-        return (W) get(size() - 1);
-    }
-
-    private static Flow wrap(Text label, IWidget widget) {
-        return Flow.row()
-                .coverChildren()
-                .childPadding(5)
-                .child(new TextWidget<>(label.get()))
-                .child(widget);
-    }
-
-    private ItemModuleSettingsBuilder addSetting(Text label, IWidget widget) {
-        add(wrap(label, widget));
+    public ItemModuleSettingsBuilder custom(Component label, Widget widget) {
+        addLabel(label);
+        widget.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(4, currentY));
+        addWidget(widget);
+        currentY += Math.max(18, widget.getSize().height + 2);
         return this;
     }
 
-    public ItemModuleSettingsBuilder custom(Text label, SyncHandler<?> syncHandler, Widget<?> widget) {
-        String key = registerSyncValue(syncHandler);
-        add(wrap(label, widget.syncHandler(key, id)));
+    public ItemModuleSettingsBuilder bool(Component label, BooleanSupplier getter, Consumer<Boolean> setter) {
+        addLabel(label);
+        addWidget(new ButtonWidget(148, currentY - 18, 20, 16, IGuiTexture.EMPTY, click -> {
+            if (!click.isRemote) setter.accept(!getter.getAsBoolean());
+        }).setHoverTooltips(Component.literal("Toggle")));
+        addWidget(new LabelWidget(126, currentY - 18, () -> getter.getAsBoolean() ? "ON" : "OFF"));
         return this;
     }
 
-    public ItemModuleSettingsBuilder bool(Text label, BooleanSupplier getter, Consumer<Boolean> setter) {
-        add(wrap(label, new ToggleButton()
-                .value(new BooleanSyncValue(getter, setter::accept).allowC2S())
-                .overlay(true, GuiTextures.CHECKMARK)));
-        return this;
+    public ItemModuleSettingsBuilder num(Component label, IntSupplier getter, IntConsumer setter, int min, int max) {
+        return num(label, getter, setter, min, max, "%d"::formatted);
     }
 
-    public ItemModuleSettingsBuilder num(Text label, IntSupplier getter, IntConsumer setter, int min, int max) {
-        return num(label, getter, setter, min, max, "%d");
+    public ItemModuleSettingsBuilder num(Component label, IntSupplier getter, IntConsumer setter, int min, int max,
+                                          String sliderLabel) {
+        return num(label, getter, value -> setter.accept((int) Math.round(value)), min, max,
+                value -> sliderLabel.formatted((int) value));
     }
 
-    public ItemModuleSettingsBuilder num(Text label, IntSupplier getter, IntConsumer setter, int min, int max,
-                                         String sliderLabel) {
-        addSetting(label, new SliderWidget()
-                .value(SyncHandlers.intNumber(getter, setter).allowC2S())
-                .bounds(min, max)
-                .width(50)
-                .stopper(1))
-                .<Flow>last()
-                .child(new TextWidget<>(
-                        Text.dynamic(() -> Component.literal(sliderLabel.formatted(getter.getAsInt()))))
-                        .width(Math.max(Text.str(sliderLabel.formatted(min)).getDefaultWidth(),
-                                Text.str(sliderLabel.formatted(max)).getDefaultWidth())));
-        return this;
-    }
-
-    public ItemModuleSettingsBuilder num(Text label, DoubleSupplier getter, DoubleConsumer setter, double min,
+    public ItemModuleSettingsBuilder num(Component label, DoubleSupplier getter, DoubleConsumer setter, double min,
                                          double max) {
         return num(label, getter, setter, min, max, "%.2f"::formatted);
     }
 
-    public ItemModuleSettingsBuilder num(Text label, DoubleSupplier getter, DoubleConsumer setter, double min,
-                                         double max,
-                                         DoubleFunction<String> sliderLabel) {
-        addSetting(label, new SliderWidget()
-                .value(SyncHandlers.doubleNumber(getter, setter).allowC2S())
-                .bounds(min, max)
-                .width(50)
-                .stopper((max - min) / 10))
-                .<Flow>last()
-                .child(new TextWidget<>(
-                        Text.dynamic(() -> Component.literal(sliderLabel.apply(getter.getAsDouble()))))
-                        .width(Math.max(Text.str(sliderLabel.apply(min)).getDefaultWidth(),
-                                Text.str(sliderLabel.apply(max)).getDefaultWidth())));
+    public ItemModuleSettingsBuilder num(Component label, DoubleSupplier getter, DoubleConsumer setter, double min,
+                                         double max, DoubleFunction<String> sliderLabel) {
+        addLabel(label);
+        double step = Math.max((max - min) / 100.0, 0.01);
+        addWidget(new ButtonWidget(112, currentY - 18, 16, 16, new TextTexture("-"), click -> {
+            if (!click.isRemote) setter.accept(Math.max(min, getter.getAsDouble() - step));
+        }));
+        addWidget(new LabelWidget(130, currentY - 18,
+                () -> sliderLabel.apply(getter.getAsDouble())));
+        addWidget(new ButtonWidget(158, currentY - 18, 16, 16, new TextTexture("+"), click -> {
+            if (!click.isRemote) setter.accept(Math.min(max, getter.getAsDouble() + step));
+        }));
         return this;
     }
 
-    public ItemModuleSettingsBuilder str(Text label, Supplier<String> getter, Consumer<String> setter) {
-        return addSetting(label, new TextFieldWidget()
-                .value(SyncHandlers.string(getter, setter).allowC2S()));
+    public ItemModuleSettingsBuilder str(Component label, Supplier<String> getter, Consumer<String> setter) {
+        addLabel(label);
+        addWidget(new LabelWidget(4, currentY - 18, () -> getter.get()));
+        return this;
     }
 
-    public ItemModuleSettingsBuilder progress(Text label, DoubleSupplier getter, DoubleFunction<String> rightLabel) {
-        DoubleSyncValue syncValue = SyncHandlers.doubleNumber(getter, null);
-        addSetting(label, new ProgressWidget()
-                .value(syncValue)
-                .texture(new Rectangle().hollow(1).color(0xFF555555),
-                        new DrawableStack(
-                                new Rectangle().color(0xFFEEE600),
-                                new Rectangle().hollow(1).color(0xFF555555)),
-                        ProgressDrawable.Direction.RIGHT)
-                .width(50))
-                .<Flow>last()
-                .child(new TextWidget<>(
-                        Text.dynamic(() -> Component.literal(rightLabel.apply(syncValue.getValue()))))
-                        .width(Math.max(Text.str(rightLabel.apply(0)).getDefaultWidth(),
-                                Text.str(rightLabel.apply(1)).getDefaultWidth())));
+    public ItemModuleSettingsBuilder progress(Component label, DoubleSupplier getter, DoubleFunction<String> rightLabel) {
+        addLabel(label);
+        addWidget(new LabelWidget(4, currentY - 18, () -> rightLabel.apply(getter.getAsDouble())));
         return this;
     }
 }
