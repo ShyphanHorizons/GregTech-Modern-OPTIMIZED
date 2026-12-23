@@ -171,7 +171,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
 
     @Override
     public com.lowdragmc.lowdraglib.gui.texture.IGuiTexture getIcon() {
-        return com.gregtechceu.gtceu.api.gui.GuiTextures.DATA_HATCH;
+        return new com.lowdragmc.lowdraglib.gui.texture.ResourceTexture(com.gregtechceu.gtceu.GTCEu.id("textures/item/data_module.png"));
     }
 
     @Override
