@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.client.bloom.BloomType;
 
 import net.minecraft.commands.Commands;
 
-import brachy.modularui.screen.RichTooltip;
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
 import dev.toma.configuration.config.Configurable;
@@ -1010,11 +1009,6 @@ public class ConfigHolder {
                     "Default: 100" })
             @Configurable.Range(min = 1, max = 500)
             public int animationTime = 100;
-            @Configurable
-            @Configurable.Comment({ "Default tooltip position around the widget or its panel.",
-                    "Default: VERTICAL" })
-            public RichTooltip.Pos tooltipPos = RichTooltip.Pos.NEXT_TO_MOUSE;
-
             @Configurable
             @Configurable.Comment({ "The default color to overlay onto Machine (and other) UIs.",
                     "#FFFFFF is no coloring (like GTCE) (default).",
