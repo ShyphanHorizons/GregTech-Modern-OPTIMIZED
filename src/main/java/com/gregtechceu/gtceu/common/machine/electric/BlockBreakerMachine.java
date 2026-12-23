@@ -105,7 +105,7 @@ public class BlockBreakerMachine extends TieredEnergyMachine
     }
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         super.onNeighborChanged(block, fromPos, isMoving);
         updateBreakerSubscription();
     }
@@ -140,9 +140,9 @@ public class BlockBreakerMachine extends TieredEnergyMachine
                         var remainder = tryFillCache(drop);
                         if (!remainder.isEmpty()) {
                             if (autoOutput.getItemOutputDirection() == null) {
-                                Block.popResource(getLevel(), getBlockPos(), remainder);
+                                net.minecraft.world.level.block.Block.popResource(getLevel(), getBlockPos(), remainder);
                             } else {
-                                Block.popResource(getLevel(),
+                                net.minecraft.world.level.block.Block.popResource(getLevel(),
                                         getBlockPos().relative(autoOutput.getItemOutputDirection()),
                                         remainder);
                             }
@@ -182,7 +182,7 @@ public class BlockBreakerMachine extends TieredEnergyMachine
     }
 
     private List<ItemStack> tryDestroyBlockAndGetDrops(BlockPos pos) {
-        List<ItemStack> drops = Block.getDrops(getLevel().getBlockState(pos), (ServerLevel) getLevel(), pos, null, null,
+        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(getLevel().getBlockState(pos), (ServerLevel) getLevel(), pos, null, null,
                 ItemStack.EMPTY);
         getLevel().destroyBlock(pos, false);
         return drops;

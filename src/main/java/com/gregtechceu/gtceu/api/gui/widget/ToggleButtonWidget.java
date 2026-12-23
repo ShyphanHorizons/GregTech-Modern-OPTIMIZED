@@ -64,7 +64,7 @@ public class ToggleButtonWidget extends SwitchWidget {
                 setHoverTooltips(tooltipText + (isPressed ? ".enabled" : ".disabled"));
             } else {
                 setHoverTooltips(
-                        List.copyOf(LangHandler.getMultiLang(tooltipText + (isPressed ? ".enabled" : ".disabled"))));
+                        List.of(Component.translatable(tooltipText + (isPressed ? ".enabled" : ".disabled"))));
             }
         }
     }

@@ -34,7 +34,7 @@ public class GTLampItemOverlayRenderer implements IItemDecorator {
 
         RenderSystem.disableDepthTest();
         if (!lampData.bloom()) {
-            GuiTextures.LAMP_NO_BLOOM.draw(graphics.pose(), 0, 0, xPosition, yPosition, 16, 16);
+            GuiTextures.LAMP_NO_BLOOM.draw(graphics, 0, 0, xPosition, yPosition, 16, 16);
         }
 
         if (!lampData.lit()) {

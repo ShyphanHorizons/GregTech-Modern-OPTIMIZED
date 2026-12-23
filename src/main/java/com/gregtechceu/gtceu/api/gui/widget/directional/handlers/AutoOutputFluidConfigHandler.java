@@ -52,7 +52,7 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
                 super.updateScreen();
                 if (side == null) {
                     setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(LangHandler.getMultiLang("gtceu.gui.fluid_auto_output.unselected")
+                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.unselected"))
                             .toArray(Component[]::new));
                 } else if (trait.getFluidOutputDirection() == side) {
                     if (trait.isAutoOutputFluids()) {
@@ -64,7 +64,7 @@ public class AutoOutputFluidConfigHandler implements IDirectionalConfigHandler {
                     }
                 } else {
                     setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(LangHandler.getMultiLang("gtceu.gui.fluid_auto_output.other_direction")
+                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.fluid_auto_output.other_direction"))
                             .toArray(Component[]::new));
                 }
             }

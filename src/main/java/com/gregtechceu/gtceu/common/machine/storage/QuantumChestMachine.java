@@ -204,7 +204,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 var drained = cache.extractItem(0, player.isShiftKeyDown() ? stored.getMaxStackSize() : 1, false);
                 if (!drained.isEmpty()) {
                     if (!player.addItem(drained)) {
-                        Block.popResourceFromFace(getLevel(), getBlockPos(), getFrontFacing(), drained);
+                        net.minecraft.world.level.block.Block.popResource(getLevel(), getBlockPos().relative(getFrontFacing()), drained);
                     }
                 }
             }

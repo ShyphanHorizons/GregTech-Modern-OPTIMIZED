@@ -52,7 +52,7 @@ public class AutoOutputItemConfigHandler implements IDirectionalConfigHandler {
 
                 if (side == null) {
                     setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(LangHandler.getMultiLang("gtceu.gui.item_auto_output.unselected")
+                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.item_auto_output.unselected"))
                             .toArray(Component[]::new));
                 } else if (trait.getItemOutputDirection() == side) {
                     if (trait.isAutoOutputItems()) {
@@ -64,7 +64,7 @@ public class AutoOutputItemConfigHandler implements IDirectionalConfigHandler {
                     }
                 } else {
                     setButtonTexture(TEXTURE_OFF);
-                    setHoverTooltips(LangHandler.getMultiLang("gtceu.gui.item_auto_output.other_direction")
+                    setHoverTooltips(List.of(Component.translatable("gtceu.gui.item_auto_output.other_direction"))
                             .toArray(Component[]::new));
                 }
             }

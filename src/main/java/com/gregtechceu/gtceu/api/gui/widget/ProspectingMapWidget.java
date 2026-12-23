@@ -115,7 +115,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
             for (int z = 0; z < mode.cellSize; z++) {
                 for (var item : data[x][z]) {
                     newItems.add(item);
-                    addNewItem(mode.getUniqueId(item), mode.getDescription(item), mode.getItemIcon(item),
+                    addNewItem(mode.getUniqueId(item), Component.empty().append(mode.getDescription(item)), mode.getItemIcon(item),
                             mode.getItemColor(item));
                 }
             }

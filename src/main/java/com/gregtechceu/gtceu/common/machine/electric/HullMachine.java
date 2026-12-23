@@ -133,6 +133,6 @@ public class HullMachine extends TieredPartMachine implements IMonitorComponent 
 
     @Override
     public IGuiTexture getIcon() {
-        return GuiTextures.CROSS;
+        return GuiTextures.CLOSE_ICON;
     }
 }

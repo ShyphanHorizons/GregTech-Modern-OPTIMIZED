@@ -307,12 +307,14 @@ public class BlockHighlightRenderer {
     }
 
     private static void drawOverlayTexture(PoseStack poseStack, MultiBufferSource bufferSource,
-                                           ResourceTexture texture, int color,
+                                           IGuiTexture texture, int color,
                                            float x, float y, float w, float h) {
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(texture.imageLocation));
+        ResourceTexture resourceTexture = asResourceTexture(texture);
+        if (resourceTexture == null) return;
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.text(resourceTexture.imageLocation));
         var pose = poseStack.last().pose();
-        float u0 = texture.offsetX, v0 = texture.offsetY;
-        float u1 = texture.imageWidth, v1 = texture.imageHeight;
+        float u0 = resourceTexture.offsetX, v0 = resourceTexture.offsetY;
+        float u1 = resourceTexture.imageWidth, v1 = resourceTexture.imageHeight;
         // spotless:off
         consumer.addVertex(pose, x, y + h, 0).setColor(color).setUv(u0, v0 + v1).setLight(LightTexture.FULL_BRIGHT);
         consumer.addVertex(pose, x + w, y + h, 0).setColor(color).setUv(u0 + u1, v0 + v1).setLight(LightTexture.FULL_BRIGHT);
@@ -322,7 +324,7 @@ public class BlockHighlightRenderer {
     }
 
     private static void drawOverlayTextureWithMargin(PoseStack poseStack, MultiBufferSource bufferSource,
-                                                     ResourceTexture texture, int color,
+                                                     IGuiTexture texture, int color,
                                                      float x, float y, float m) {
         drawOverlayTexture(poseStack, bufferSource, texture, color,
                 x + m, y + m, (float) 4 - 2 * m, (float) 4 - 2 * m);

@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.machine;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -95,13 +96,13 @@ public interface GTMachineInstanceFactories {
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_EMPTY = (info) -> {
         var hpcaTrait = new HPCAComponentTrait(0, 0, false, false);
         return new HPCAComponentPartMachine(info, false, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/empty_component.png")),
-                GTGuiTextures.HPCA_EMPTY_COMPONENT, hpcaTrait);
+                GuiTextures.HPCA_ICON_EMPTY_COMPONENT, hpcaTrait);
     };
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_BRIDGE = (info) -> {
         var hpcaTrait = new HPCAComponentTrait(GTValues.VA[GTValues.IV], GTValues.VA[GTValues.IV], false, true);
         return new HPCAComponentPartMachine(info, true, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/bridge_component.png")),
-                GTGuiTextures.HPCA_BRIDGE_COMPONENT, hpcaTrait);
+                GuiTextures.HPCA_ICON_BRIDGE_COMPONENT, hpcaTrait);
     };
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_COMPUTATION = (info) -> {
@@ -121,13 +122,13 @@ public interface GTMachineInstanceFactories {
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_HEAT_SINK = (info) -> {
         var hpcaTrait = HPCAComponentPartMachine.createHPCACoolerTrait(false);
         return new HPCAComponentPartMachine(info, false, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/heat_sink_component.png")),
-                GTGuiTextures.HPCA_HEAT_SINK_COMPONENT, hpcaTrait);
+                GuiTextures.HPCA_ICON_HEAT_SINK_COMPONENT, hpcaTrait);
     };
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_COOLER_ADVANCED = (info) -> {
         var hpcaTrait = HPCAComponentPartMachine.createHPCACoolerTrait(true);
         return new HPCAComponentPartMachine(info, true,
                 new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/active_cooler_component.png")),
-                GTGuiTextures.HPCA_ACTIVE_COOLER_COMPONENT, hpcaTrait);
+                GuiTextures.HPCA_ICON_ACTIVE_COOLER_COMPONENT, hpcaTrait);
     };
 }

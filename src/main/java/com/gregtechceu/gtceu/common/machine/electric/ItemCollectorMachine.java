@@ -261,7 +261,7 @@ public class ItemCollectorMachine extends TieredEnergyMachine
         WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
         group.addWidget(new LabelWidget(4, 4, "Collection range"));
         group.addWidget(new IntInputWidget(100, 2, 70, 20, this::getRange, this::setRange));
-        group.addWidget(new SlotWidget(filterInventory.storage, 0, 4, 32)
+        group.addWidget(new SlotWidget(filterInventory, 0, 4, 32)
                 .setBackground(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         for (int i = 0; i < output.getSize(); i++) {
             group.addWidget(new SlotWidget(output.storage, i,
