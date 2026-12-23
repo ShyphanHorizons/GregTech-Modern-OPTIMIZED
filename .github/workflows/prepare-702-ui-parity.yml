@@ -1,9 +1,9 @@
 name: Prepare 7.0.2 UI parity workspace
 
 on:
-  push:
+  pull_request:
     branches:
-      - work/restore-702-ui-parity
+      - work/ldlib1-ui-restore
 
 permissions:
   contents: read
