@@ -1,21 +1,13 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.cover.CoverBehavior;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
-import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
-import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ISyncManaged;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
-import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
 import lombok.Getter;
@@ -23,68 +15,73 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-public abstract class FilterHandler<T, F extends Filter<T, F>> implements ISyncManaged {
+import javax.annotation.ParametersAreNonnullByDefault;
+
+/**
+ * A filter handler represents a slot that can hold filters for a specific type of stack/object.
+ *
+ * @param <T> The stack/object type this filter handler holds filters for.
+ */
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+public class FilterHandler<T> implements ISyncManaged {
 
     @Getter
     private final SyncDataHolder syncDataHolder = new SyncDataHolder(this);
 
     private final ISyncManaged container;
+    @Getter
+    private final Class<T> filterableType;
 
-    @SaveField
+    private @Nullable Filter<T> filter;
+
+    @SaveField(nbtKey = "filterItem")
     @SyncToClient
     @Getter
-    private ItemStack filterItem = ItemStack.EMPTY;
+    private CustomItemStackHandler filterSlot;
 
-    private @Nullable F filter;
-    private @Nullable CustomItemStackHandler filterSlot;
-    private @Nullable WidgetGroup filterGroup;
+    private Consumer<Filter<T>> onFilterLoaded = (filter) -> {};
+    private Runnable onFilterRemoved = () -> {};
+    private Consumer<Filter<T>> onFilterUpdated = (filter) -> {};
 
-    private Consumer<F> onFilterLoaded = (filter) -> {};
-    private Consumer<F> onFilterRemoved = (filter) -> {};
-    private Consumer<F> onFilterUpdated = (filter) -> {};
-
-    public FilterHandler(ISyncManaged container) {
+    /**
+     * @param container      The machine/pipe/cover/etc this filter handler is attached to.
+     * @param filterableType The stack/object type which this filter handler should hold filters for.
+     */
+    public FilterHandler(ISyncManaged container, Class<T> filterableType) {
         this.container = container;
+        this.filterableType = filterableType;
+
+        this.filterSlot = new CustomItemStackHandler(1) {
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return 1;
+            }
+        };
+
+        this.filterSlot.setFilter(this::canInsertFilterItem);
+        this.filterSlot.setOnContentsChanged(this::updateFilter);
     }
-
-    protected abstract F loadFilter(ItemStack filterItem);
-
-    protected abstract F getEmptyFilter();
-
-    protected abstract boolean canInsertFilterItem(ItemStack itemStack);
 
     //////////////////////////////////
     // ***** PUBLIC API ******//
     //////////////////////////////////
 
-    public Widget createFilterSlotUI(int xPos, int yPos) {
-        return new SlotWidget(getFilterSlot(), 0, xPos, yPos)
-                .setChangeListener(this::updateFilter)
-                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
-    }
-
-    public Widget createFilterConfigUI(int xPos, int yPos, int width, int height) {
-        this.filterGroup = new WidgetGroup(xPos, yPos, width, height);
-        if (!this.filterItem.isEmpty()) {
-            this.filterGroup.addWidget(getFilter().openConfigurator(0, 0));
-        }
-
-        return this.filterGroup;
+    public boolean canInsertFilterItem(ItemStack itemStack) {
+        return Filters.isValidFilter(filterableType, itemStack.getItem());
     }
 
     public boolean isFilterPresent() {
-        return filter != null || !filterItem.isEmpty();
+        return filter != null;
     }
 
-    public F getFilter() {
-        if (this.filter == null) {
-            if (this.filterItem.isEmpty()) {
-                return getEmptyFilter();
-            } else {
-                loadFilterFromItem();
-            }
-        }
+    public ItemStack getFilterItem() {
+        return filterSlot.getStackInSlot(0);
+    }
 
+    public Filter<T> getFilter() {
+        if (this.filter == null) return Filters.getEmptyFilter();
         return this.filter;
     }
 
@@ -92,17 +89,17 @@ public abstract class FilterHandler<T, F extends Filter<T, F>> implements ISyncM
         return getFilter().test(resource);
     }
 
-    public FilterHandler<T, F> onFilterLoaded(Consumer<F> onFilterLoaded) {
+    public FilterHandler<T> onFilterLoaded(Consumer<Filter<T>> onFilterLoaded) {
         this.onFilterLoaded = onFilterLoaded;
         return this;
     }
 
-    public FilterHandler<T, F> onFilterRemoved(Consumer<F> onFilterRemoved) {
+    public FilterHandler<T> onFilterRemoved(Runnable onFilterRemoved) {
         this.onFilterRemoved = onFilterRemoved;
         return this;
     }
 
-    public FilterHandler<T, F> onFilterUpdated(Consumer<F> onFilterUpdated) {
+    public FilterHandler<T> onFilterUpdated(Consumer<Filter<T>> onFilterUpdated) {
         this.onFilterUpdated = onFilterUpdated;
         return this;
     }
@@ -111,72 +108,29 @@ public abstract class FilterHandler<T, F extends Filter<T, F>> implements ISyncM
     // ***** FILTER HANDLING ******//
     ///////////////////////////////////////
 
-    private CustomItemStackHandler getFilterSlot() {
-        if (this.filterSlot == null) {
-            this.filterSlot = new CustomItemStackHandler(this.filterItem) {
-
-                @Override
-                public int getSlotLimit(int slot) {
-                    return 1;
-                }
-            };
-
-            this.filterSlot.setFilter(this::canInsertFilterItem);
-        }
-
-        return this.filterSlot;
-    }
-
     public void setFilterItem(ItemStack item) {
-        getFilterSlot().setStackInSlot(0, item);
-        updateFilter();
+        filterSlot.setStackInSlot(0, item);
     }
 
     private void updateFilter() {
-        var filterContainer = getFilterSlot();
+        ItemStack filterItem = getFilterItem();
 
-        if (GTCEu.isClientThread()) {
-            if (!filterContainer.getStackInSlot(0).isEmpty() && !this.filterItem.isEmpty()) {
-                return;
-            }
+        if (GTCEu.isClientThread() && this.filter != null && !filterItem.isEmpty()) {
+            return;
         }
 
-        this.filterItem = filterContainer.getStackInSlot(0);
-        syncDataHolder.markClientSyncFieldDirty("filterItem");
+        syncDataHolder.markClientSyncFieldDirty("filterSlot");
 
         if (this.filter != null) {
             this.filter = null;
-            this.onFilterRemoved.accept(this.filter);
+            this.onFilterRemoved.run();
         }
 
-        loadFilterFromItem();
-    }
-
-    private void loadFilterFromItem() {
-        if (!this.filterItem.isEmpty()) {
-            this.filter = loadFilter(this.filterItem);
+        if (!filterItem.isEmpty()) {
+            this.filter = Filters.loadFilter(filterableType, filterItem);
+            filter.onFilterLoaded(this);
             filter.setOnUpdated(this.onFilterUpdated);
-            if (filter instanceof SmartItemFilter smart &&
-                    container instanceof CoverBehavior cover &&
-                    cover.coverHolder instanceof MachineCoverContainer mcc) {
-                var machine = MetaMachine.getMachine(mcc.getLevel(), mcc.getBlockPos());
-                if (machine != null) {
-                    smart.setModeFromMachine(machine.getDefinition().getName());
-                }
-            }
             this.onFilterLoaded.accept(this.filter);
-        }
-        updateFilterGroupUI();
-    }
-
-    private void updateFilterGroupUI() {
-        if (this.filterGroup == null)
-            return;
-
-        this.filterGroup.clearAllWidgets();
-
-        if (!this.filterItem.isEmpty() && this.filter != null) {
-            this.filterGroup.addWidget(this.filter.openConfigurator(0, 0));
         }
     }
 

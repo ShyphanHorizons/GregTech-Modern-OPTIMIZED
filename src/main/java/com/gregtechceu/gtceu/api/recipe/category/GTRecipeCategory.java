@@ -5,69 +5,90 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
-import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
-import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
-
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.function.Supplier;
 
 @Accessors(chain = true)
 public class GTRecipeCategory {
 
-    // Placeholder category used if category isn't defined for a recipe for registration
-    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory(GTCEu.id("default"),
-            GTRecipeTypes.DUMMY_RECIPES);
+    @ApiStatus.Internal
+    public static Map<ResourceKey<RecipeType<?>>, Supplier<ItemStack>> ICON_CACHE = new Object2ObjectOpenHashMap<>();
 
-    public final ResourceLocation registryKey;
-    public final String name;
-    @Getter
-    private final GTRecipeType recipeType;
-    @Getter
-    private final String languageKey;
+    public final ResourceLocation id;
+    private final Supplier<GTRecipeType> recipeType;
     @Nullable
     @Setter
-    private IGuiTexture icon = null;
+    private CategoryIcon icon = null;
     @Getter
     @Setter
     private boolean isXEIVisible = true;
+    @Getter
+    private final boolean isDefault;
 
-    public GTRecipeCategory(@NotNull GTRecipeType recipeType) {
+    private GTRecipeCategory(@NotNull ResourceLocation id, @NotNull Supplier<GTRecipeType> recipeType,
+                             boolean isDefault) {
         this.recipeType = recipeType;
-        this.name = recipeType.registryName.getPath();
-        this.registryKey = recipeType.registryName;
-        this.languageKey = recipeType.getTranslationKey();
+        this.id = id;
+        this.isDefault = isDefault;
     }
 
-    public GTRecipeCategory(@NotNull ResourceLocation registryKey, @NotNull GTRecipeType recipeType) {
-        this.recipeType = recipeType;
-        this.name = registryKey.getPath();
-        this.registryKey = registryKey;
-        this.languageKey = registryKey.toLanguageKey("recipe_category");
+    public GTRecipeCategory(@NotNull ResourceLocation id, @NotNull Supplier<GTRecipeType> recipeType) {
+        this(id, recipeType, false);
     }
 
     public static GTRecipeCategory registerDefault(@NotNull GTRecipeType recipeType) {
-        GTRecipeCategory category = new GTRecipeCategory(recipeType);
-        GTRegistries.register(GTRegistries.RECIPE_CATEGORIES, category.registryKey, category);
+        GTRecipeCategory category = new GTRecipeCategory(recipeType.id, () -> recipeType, true);
+        Registry.register(GTRegistries.RECIPE_CATEGORIES, category.id, category);
         return category;
     }
 
-    public IGuiTexture getIcon() {
+    public GTRecipeType getRecipeType() {
+        return recipeType.get();
+    }
+
+    public String getLanguageKey() {
+        return isDefault ? id.toLanguageKey("recipe_type") : id.toLanguageKey("recipe_category");
+    }
+
+    public Component getName() {
+        return Component.translatable(getLanguageKey());
+    }
+
+    public CategoryIcon getIcon() {
         if (icon == null) {
-            if (recipeType.getIconSupplier() != null) icon = new ItemStackTexture(recipeType.getIconSupplier().get());
-            else icon = new ItemStackTexture(Items.BARRIER);
+            var defaultKey = ResourceKey.create(Registries.RECIPE_TYPE, recipeType.get().id);
+            if (getRecipeType().getIconSupplier() != null) {
+                icon = new CategoryIcon(getRecipeType().getIconSupplier().get());
+            } else if (ICON_CACHE.containsKey(defaultKey)) {
+                icon = new CategoryIcon(ICON_CACHE.get(defaultKey).get());
+            } else {
+                icon = new CategoryIcon(new ItemStack(Items.BARRIER));
+            }
         }
         return icon;
     }
 
     public void addRecipe(GTRecipe recipe) {
-        recipeType.addToCategoryMap(this, recipe);
+        getRecipeType().addToCategoryMap(this, recipe);
     }
 
     public boolean shouldRegisterDisplays() {
@@ -79,16 +100,16 @@ public class GTRecipeCategory {
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof GTRecipeCategory that)) return false;
-        return this.registryKey.equals(that.registryKey);
+        return this.id.equals(that.id);
     }
 
     @Override
     public int hashCode() {
-        return registryKey.hashCode();
+        return id.hashCode();
     }
 
     @Override
     public String toString() {
-        return "GTRecipeCategory{%s}".formatted(this.registryKey);
+        return "GTRecipeCategory{%s}".formatted(this.id);
     }
 }

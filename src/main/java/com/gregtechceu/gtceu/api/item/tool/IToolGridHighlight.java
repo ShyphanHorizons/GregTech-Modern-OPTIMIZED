@@ -1,13 +1,12 @@
 package com.gregtechceu.gtceu.api.item.tool;
 
-import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
+import brachy.modularui.drawable.UITexture;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -37,11 +36,12 @@ public interface IToolGridHighlight {
      * @param pos       Block pos
      * @param state     Block state
      * @param toolTypes The GT tool types of the held item, if any
+     * @param held
      * @param side      The machine side which this grid segment correspond to
      * @return The icon to be rendered, or null
      */
-    default @Nullable ResourceTexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
-                                               ItemStack held, Direction side) {
+    default @Nullable UITexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
+                                         ItemStack held, Direction side) {
         return null;
     }
 }
