@@ -24,7 +24,6 @@ import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.common.machine.GTMachineInstanceFactories;
 import com.gregtechceu.gtceu.common.machine.electric.*;
 import com.gregtechceu.gtceu.common.machine.misc.EquipmentFoundryMachine;
-import com.gregtechceu.gtceu.common.machine.mui.TestMuiMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.*;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.AdvancedMonitorPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.monitor.MonitorPartMachine;
@@ -34,8 +33,7 @@ import com.gregtechceu.gtceu.common.machine.steam.SteamSolarBoiler;
 import com.gregtechceu.gtceu.common.machine.steam.SteamSolidBoilerMachine;
 import com.gregtechceu.gtceu.common.machine.storage.*;
 import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
-import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
+import com.gregtechceu.gtceu.common.data.machines.GTSingleblockMachineUIs;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.longdistance.LDFluidEndpointMachine;
 import com.gregtechceu.gtceu.common.pipelike.item.longdistance.LDItemEndpointMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -48,7 +46,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.fluids.FluidType;
 
-import brachy.modularui.api.drawable.Text;
+
 import com.google.common.math.IntMath;
 import it.unimi.dsi.fastutil.Pair;
 
@@ -84,7 +82,6 @@ public class GTMachines {
                     .recipeType(STEAM_BOILER_RECIPES)
                     .recipeModifier(SteamBoilerMachine::recipeModifier)
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/coal"))
-                    .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltipLang(pressure ? "Faster than the Small Steam Solid Fuel Boiler" :
                             "An early way to get Steam Power")
                     .defaultTooltip()
@@ -102,7 +99,6 @@ public class GTMachines {
                     .recipeType(STEAM_BOILER_RECIPES)
                     .recipeModifier(SteamBoilerMachine::recipeModifier)
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/lava"))
-                    .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltipLang(pressure ? "Faster than the Small Steam Liquid Fuel Boiler" :
                             "A Boiler running off Liquids")
                     .defaultTooltip()
@@ -120,7 +116,6 @@ public class GTMachines {
                     .recipeType(STEAM_BOILER_RECIPES)
                     .recipeModifier(SteamBoilerMachine::recipeModifier)
                     .workableSteamHullModel(pressure, GTCEu.id("block/generators/boiler/solar"))
-                    .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .tooltipLang("Steam Power by Sun")
                     .defaultTooltip()
                     .tooltips(Component.translatable("common.gtceu.tooltip.produces_fluid",
@@ -140,8 +135,7 @@ public class GTMachines {
                     .recipeType(GTRecipeTypes.MACERATOR_RECIPES)
                     .recipeModifier(SimpleSteamMachine::recipeModifier)
                     .addOutputLimit(ItemRecipeCapability.CAP, 1)
-                    .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                    .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                     .tooltipLang("Macerating your Ores without Byproducts")
                     .defaultTooltip()
                     .modelProperty(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.BACK)
@@ -179,7 +173,6 @@ public class GTMachines {
                                     isHP ? 240 / 20 : 280 / 20)),
                             Component.translatable("machine.gtceu.miner.working_area",
                                     IMiner.getWorkingArea(isHP ? 6 : 4), IMiner.getWorkingArea(isHP ? 6 : 4)))
-                    .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
                     .modelProperty(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.UP)
                     .workableSteamHullModel(isHP, isHP ?
                             GTCEu.id("block/machines/high_pressure_steam_miner") :
@@ -1108,7 +1101,6 @@ public class GTMachines {
             .abilities(PartAbility.STEAM_IMPORT_ITEMS)
             .modelProperty(IS_FORMED, false)
             .colorOverlaySteamHullModel(OVERLAY_ITEM_HATCH_INPUT, "overlay_pipe", "overlay_pipe_in_emissive")
-            .themeId(GTGuiTheme.BRONZE.getId())
             .lang("Steam Input Bus")
             .tooltips(Component.translatable("machine.gtceu.item_bus.import.tooltip"),
                     Component.translatable("machine.gtceu.steam_bus.tooltip"),
@@ -1122,7 +1114,6 @@ public class GTMachines {
             .abilities(PartAbility.STEAM_EXPORT_ITEMS)
             .modelProperty(IS_FORMED, false)
             .colorOverlaySteamHullModel(OVERLAY_ITEM_HATCH_OUTPUT, "overlay_pipe", "overlay_pipe_out_emissive")
-            .themeId(GTGuiTheme.BRONZE.getId())
             .lang("Steam Output Bus")
             .tooltips(Component.translatable("machine.gtceu.item_bus.export.tooltip"),
                     Component.translatable("machine.gtceu.steam_bus.tooltip"),
@@ -1136,7 +1127,6 @@ public class GTMachines {
             .abilities(PartAbility.STEAM)
             .modelProperty(IS_FORMED, false)
             .overlaySteamHullModel("steam_hatch")
-            .themeId(GTGuiTheme.BRONZE.getId())
             .tooltips(GTCommonComponents.Tooltips.fluidStorageCapacity(SteamHatchPartMachine.INITIAL_TANK_CAPACITY),
                     Component.translatable("machine.gtceu.steam.steam_hatch.tooltip"))
             .allowCoverOnFront(true)
@@ -1148,7 +1138,6 @@ public class GTMachines {
             .modelProperty(IS_FORMED, false)
             .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .simpleModel(GTCEu.id("block/machine/part/coke_oven_hatch"))
-            .themeId(GTGuiTheme.PRIMITIVE.getId())
             .tooltipLang("Allows automation access for the Coke Oven.")
             .defaultTooltip()
             .register();
@@ -1170,7 +1159,6 @@ public class GTMachines {
                             return models;
                         });
                     }))
-            .themeId(GTGuiTheme.PRIMITIVE.getId())
             .tooltipLang("Primitive Fluid Output for Water Pump")
             .defaultTooltip()
             .register();
@@ -1380,7 +1368,6 @@ public class GTMachines {
     public static final MachineEntry<MachineDefinition> EQUIPMENT_FOUNDRY = REGISTRATE
             .machine("equipment_foundry", EquipmentFoundryMachine::new)
             .rotationState(RotationState.NONE)
-            .themeId(GTGuiTheme.EQUIPMENT_FOUNDRY.getId())
             .model(createBasicMachineModel(GTCEu.id("block/machine/equipment_foundry/base")))
             .register();
 
