@@ -120,6 +120,11 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
                                     pressed ? "behaviour.soft_hammer.enabled" : "behaviour.soft_hammer.disabled"))));
         }
         if (this instanceof MetaMachine machine) {
+            for (var trait : machine.getTraitHolder().getAllTraits()) {
+                if (trait instanceof com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait provider) {
+                    configuratorPanel.attachConfigurators(provider.getConfigurator());
+                }
+            }
             for (var direction : Direction.values()) {
                 if (machine.getCoverContainer().hasCover(direction)) {
                     var configurator = machine.getCoverContainer().getCoverAtSide(direction).getConfigurator();
