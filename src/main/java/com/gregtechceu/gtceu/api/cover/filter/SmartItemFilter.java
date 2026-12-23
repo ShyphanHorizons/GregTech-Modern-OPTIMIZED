@@ -148,7 +148,7 @@ public class SmartItemFilter extends Filter<ItemStack> {
             return Arrays.stream(VALUES)
                     .map(v -> new ResourceTexture(GTCEu.id(
                             "textures/block/machines/" + v.localeName + "/overlay_front.png")))
-                    .toArray(UITexture[]::new);
+                    .toArray(IGuiTexture[]::new);
         }
     }
 }
