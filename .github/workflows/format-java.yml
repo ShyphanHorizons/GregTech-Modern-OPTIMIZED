@@ -37,6 +37,11 @@ jobs:
       - name: Setup Build
         if: steps.filter.outputs.code == 'true'
         uses: ./.github/actions/build_setup
+      - name: Restore PR branch after build setup
+        if: steps.filter.outputs.code == 'true' && github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: git checkout -B "$HEAD_REF" "origin/$HEAD_REF"
       - name: Apply Spotless Formatting
         if: steps.filter.outputs.code == 'true'
         run: ./gradlew spotlessApply --warning-mode all
