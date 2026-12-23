@@ -15,8 +15,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.common.item.tool.behavior.ToolModeSwitchBehavior;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
@@ -27,15 +25,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.datafixers.util.Pair;
 import lombok.Getter;
 import lombok.Setter;
@@ -296,15 +292,12 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     }
 
     @Override
-    public void attachRightConfigurators(Flow flow, ModularPanel<?> panel, PanelSyncManager syncManager) {
-        flow.childIf(supportsAutoOutputItems(), () -> GTMuiWidgets.createAutoOutputItemButton(this))
-                .childIf(supportsAutoOutputItems(), () -> GTMuiWidgets.createInputFromOutputItem(this))
-                .childIf(supportsAutoOutputFluids(), () -> GTMuiWidgets.createAutoOutputFluidButton(this))
-                .childIf(supportsAutoOutputFluids(), () -> GTMuiWidgets.createInputFromOutputFluid(this));
+    public com.gregtechceu.gtceu.api.gui.fancy.IFancyConfigurator getConfigurator() {
+        return new AutoOutputFancyConfigurator(this);
     }
 
     @Override
-    public @Nullable UITexture getGridOverlayIcon(Player player, BlockPos pos, BlockState state,
+    public @Nullable IGuiTexture getGridOverlayIcon(Player player, BlockPos pos, BlockState state,
                                                   Set<GTToolType> toolTypes, ItemStack held, Direction side) {
         if (toolTypes.contains(GTToolType.WRENCH)) {
             if (!player.isShiftKeyDown()) {
@@ -314,14 +307,14 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
                     var canSwitchFluidOutputToSide = supportsAutoOutputFluids() &&
                             fluidOutputDirectionValidator.test(side) && side != getFluidOutputDirection();
                     if (canSwitchItemOutputToSide || canSwitchFluidOutputToSide)
-                        return GTGuiTextures.TOOL_IO_FACING_ROTATION;
+                        return com.gregtechceu.gtceu.api.gui.GuiTextures.TOOL_IO_FACING_ROTATION;
                 }
             }
         }
         if (toolTypes.contains(GTToolType.SCREWDRIVER)) {
             if (side == getItemOutputDirection() || side == getFluidOutputDirection()) {
-                if (player.isShiftKeyDown()) return GTGuiTextures.TOOL_ALLOW_INPUT;
-                return GTGuiTextures.TOOL_AUTO_OUTPUT;
+                if (player.isShiftKeyDown()) return com.gregtechceu.gtceu.api.gui.GuiTextures.TOOL_ALLOW_INPUT;
+                return com.gregtechceu.gtceu.api.gui.GuiTextures.TOOL_AUTO_OUTPUT;
             }
         }
         return null;
