@@ -6,63 +6,53 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
-
+import java.util.ArrayList;
 import java.util.List;
 
 public class GTRecipeUIModifiers {
 
+    private static void addLine(WidgetGroup widget, String text) {
+        widget.addWidget(new LabelWidget(0, widget.getSize().height, text));
+    }
+
     public static final RecipeUIModifier TEMP_COIL_INFO = (recipe, widget) -> {
-        if (recipe.data.contains("ebf_temp")) {
-            int temp = recipe.data.getInt("ebf_temp");
+        if (!recipe.data.contains("ebf_temp")) return;
+        int temp = recipe.data.getInt("ebf_temp");
+        addLine(widget, Component.translatable("gui.gtceu.recipe.temperature",
+                FormattingUtil.formatTemperature(temp)).getString());
 
-            widget.textComponents.child(new TextWidget<>(
-                    Text.lang("gui.gtceu.recipe.temperature", FormattingUtil.formatTemperature(temp))));
+        ICoilType requiredCoil = ICoilType.getMinRequiredType(temp);
+        if (requiredCoil != null && requiredCoil.getMaterial() != null) {
+            addLine(widget, Component.translatable("gui.gtceu.recipe.coil.tier",
+                    Component.translatable(requiredCoil.getMaterial().value().getUnlocalizedName()).getString())
+                    .getString());
+        }
 
-            Flow coilRow = Flow.row().coverChildrenHeight();
-
-            ICoilType requiredCoil = ICoilType.getMinRequiredType(temp);
-
-            if (requiredCoil != null && requiredCoil.getMaterial() != null) {
-                coilRow.child(new TextWidget<>(Text.lang("gui.gtceu.recipe.coil.tier",
-                        Component.translatable(requiredCoil.getMaterial().value().getUnlocalizedName())
-                                .getString())));
-            }
-
-            List<ItemStack> items = GTCEuAPI.HEATING_COILS.entrySet().stream()
-                    .filter(coil -> coil.getKey().getCoilTemperature() >= temp)
-                    .map(coil -> new ItemStack(coil.getValue().get())).toList();
-
-            coilRow.child(RecipeViewerSlotWidget.create(ItemStack.class)
-                    .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
-                    .value(ItemStackList.of(items))
-                    .background(IDrawable.EMPTY)
-                    .right(20));
-
-            widget.textComponents.child(coilRow);
+        List<ItemStack> items = GTCEuAPI.HEATING_COILS.entrySet().stream()
+                .filter(coil -> coil.getKey().getCoilTemperature() >= temp)
+                .map(coil -> new ItemStack(coil.getValue().get())).toList();
+        if (!items.isEmpty()) {
+            addLine(widget, Component.translatable("gui.gtceu.recipe.coils_available",
+                    String.join(", ", items.stream().map(stack -> stack.getHoverName().getString()).toList()))
+                    .getString());
         }
     };
 
     public static final RecipeUIModifier RESEARCH_INFO = (recipe, widget) -> {
         for (var condition : recipe.conditions) {
             if (condition instanceof ResearchCondition researchCondition) {
-                var row = Flow.row();
+                List<String> names = new ArrayList<>();
                 for (var researchItem : researchCondition.getData()) {
-                    row.child(RecipeViewerSlotWidget.create(ItemStack.class)
-                            .marginLeft(2)
-                            .recipeSlotRole(RecipeSlotRole.CATALYST)
-                            .value(researchItem.dataItem()));
+                    ItemStack stack = researchItem.dataItem();
+                    if (!stack.isEmpty()) names.add(stack.getHoverName().getString());
                 }
-                widget.child(row.name("research_info"));
+                if (!names.isEmpty()) addLine(widget, String.join(", ", names));
             }
         }
     };
