@@ -37,7 +37,7 @@ public class MultiblockInfoJeiCategory extends ModularUIRecipeCategory<Multibloc
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
         super(definition -> new ModularWrapper<>(
-                new MultiblockPreviewWidget(definition, null, WIDTH, HEIGHT, false)));
+                new MultiblockPreviewWidget(definition, MultiblockSchemaInfo.getOrCreate(definition), WIDTH, HEIGHT, false)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
         this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
@@ -58,7 +58,7 @@ public class MultiblockInfoJeiCategory extends ModularUIRecipeCategory<Multibloc
                 .addIngredient(VanillaTypes.ITEM_STACK, new ItemStack(definition.getBlock()));
 
         List<ItemStack> requiredBlocks = new ArrayList<>();
-        new MultiblockSchemaInfo(definition).getBlockCounts()
+        MultiblockSchemaInfo.getOrCreate(definition).getBlockCounts()
                 .forEach((block, count) -> requiredBlocks.add(new ItemStack(block, count)));
         requiredBlocks.forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                 .addIngredient(VanillaTypes.ITEM_STACK, stack));
