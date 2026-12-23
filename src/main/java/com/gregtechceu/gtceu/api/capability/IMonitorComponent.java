@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import org.jetbrains.annotations.Nullable;
 
 public interface IMonitorComponent {
@@ -13,7 +13,7 @@ public interface IMonitorComponent {
         return false;
     }
 
-    IDrawable getIcon();
+    IGuiTexture getIcon();
 
     default BlockPos getComponentPos() {
         if (this instanceof BlockEntity be) {
