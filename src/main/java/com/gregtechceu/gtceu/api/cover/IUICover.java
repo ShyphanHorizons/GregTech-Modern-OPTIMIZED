@@ -42,7 +42,12 @@ public interface IUICover extends IUIHolder {
 
     default void onUIClosed() {}
 
-    Widget createUIWidget();
+    default Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 28);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                self().getClass().getSimpleName()));
+        return group;
+    }
 
     @Override
     default void markAsDirty() {}
