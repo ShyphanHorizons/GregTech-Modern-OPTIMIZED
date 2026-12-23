@@ -22,10 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.NoArgsConstructor;
@@ -33,6 +29,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import java.util.function.Supplier;
 
 @NoArgsConstructor
@@ -102,24 +100,14 @@ public class AdjacentBlockCondition extends RecipeCondition<AdjacentBlockConditi
     @Override
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
-            var row = Flow.row().coverChildrenHeight().widthRel(1);
-
-            row.child(Text.lang("recipe_condition.gtceu.adjacent_block").asWidget());
-
-            List<ItemStack> stacksToDisplay = new ArrayList<>();
+            widget.addWidget(new LabelWidget(0, widget.getSize().height,
+                    Component.translatable("recipe_condition.gtceu.adjacent_block").getString()));
             for (HolderSet<Block> set : resolvedBlocks) {
                 for (var blockEntry : set) {
-                    stacksToDisplay.add(new ItemStack(blockEntry.value().asItem()));
+                    widget.addWidget(new LabelWidget(4, widget.getSize().height,
+                            blockEntry.value().getName().getString()));
                 }
             }
-
-            for (var stack : stacksToDisplay) {
-                row.child(RecipeViewerSlotWidget.create(ItemStack.class).marginLeft(2)
-                        .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
-                        .value(stack));
-            }
-
-            widget.textComponents.child(row);
         };
     }
 
