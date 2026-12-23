@@ -26,7 +26,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class AdvancedItemVoidingCover extends ItemVoidingCover implements IUICover {
+public class AdvancedItemVoidingCover extends ItemVoidingCover {
 
     @SaveField
     @SyncToClient
