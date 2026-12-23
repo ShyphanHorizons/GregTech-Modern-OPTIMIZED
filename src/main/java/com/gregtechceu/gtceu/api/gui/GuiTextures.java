@@ -503,7 +503,7 @@ public class GuiTextures {
             "gtceu:textures/gui/icon/close.png");
     public static final ResourceTexture ICON_UP = new ResourceTexture("gtceu:textures/gui/base/up.png");
     public static final ResourceTexture ICON_DOWN = new ResourceTexture(
-            "gtceu:textures/gui/base/up.png");
+            "gtceu:textures/block/dim_markers/overworld/down.png");
     public static final ResourceTexture ICON_RIGHT = new ResourceTexture(
             "gtceu:textures/gui/widget/right.png");
     public static final ResourceTexture ICON_LEFT = new ResourceTexture(
