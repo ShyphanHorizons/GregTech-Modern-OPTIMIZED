@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
@@ -20,9 +19,7 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.miner.LargeMinerLogic;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.*;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -35,16 +32,6 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -190,109 +177,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
         return true;
     }
 
-    @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        BooleanSyncValue silk = syncManager.getOrCreateSyncHandler("silkTouch", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(() -> getRecipeLogic().isSilkTouchMode(),
-                        (v) -> getRecipeLogic().setSilkTouchMode(v)).allowC2S());
-        BooleanSyncValue chunk = syncManager.getOrCreateSyncHandler("chunk", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(() -> getRecipeLogic().isChunkMode(),
-                        (v) -> getRecipeLogic().setChunkMode(v)).allowC2S());
 
-        return MachineUIPanelBuilder.panelBuilder(this).rightConfigurators(f -> f
-                .child(new ToggleButton()
-                        .value(silk)
-                        .overlay(new ItemDrawable(Items.FEATHER))
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.large_miner.silk_touch")
-                                .append(LangUtil.enabledBooleanKey("common.gtceu", silk.getBoolValue()))))
-                        .tooltipAutoUpdate(true))
-                .child(new ToggleButton()
-                        .value(chunk)
-                        .overlay(false, GTGuiTextures.BUTTON_CHUNK_ALIGN[0])
-                        .overlay(true, GTGuiTextures.BUTTON_CHUNK_ALIGN[1])
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.large_miner.chunk_mode")
-                                .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
-                        .tooltipAutoUpdate(true)));
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        BooleanSyncValue done = syncManager.getOrCreateSyncHandler("done", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(() -> getRecipeLogic().isDone()));
-        IntSyncValue workingArea = syncManager.getOrCreateSyncHandler("workingArea", IntSyncValue.class,
-                () -> new IntSyncValue(() -> getRecipeLogic().getCurrentRadius()));
-        LongSyncValue x = syncManager.getOrCreateSyncHandler("x", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getX() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getX();
-        }));
-        LongSyncValue y = syncManager.getOrCreateSyncHandler("y", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getY() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getY();
-        }));
-        LongSyncValue z = syncManager.getOrCreateSyncHandler("z", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getZ() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getZ();
-        }));
-        LongSyncValue startX = syncManager.getOrCreateSyncHandler("startx", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartX() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartX();
-                }));
-        LongSyncValue startY = syncManager.getOrCreateSyncHandler("starty", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartY() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartY();
-                }));
-        LongSyncValue startZ = syncManager.getOrCreateSyncHandler("startz", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartZ() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartZ();
-                }));
-        BooleanSyncValue chunk = syncManager.getOrCreateSyncHandler("chunk", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(() -> getRecipeLogic().isChunkMode(),
-                        (v) -> getRecipeLogic().setChunkMode(v)).allowC2S());
-        IntSyncValue mineProgress = syncManager.getOrCreateSyncHandler("mineProgress", IntSyncValue.class,
-                () -> new IntSyncValue(() -> getRecipeLogic().getProgress()));
-        IntSyncValue totalMine = syncManager.getOrCreateSyncHandler("totalMine", IntSyncValue.class,
-                () -> new IntSyncValue(() -> getRecipeLogic().getMaxProgress()));
-
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.x", x.getLongValue(),
-                startX.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.y", y.getLongValue(),
-                startY.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.z", z.getLongValue(),
-                startZ.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> {
-            if (chunk.getBoolValue()) {
-                return Component.translatable("machine.gtceu.miner.working_area_chunks",
-                        workingArea.getIntValue() * 2 / CHUNK_LENGTH, workingArea.getIntValue() * 2 / CHUNK_LENGTH);
-            }
-            return Component.translatable("machine.gtceu.miner.working_area", workingArea.getIntValue(),
-                    workingArea.getIntValue());
-        }).asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.large_miner.done")
-                .withStyle(ChatFormatting.GREEN)
-                .asWidget()
-                .setEnabledIf((w) -> isFormed.getBoolValue() && done.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.progress",
-                mineProgress.getIntValue(), totalMine.getIntValue())).asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-
-        return widgets;
-    }
 
     //////////////////////////////////////
     // ******* Interaction *******//
