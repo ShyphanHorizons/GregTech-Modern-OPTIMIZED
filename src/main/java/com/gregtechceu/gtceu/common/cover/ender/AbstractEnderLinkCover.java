@@ -229,27 +229,4 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     }
 
 
-        private class VirtualEntryAdapter implements IByteBufAdapter<RegistryFriendlyByteBuf, VirtualEntry> {
-
-        @Override
-        public void encode(RegistryFriendlyByteBuf buffer, VirtualEntry u) {
-            buffer.writeNbt(u.serializeNBT(buffer.registryAccess()));
-        }
-
-        @Override
-        public VirtualEntry decode(RegistryFriendlyByteBuf buffer) {
-            VirtualEntry entry = getEntryType().createInstance();
-
-            CompoundTag nbt = buffer.readNbt();
-            if (nbt == null) return entry;
-
-            entry.deserializeNBT(buffer.registryAccess(), nbt);
-            return entry;
-        }
-
-        @Override
-        public boolean areEqual(VirtualEntry t1, VirtualEntry t2) {
-            return t1.getColor() == t2.getColor() && t1.getDescription().equals(t2.getDescription());
-        }
-    }
 }
