@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.multiblock;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.PanelSyncManager;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
 
 import java.util.Collections;
 import java.util.List;
@@ -9,7 +8,7 @@ import java.util.List;
 @FunctionalInterface
 public interface AdditionalDisplayWidgetProvider {
 
-    AdditionalDisplayWidgetProvider DEFAULT = (machine, syncManager) -> Collections.emptyList();
+    AdditionalDisplayWidgetProvider DEFAULT = machine -> Collections.emptyList();
 
-    List<IWidget> getAdditionalWidgets(MultiblockControllerMachine machine, PanelSyncManager syncManager);
+    List<Widget> getAdditionalWidgets(MultiblockControllerMachine machine);
 }
