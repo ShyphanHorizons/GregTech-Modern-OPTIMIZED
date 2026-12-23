@@ -126,7 +126,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     protected abstract void transfer();
 
     /**
-     * All syncers registered through this method MUST use the {@link PanelSyncManager#getOrCreateSyncHandler} method
+     * All sync data for this cover must use the LDLib-compatible sync system
      * for applying a syncer to a widget because it gets placed into a {@link DynamicWidget}.
      *
      * @return A widget to represent the entry type for this cover
