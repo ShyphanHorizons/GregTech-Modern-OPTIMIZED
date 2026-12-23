@@ -20,7 +20,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.mui.factory.PanelFactory;
+import com.gregtechceu.gtceu.api.gui.editor.EditableMachineUI;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.error.PartAbilityError;
@@ -55,8 +55,7 @@ import com.gregtechceu.gtceu.common.machine.storage.CrateMachine;
 import com.gregtechceu.gtceu.common.machine.storage.DrumMachine;
 import com.gregtechceu.gtceu.common.machine.storage.QuantumChestMachine;
 import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
-import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
+import com.gregtechceu.gtceu.common.data.machines.GTSingleblockMachineUIs;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
@@ -76,7 +75,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import brachy.modularui.api.drawable.Text;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
@@ -267,7 +265,7 @@ public class GTMachineUtils {
                         .lang("%s %s Generator %s".formatted(VLVH[tier], toEnglishName(name), VLVT[tier]))
                         .rotationState(RotationState.ALL)
                         .recipeType(recipeType)
-                        .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                        .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                         .recipeModifier(SimpleGeneratorMachine::recipeModifier, true)
                         .addOutputLimit(ItemRecipeCapability.CAP, 0)
                         .addOutputLimit(FluidRecipeCapability.CAP, 0)
@@ -289,8 +287,7 @@ public class GTMachineUtils {
                         .rotationState(RotationState.ALL)
                         .recipeType(recipeType)
                         .recipeModifier(SimpleSteamMachine::recipeModifier)
-                        .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
-                        .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                        .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                         .modelProperty(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.BACK)
                         .workableSteamHullModel(pressure, GTCEu.id("block/machines/" + name))
                         .register());
@@ -305,8 +302,7 @@ public class GTMachineUtils {
                         .rotationState(RotationState.ALL)
                         .recipeType(recipeType)
                         .recipeModifier(SimpleSteamMachine::recipeModifier)
-                        .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
-                        .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                        .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
                         .tooltipLang(descTooltip)
                         .modelProperty(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.BACK)
                         .workableSteamHullModel(pressure, GTCEu.id("block/machines/" + name))
@@ -819,8 +815,8 @@ public class GTMachineUtils {
 
     public static Component environmentRequirement(Holder<MedicalCondition> condition) {
         // Dynamic to avoid resolving the medical condition holder until the component is actually used.
-        return Text.dynamic(() -> Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse",
-                condition.value().getTranslatableName()));
+        return Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse",
+                condition.value().getTranslatableName());
     }
 
     public static Component defaultEnvironmentRequirement() {
@@ -912,7 +908,7 @@ public class GTMachineUtils {
         @Setter
         private boolean hasPollutionDebuff = false;
         @Setter
-        private PanelFactory panelFactory = null;
+        private EditableMachineUI panelFactory = null;
         @Setter
         private int[] tiers = ELECTRIC_TIERS;
 
@@ -954,7 +950,7 @@ public class GTMachineUtils {
 
         public MachineEntry<MachineDefinition>[] register() {
             if (panelFactory == null) {
-                panelFactory = GTSingleblockMachinePanels.GENERAL_MACHINE;
+                panelFactory = GTSingleblockMachineUIs.GENERAL_MACHINE;
             }
             return registerTieredMachines(registrate, name,
                     (holder, tier) -> new SimpleTieredMachine(holder, tier, recipeLogic.get(), tankScalingFunction),
