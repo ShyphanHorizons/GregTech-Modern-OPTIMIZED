@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.recipe.gui;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -30,7 +31,7 @@ public final class GTRecipeTypeUILayout {
 
     private GTRecipeTypeUILayout(Builder builder) {
         this.recipeType = builder.recipeType;
-        this.progressBar = builder.progressBar;
+        this.progressBar = builder.progressBar == null ? GuiTextures.PROGRESS_BAR_ARROW : builder.progressBar;
         this.capabilities = builder.capabilities;
         this.modifiers = List.copyOf(builder.modifiers);
         this.progressWidgetSupplier = builder.progressWidgetSupplier;
