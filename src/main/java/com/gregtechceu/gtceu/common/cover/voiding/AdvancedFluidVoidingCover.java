@@ -28,7 +28,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class AdvancedFluidVoidingCover extends FluidVoidingCover implements IUICover {
+public class AdvancedFluidVoidingCover extends FluidVoidingCover {
 
     @SaveField
     @SyncToClient
