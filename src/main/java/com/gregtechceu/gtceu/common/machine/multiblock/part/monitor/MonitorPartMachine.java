@@ -2,7 +2,8 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part.monitor;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.GTCEu;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
@@ -24,7 +25,7 @@ public class MonitorPartMachine extends MonitorComponentPartMachine {
 
     @Override
     public IGuiTexture getIcon() {
-        return GuiTextures.MONITOR;
+        return new ResourceTexture(GTCEu.id("item/computer_monitor_cover"));
     }
 
     public Vector2d getMousePos(HitResult hitResult) {
