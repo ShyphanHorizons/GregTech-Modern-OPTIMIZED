@@ -18,7 +18,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
-import brachy.modularui.drawable.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
