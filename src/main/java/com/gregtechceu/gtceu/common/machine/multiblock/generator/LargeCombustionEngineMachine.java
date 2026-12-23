@@ -209,5 +209,4 @@ public class LargeCombustionEngineMachine extends WorkableElectricMultiblockMach
                 "gui.gtceu.machine.large_combustion_engine.oxygen_boosted");
     }
 
-    @Override
 }
