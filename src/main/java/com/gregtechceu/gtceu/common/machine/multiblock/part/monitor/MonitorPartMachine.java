@@ -2,13 +2,13 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part.monitor;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import org.joml.Vector2d;
 
 public class MonitorPartMachine extends MonitorComponentPartMachine {
@@ -23,8 +23,8 @@ public class MonitorPartMachine extends MonitorComponentPartMachine {
     }
 
     @Override
-    public IDrawable getIcon() {
-        return GTGuiTextures.MONITOR;
+    public IGuiTexture getIcon() {
+        return GuiTextures.MONITOR;
     }
 
     public Vector2d getMousePos(HitResult hitResult) {
