@@ -2,10 +2,10 @@ package com.gregtechceu.gtceu.api.gui;
 
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 
+import net.minecraft.world.entity.player.Inventory;
+
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.world.entity.player.Inventory;
 
 public class UITemplate {
 

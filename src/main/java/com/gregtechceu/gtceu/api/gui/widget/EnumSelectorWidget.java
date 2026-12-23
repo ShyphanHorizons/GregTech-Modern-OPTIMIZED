@@ -2,16 +2,14 @@ package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
-import com.gregtechceu.gtceu.data.datagen.lang.LangHandler;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.widget.CycleButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -32,18 +30,18 @@ public class EnumSelectorWidget<T extends Enum<T> & EnumSelectorWidget.Selectabl
         IGuiTexture getIcon();
     }
 
-    private final CycleButtonWidget buttonWidget;
+    public final CycleButtonWidget buttonWidget;
 
-    private final List<T> values;
-    private final Consumer<T> onChanged;
+    public final List<T> values;
+    public final Consumer<T> onChanged;
 
-    private int selected = 0;
+    public int selected = 0;
 
     private BiFunction<T, IGuiTexture, IGuiTexture> textureSupplier = (value, texture) -> new GuiTextureGroup(
             GuiTextures.VANILLA_BUTTON, texture);
 
-    private BiFunction<T, String, List<Component>> tooltipSupplier = (value, key) -> List
-            .copyOf(LangHandler.getSingleOrMultiLang(key));
+    // Keep enum tooltips independent of the removed legacy language-list helper.
+    private BiFunction<T, String, List<Component>> tooltipSupplier = (value, key) -> List.of(Component.translatable(key));
 
     public EnumSelectorWidget(int xPosition, int yPosition, int width, int height, T[] values, T initialValue,
                               Consumer<T> onChanged) {
@@ -80,7 +78,7 @@ public class EnumSelectorWidget<T extends Enum<T> & EnumSelectorWidget.Selectabl
         return values.get(selected);
     }
 
-    private IGuiTexture getTexture(int selected) {
+    public IGuiTexture getTexture(int selected) {
         var selectedValue = values.get(selected);
         return textureSupplier.apply(selectedValue, selectedValue.getIcon());
     }

@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.gui.misc;
 
+import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
+
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.lang.reflect.Array;

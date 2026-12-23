@@ -2,16 +2,6 @@ package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.GTCEu;
 
-import com.lowdragmc.lowdraglib.gui.editor.annotation.ConfigSetter;
-import com.lowdragmc.lowdraglib.gui.editor.annotation.LDLRegister;
-import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
-import com.lowdragmc.lowdraglib.gui.ingredient.IGhostIngredientTarget;
-import com.lowdragmc.lowdraglib.gui.ingredient.Target;
-import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
-import com.lowdragmc.lowdraglib.gui.util.TextFormattingUtil;
-import com.lowdragmc.lowdraglib.utils.Position;
-import com.lowdragmc.lowdraglib.utils.Size;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,12 +20,20 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 import com.google.common.collect.Lists;
+import com.lowdragmc.lowdraglib.gui.editor.annotation.ConfigSetter;
+import com.lowdragmc.lowdraglib.gui.editor.annotation.LDLRegister;
+import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
+import com.lowdragmc.lowdraglib.gui.ingredient.IGhostIngredientTarget;
+import com.lowdragmc.lowdraglib.gui.ingredient.Target;
+import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
+import com.lowdragmc.lowdraglib.gui.util.TextFormattingUtil;
+import com.lowdragmc.lowdraglib.utils.Position;
+import com.lowdragmc.lowdraglib.utils.Size;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.emi.emi.api.stack.EmiStack;
 import lombok.Getter;
 import lombok.Setter;
 import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -109,10 +107,8 @@ public class PhantomFluidWidget extends TankWidget implements IGhostIngredientTa
     private static Object convertIngredient(Object ingredient) {
         if (GTCEu.Mods.isEMILoaded()) {
             ingredient = EMICallWrapper.tryWrap(ingredient);
-        } else if (GTCEu.Mods.isREILoaded()) {
-            ingredient = REICallWrapper.tryWrap(ingredient);
-        } else if (GTCEu.Mods.isJEILoaded()) {
-            ingredient = JEICallWrapper.tryWrap(ingredient);
+        } else if (GTCEu.Mods.isJEILoaded() && ingredient instanceof ITypedIngredient<?> typed) {
+            ingredient = typed.getIngredient();
         }
         return ingredient;
     }
@@ -262,27 +258,6 @@ public class PhantomFluidWidget extends TankWidget implements IGhostIngredientTa
                 } else {
                     ingredient = null;
                 }
-            }
-            return ingredient;
-        }
-    }
-
-    private static class REICallWrapper {
-
-        private static Object tryWrap(Object ingredient) {
-            if (ingredient instanceof dev.architectury.fluid.FluidStack fluidStack) {
-                ingredient = new FluidStack(fluidStack.getFluid().builtInRegistryHolder(), (int) fluidStack.getAmount(),
-                        fluidStack.getPatch());
-            }
-            return ingredient;
-        }
-    }
-
-    private static class JEICallWrapper {
-
-        private static Object tryWrap(Object ingredient) {
-            if (ingredient instanceof ITypedIngredient<?> jeiStack) {
-                ingredient = jeiStack.getIngredient(NeoForgeTypes.FLUID_STACK).orElse(null);
             }
             return ingredient;
         }

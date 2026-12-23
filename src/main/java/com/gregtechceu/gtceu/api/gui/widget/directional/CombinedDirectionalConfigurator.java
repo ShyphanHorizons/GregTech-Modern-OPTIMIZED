@@ -5,6 +5,13 @@ import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
 import com.lowdragmc.lowdraglib.client.scene.ISceneBlockRenderHook;
 import com.lowdragmc.lowdraglib.client.scene.WorldSceneRenderer;
 import com.lowdragmc.lowdraglib.gui.editor.ColorPattern;
@@ -16,14 +23,6 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.BlockPosFace;
 import com.lowdragmc.lowdraglib.utils.Position;
 import com.lowdragmc.lowdraglib.utils.Size;
-
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.Nullable;
@@ -72,7 +71,7 @@ public class CombinedDirectionalConfigurator extends WidgetGroup {
     }
 
     private SceneWidget createSceneWidget() {
-        var pos = this.machine.getPos();
+        var pos = this.machine.getBlockPos();
 
         SceneWidget sceneWidget = new SceneWidget(4, 4, width - 8, height - 8, this.machine.getLevel())
                 .setRenderedCore(List.of(pos), null)
@@ -106,7 +105,7 @@ public class CombinedDirectionalConfigurator extends WidgetGroup {
 
         for (Direction face : GTUtil.DIRECTIONS) {
             for (IDirectionalConfigHandler configHandler : configHandlers) {
-                configHandler.renderOverlay(sceneWidget, new BlockPosFace(machine.getPos(), face));
+                configHandler.renderOverlay(sceneWidget, new BlockPosFace(machine.getBlockPos(), face));
             }
         }
     }
@@ -138,7 +137,7 @@ public class CombinedDirectionalConfigurator extends WidgetGroup {
     }
 
     protected void onSideSelected(BlockPos pos, Direction side) {
-        if (!pos.equals(machine.getPos()))
+        if (!pos.equals(machine.getBlockPos()))
             return;
 
         if (this.selectedSide == side)
@@ -161,7 +160,7 @@ public class CombinedDirectionalConfigurator extends WidgetGroup {
         if (isMouseOverElement(mouseX, mouseY) && this.selectedSide == lastSide && this.selectedSide != null) {
             var hover = sceneWidget.getHoverPosFace();
 
-            if (hover != null && hover.pos().equals(machine.getPos()) && hover.facing() == this.selectedSide) {
+            if (hover != null && hover.pos().equals(machine.getBlockPos()) && hover.facing() == this.selectedSide) {
                 var cd = new ClickData();
                 writeClientAction(MOUSE_CLICK_CLIENT_ACTION_ID, buf -> {
                     cd.writeToBuf(buf);

@@ -2,13 +2,7 @@ package com.gregtechceu.gtceu.api.gui.texture;
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.misc.PacketProspecting;
-import com.gregtechceu.gtceu.api.gui.misc.ProspectorMode;
-
-import com.lowdragmc.lowdraglib.gui.editor.ColorPattern;
-import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
-import com.lowdragmc.lowdraglib.gui.texture.TransformTexture;
-import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
-import com.lowdragmc.lowdraglib.utils.ColorUtils;
+import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -17,6 +11,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import com.lowdragmc.lowdraglib.gui.editor.ColorPattern;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.texture.TransformTexture;
+import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
+import com.lowdragmc.lowdraglib.utils.ColorUtils;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -26,6 +25,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import lombok.Getter;
 import org.joml.Matrix4f;
+import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
@@ -115,7 +115,7 @@ public class ProspectingTexture extends AbstractTexture {
                 image.setPixelRGBA(i, j, (darkMode ? ColorPattern.GRAY.color : ColorPattern.WHITE.color));
                 // draw items
                 for (Object item : items) {
-                    if (!selected.equals(SELECTED_ALL) && !selected.equals(mode.getUniqueID(item))) continue;
+                    if (!selected.equals(SELECTED_ALL) && !selected.equals(mode.getUniqueId(item))) continue;
                     int color = mode.getItemColor(item);
                     image.setPixelRGBA(i, j,
                             combine(255, ColorUtils.blueI(color), ColorUtils.greenI(color), ColorUtils.redI(color)));
@@ -187,7 +187,7 @@ public class ProspectingTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(ResourceManager resourceManager) throws IOException {}
+    public void load(@NonNull ResourceManager resourceManager) throws IOException {}
 
     public void setDarkMode(boolean darkMode) {
         if (this.darkMode != darkMode) {
