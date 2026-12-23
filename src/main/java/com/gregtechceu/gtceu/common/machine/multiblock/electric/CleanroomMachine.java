@@ -38,7 +38,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitivePumpMa
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomLogic;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomReceiverTrait;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -421,113 +420,18 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         return machine instanceof PrimitivePumpMachine;
     }
 
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        var state = patternStates.get(DEFAULT_STRUCTURE);
-        List<IWidget> widgets = new ArrayList<>();
-
-        // Machine generic sync handlers
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-        BooleanSyncValue workingEnabled = syncManager.getOrCreateSyncHandler("workingEnabled", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWorkingEnabled, this.recipeLogic::setWorkingEnabled));
-        BooleanSyncValue active = syncManager.getOrCreateSyncHandler("isActive", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isActive));
-        BooleanSyncValue waiting = syncManager.getOrCreateSyncHandler("isWaiting", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWaiting));
-
-        // Energy bank specific sync handlers
-        // These will not be called anywhere else, so we can create them directly instead of using
-        // getOrCreateSyncHandler
-
-        LongSyncValue maxVoltage = new LongSyncValue(this::getMaxVoltage);
-        syncManager.syncValue("maxVoltage", maxVoltage);
-
-        StringSyncValue cleanroomTranslationKey = new StringSyncValue(() -> {
-            if (this.cleanroomType == null) return "";
-            return this.cleanroomType.getTranslationKey();
-        });
-        syncManager.syncValue("cleanroomTranslationKey", cleanroomTranslationKey);
-
-        BooleanSyncValue cleanroomTypeIsNull = new BooleanSyncValue(() -> this.cleanroomType == null);
-        syncManager.syncValue("cleanroomTypeIsNull", cleanroomTypeIsNull);
-
-        BooleanSyncValue cleanroomProviderTraitIsActive = new BooleanSyncValue(this.cleanroomProviderTrait::isActive);
-        syncManager.syncValue("cleanroomProviderTrait", cleanroomProviderTraitIsActive);
-
-        IntSyncValue cleanAmount = new IntSyncValue(() -> this.cleanAmount);
-        syncManager.syncValue("cleanAmount", cleanAmount);
-
-        GenericSyncValue<RegistryFriendlyByteBuf, Component> distComponent = GenericSyncValue
-                .<RegistryFriendlyByteBuf, Component>builder(Component.class)
-                .adapter(ByteBufAdapters.COMPONENT)
-                .getter(() -> Component.translatable("multiblock.gtceu.dimensions.1", bounds.get(3) + bounds.get(4) + 1,
-                        bounds.get(1) + 1,
-                        bounds.get(4) + bounds.get(5) + 1))
-                .build();
-        syncManager.syncValue("distComponent", distComponent);
-
-        widgets.add(Text.dynamic(() -> {
-            Component voltageName = GTValues.VNC[GTUtil.getFloorTierByVoltage(maxVoltage.getLongValue())];
-            return Component.translatable("gui.gtceu.machine.max_eut", maxVoltage.getLongValue(),
-                    voltageName);
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && maxVoltage.getLongValue() > 0));
-
-        widgets.add(Text.dynamic(() -> {
-            if (cleanroomTypeIsNull.getBoolValue()) {
-                return Component.empty();
-            } else {
-                return Component.translatable(cleanroomTranslationKey.getStringValue());
-            }
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomTypeIsNull.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.work_paused"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !workingEnabled.getBoolValue()));
-
-        widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
-
-        widgets.add(Text.lang("gui.gtceu.machine.idling")
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
-                        !active.getBoolValue()));
-
-        widgets.add(Text
-                .of(Component.translatable("gui.gtceu.machine.waiting")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && waiting.getBoolValue()));
-
-        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.clean_state"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && cleanroomProviderTraitIsActive.getBoolValue()));
-        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.dirty_state"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomProviderTraitIsActive.getBoolValue()));
-
-        widgets.add(Text.dynamic(
-                () -> Component.translatable("gui.gtceu.machine.cleanroom.clean_amount", cleanAmount.getIntValue()))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-
-        widgets.add(Text.of(Component.translatable("multiblock.gtceu.dimensions.0"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(distComponent::getValue)
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-
-        return widgets;
-
-        /*
-         * if (state.hasError()) {
-         * var comp = state.getError().getErrorInfo();
-         * textList.addAll(comp);
-         * }
-         */
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 86);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                () -> "Cleanroom: " + (cleanroomType == null ? "unformed" : cleanroomType.getTranslationKey())));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 22,
+                () -> "Cleanliness: " + cleanAmount));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 40,
+                () -> "Maximum voltage: " + getMaxVoltage()));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 58,
+                () -> "Active: " + (recipeLogic.isActive() ? "yes" : "no")));
+        return group;
     }
 
     /**
