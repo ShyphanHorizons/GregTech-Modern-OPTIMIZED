@@ -622,7 +622,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     @Override
     public Widget createUIWidget() {
         WidgetGroup group = new WidgetGroup(0, 0, 176, 86);
-        group.addWidget(new LabelWidget(4, 4, () -> isOnline() ? "Network online" : "Network offline"));
+        group.addWidget(new LabelWidget(4, 4, () -> getMainNode().isOnline() ? "Network online" : "Network offline"));
         for (int i = 0; i < MAX_PATTERN_COUNT; i++) {
             int x = 4 + (i % 9) * 18;
             int y = 22 + (i / 9) * 18;
