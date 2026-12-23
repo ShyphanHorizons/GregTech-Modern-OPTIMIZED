@@ -5,10 +5,12 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Recipe-viewer schema data generated from the machine's real multiblock pattern.
@@ -21,8 +23,14 @@ import java.util.Map;
  */
 public final class MultiblockSchemaInfo {
 
+    private static final Map<ResourceLocation, MultiblockSchemaInfo> CACHE = new ConcurrentHashMap<>();
+
     private final Map<Block, Integer> blockCounts = new LinkedHashMap<>();
     private final Map<BlockPos, BlockInfo> structureBlocks = new LinkedHashMap<>();
+
+    public static MultiblockSchemaInfo getOrCreate(MultiblockMachineDefinition definition) {
+        return CACHE.computeIfAbsent(definition.getId(), id -> new MultiblockSchemaInfo(definition));
+    }
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
         com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo schema = new com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo(definition);
