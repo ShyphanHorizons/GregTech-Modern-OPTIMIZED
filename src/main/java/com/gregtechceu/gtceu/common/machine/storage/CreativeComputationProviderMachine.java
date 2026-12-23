@@ -5,22 +5,11 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.Rectangle;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +20,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class CreativeComputationProviderMachine extends MetaMachine
-                                                implements IMuiMachine, IOpticalComputationProvider, IControllable {
+                                                implements IFancyUIMachine, IOpticalComputationProvider, IControllable {
 
     @SaveField
     private int maxCWUt;
@@ -99,38 +88,5 @@ public class CreativeComputationProviderMachine extends MetaMachine
         updateComputationSubscription();
     }
 
-    @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.panelBuilder(this).attachInventory(false);
-    }
 
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var lastRequestedSyncCWU = new IntSyncValue(() -> this.lastRequestedCWUt, x -> {});
-        syncManager.syncValue("lastRequestedCWU", lastRequestedSyncCWU);
-
-        mainWidget
-                .child(Flow.column()
-                        .padding(10)
-                        .childPadding(5)
-                        .child(Flow.row()
-                                .leftRel(0)
-                                .childPadding(5)
-                                .coverChildren()
-                                .child(new TextWidget<>(Text.lang("gui.gtceu.machine.creative_computation.max_usage")))
-                                .child(new TextFieldWidget()
-                                        .setNumbers(0, Integer.MAX_VALUE)
-                                        .value(new IntSyncValue(() -> maxCWUt, (v) -> maxCWUt = v).allowC2S())))
-                        .child(new Rectangle().color(0xFF555555).asWidget()
-                                .height(1).widthRel(0.95f).marginBottom(4).marginTop(4))
-                        .child(Flow.row()
-                                .leftRel(0)
-                                .childPadding(5)
-                                .coverChildren()
-                                .child(
-                                        Text.dynamic(() -> Text.lang("gui.gtceu.machine.creative_computation.average",
-                                                lastRequestedSyncCWU.getIntValue()))
-                                                .asWidget())));
-    }
 }
