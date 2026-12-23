@@ -173,7 +173,7 @@ public abstract class ProspectorMode<T> {
                 }
             }
             counter.forEach((item, count) -> tooltips
-                    .add(Component.empty().append(item.material.getLocalizedName()).append(" --- %s".formatted(count))));
+                    .add(Component.empty().append(getDescription(item)).append(" --- %s".formatted(count))));
         }
     };
 
