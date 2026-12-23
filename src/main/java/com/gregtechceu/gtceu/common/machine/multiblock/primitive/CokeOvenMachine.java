@@ -30,9 +30,7 @@ public class CokeOvenMachine extends PrimitiveWorkableMachine implements com.gre
         super(info);
     }
 
-    @Override
 
-    @Override
 
     @Override
     public void animateTick(RandomSource random) {
