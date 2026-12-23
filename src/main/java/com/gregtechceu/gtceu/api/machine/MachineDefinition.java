@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.mui.factory.PanelFactory;
+import com.gregtechceu.gtceu.api.gui.editor.EditableMachineUI;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
@@ -37,7 +37,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import brachy.modularui.theme.ThemeAPI;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -101,7 +100,7 @@ public class MachineDefinition implements ItemLike {
     private final boolean allowCoverOnFront;
     @Getter
     @Nullable
-    private final PanelFactory UI;
+    private final EditableMachineUI editableUI;
     @Getter
     private final String themeId;
     @Getter
@@ -117,7 +116,7 @@ public class MachineDefinition implements ItemLike {
         this.id = id;
 
         this.rotationState = properties.rotationState();
-        this.UI = properties.ui();
+        this.editableUI = properties.editableUI();
         this.themeId = properties.themeId();
         this.unresolvedRecipeTypes = properties.recipeTypes();
         this.blockHolder = properties.blockHolder();
@@ -306,8 +305,8 @@ public class MachineDefinition implements ItemLike {
         private boolean regressWhenWaiting = true;
         private boolean allowCoverOnFront = false;
         @Nullable
-        private PanelFactory ui = null;
-        private String themeId = ThemeAPI.DEFAULT_ID;
+        private EditableMachineUI editableUI = null;
+        private String themeId = "default";
         private @Nullable Supplier<BlockState> appearance;
     }
 }
