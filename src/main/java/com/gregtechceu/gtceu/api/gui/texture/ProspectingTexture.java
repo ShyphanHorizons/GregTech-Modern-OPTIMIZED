@@ -116,7 +116,7 @@ public class ProspectingTexture extends AbstractTexture {
                 image.setPixelRGBA(i, j, (darkMode ? ColorPattern.GRAY.color : ColorPattern.WHITE.color));
                 // draw items
                 for (Object item : items) {
-                    if (!selected.equals(SELECTED_ALL) && !selected.equals(mode.getUniqueID(item))) continue;
+                    if (!selected.equals(SELECTED_ALL) && !selected.equals(mode.getUniqueId(item))) continue;
                     int color = mode.getItemColor(item);
                     image.setPixelRGBA(i, j,
                             combine(255, ColorUtils.blueI(color), ColorUtils.greenI(color), ColorUtils.redI(color)));
