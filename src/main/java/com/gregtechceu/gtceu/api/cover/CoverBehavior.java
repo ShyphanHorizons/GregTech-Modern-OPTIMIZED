@@ -196,7 +196,7 @@ public abstract class CoverBehavior implements ISyncManaged, IToolGridHighlight,
     public @Nullable IGuiTexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
                                         ItemStack held, Direction side) {
         if (toolTypes.contains(GTToolType.CROWBAR)) {
-            return GTGuiTextures.TOOL_REMOVE_COVER;
+            return GuiTextures.TOOL_REMOVE_COVER;
         }
         if ((toolTypes.isEmpty() || toolTypes.contains(GTToolType.SCREWDRIVER)) && this instanceof IUICover) {
             return GTGuiTextures.TOOL_COVER_SETTINGS;
