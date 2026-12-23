@@ -16,7 +16,7 @@ public class AEKeyStorageSyncHandler {
 
     public List<GenericStack> getValue() {
         List<GenericStack> result = new ArrayList<>();
-        storage.forEach((key, amount) -> result.add(new GenericStack(key, amount)));
+        for (var entry : storage) result.add(new GenericStack(entry.getKey(), entry.getLongValue()));
         return result;
     }
 }
