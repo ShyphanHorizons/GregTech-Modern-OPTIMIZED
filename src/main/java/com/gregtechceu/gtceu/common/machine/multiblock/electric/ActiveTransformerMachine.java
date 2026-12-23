@@ -22,11 +22,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -167,89 +162,4 @@ public class ActiveTransformerMachine extends WorkableElectricMultiblockMachine
                 .or(abilities(PartAbility.OUTPUT_LASER).setPreviewCount(1));
     }
 
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-        BooleanSyncValue workingEnabled = syncManager.getOrCreateSyncHandler("workingEnabled", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWorkingEnabled, this.recipeLogic::setWorkingEnabled));
-        BooleanSyncValue active = syncManager.getOrCreateSyncHandler("isActive", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isActive));
-
-        // Machine specific sync handlers
-        // These will not be called anywhere else, so we can create them directly instead of using
-        // getOrCreateSyncHandler
-
-        LongSyncValue inputVoltage = new LongSyncValue(this.powerInput::getInputVoltage);
-        syncManager.syncValue("inputVoltage", inputVoltage);
-
-        LongSyncValue outputVoltage = new LongSyncValue(this.powerOutput::getOutputVoltage);
-        syncManager.syncValue("outputVoltage", outputVoltage);
-
-        LongSyncValue inputAmperage = new LongSyncValue(this.powerInput::getInputAmperage);
-        syncManager.syncValue("inputAmperage", inputAmperage);
-
-        LongSyncValue outputAmperage = new LongSyncValue(this.powerOutput::getOutputAmperage);
-        syncManager.syncValue("outputAmperage", outputAmperage);
-
-        LongSyncValue inputPerSec = new LongSyncValue(this.powerInput::getInputPerSec);
-        syncManager.syncValue("inputPerSec", inputPerSec);
-
-        LongSyncValue outputPerSec = new LongSyncValue(this.powerOutput::getOutputPerSec);
-        syncManager.syncValue("outputPerSec", outputPerSec);
-
-        LongSupplier maxInput = () -> Math.abs(inputVoltage.getLongValue() * inputAmperage.getLongValue());
-        LongSupplier maxOutput = () -> Math.abs(outputVoltage.getLongValue() * outputAmperage.getLongValue());
-        LongSupplier avgInput = () -> Math.abs(inputPerSec.getLongValue() / 20);
-        LongSupplier avgOutput = () -> Math.abs(outputPerSec.getLongValue() / 20);
-
-        widgets.add(Text.lang("gui.gtceu.machine.work_paused")
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !workingEnabled.getBoolValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.running")
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.active_transformer.max_input",
-                GTCommonComponents.euPerTick(maxInput.getAsLong()).withStyle(ChatFormatting.WHITE)))
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component
-                .translatable("gui.gtceu.machine.active_transformer.max_output",
-                        GTCommonComponents.euPerTick(maxOutput.getAsLong()).withStyle(ChatFormatting.WHITE)))
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component
-                .translatable("gui.gtceu.machine.active_transformer.average_in",
-                        GTCommonComponents.euPerTick(avgInput.getAsLong()).withStyle(ChatFormatting.WHITE)))
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component
-                .translatable("gui.gtceu.machine.active_transformer.average_out",
-                        GTCommonComponents.euPerTick(avgOutput.getAsLong()).withStyle(ChatFormatting.WHITE)))
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.active_transformer.danger_enabled")
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
-                        active.getBoolValue() && !ConfigHolder.INSTANCE.machines.harmlessActiveTransformers));
-
-        widgets.add(Text.lang("gui.gtceu.machine.idling")
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
-                        !active.getBoolValue()));
-
-        return widgets;
-    }
 }
