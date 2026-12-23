@@ -43,13 +43,28 @@ public final class ItemModuleSettingsBuilder extends WidgetGroup {
     }
 
     public ItemModuleSettingsBuilder num(Component label, IntSupplier getter, IntConsumer setter, int min, int max) {
-        return num(label, getter, setter, min, max, "%d"::formatted);
+        addLabel(label);
+        addWidget(new ButtonWidget(112, currentY - 18, 16, 16, new TextTexture("-"), click -> {
+            if (!click.isRemote) setter.accept(Math.max(min, getter.getAsInt() - 1));
+        }));
+        addWidget(new LabelWidget(130, currentY - 18, () -> String.valueOf(getter.getAsInt())));
+        addWidget(new ButtonWidget(158, currentY - 18, 16, 16, new TextTexture("+"), click -> {
+            if (!click.isRemote) setter.accept(Math.min(max, getter.getAsInt() + 1));
+        }));
+        return this;
     }
 
     public ItemModuleSettingsBuilder num(Component label, IntSupplier getter, IntConsumer setter, int min, int max,
                                           String sliderLabel) {
-        return num(label, getter, value -> setter.accept((int) Math.round(value)), min, max,
-                value -> sliderLabel.formatted((int) value));
+        addLabel(label);
+        addWidget(new ButtonWidget(112, currentY - 18, 16, 16, new TextTexture("-"), click -> {
+            if (!click.isRemote) setter.accept(Math.max(min, getter.getAsInt() - 1));
+        }));
+        addWidget(new LabelWidget(130, currentY - 18, () -> sliderLabel.formatted(getter.getAsInt())));
+        addWidget(new ButtonWidget(158, currentY - 18, 16, 16, new TextTexture("+"), click -> {
+            if (!click.isRemote) setter.accept(Math.min(max, getter.getAsInt() + 1));
+        }));
+        return this;
     }
 
     public ItemModuleSettingsBuilder num(Component label, DoubleSupplier getter, DoubleConsumer setter, double min,
