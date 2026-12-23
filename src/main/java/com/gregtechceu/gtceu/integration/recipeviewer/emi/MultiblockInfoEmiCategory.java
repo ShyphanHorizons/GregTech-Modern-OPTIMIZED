@@ -4,20 +4,18 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.core.mixins.mui.ModularUIEmiRecipeAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockSchemaInfo;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
 
@@ -41,14 +39,17 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.multiblock_info");
     }
 
-    public static class MultiblockInfoEmiWrapper extends ModularUIEmiRecipe {
+    public static class MultiblockInfoEmiWrapper extends GTEmiSimpleRecipe {
 
         private final MultiblockMachineDefinition definition;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, 200, 180, false));
             this.definition = definition;
-            calculateSize();
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getId() {
+            return definition.getId().withPrefix("/multi_info/");
         }
 
         @Override
@@ -57,17 +58,10 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
-        public @Nullable ResourceLocation getId() {
-            return definition.getId().withPrefix("/multi_info/");
-        }
-
-        @Override
         public List<EmiIngredient> getInputs() {
-            var recipeUI = ((MultiblockPreviewWidget) ((ModularUIEmiRecipeAccessor) this).getRecipeUI().get());
-            if (recipeUI.getMultiblockSchemaInfo() == null) return Collections.emptyList();
-            var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
             List<EmiIngredient> inputs = new ArrayList<>();
-            blockCounts.forEach((block, count) -> inputs.add(EmiStack.of(block.asItem(), count)));
+            new MultiblockSchemaInfo(definition).getBlockCounts()
+                    .forEach((block, count) -> inputs.add(EmiIngredient.of(EmiStack.of(block.asItem(), count))));
             return inputs;
         }
 
