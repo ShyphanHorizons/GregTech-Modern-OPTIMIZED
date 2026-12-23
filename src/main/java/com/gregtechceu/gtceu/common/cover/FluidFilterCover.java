@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.common.cover;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.Filters;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerDelegate;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.data.FilterMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
@@ -20,20 +19,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class FluidFilterCover extends CoverBehavior implements IMuiCover {
+public class FluidFilterCover extends CoverBehavior implements IUICover {
 
     protected @Nullable Filter<FluidStack> fluidFilter;
     @Setter
@@ -76,22 +74,17 @@ public class FluidFilterCover extends CoverBehavior implements IMuiCover {
     }
 
     @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        EnumSyncValue<FilterMode> filterMode = new EnumSyncValue<>(FilterMode.class,
-                this::getFilterMode, this::setFilterMode).allowC2S();
-
-        EnumSyncValue<ManualIOMode> ioMode = new EnumSyncValue<>(ManualIOMode.class,
-                this::getAllowFlow, this::setAllowFlow).allowC2S();
-
-        syncManager.syncValue("filterMode", filterMode);
-        syncManager.syncValue("ioMode", ioMode);
-
-        column.child(getFluidFilter().getFilterUI(data, syncManager, settings));
-
-        GTMuiCoverUtil.addFilterModeRow(column, filterMode);
-        GTMuiCoverUtil.addManualIORow(column, ioMode);
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 78);
+        group.addWidget(new LabelWidget(4, 4, "Fluid filter"));
+        group.addWidget(new LabelWidget(4, 20, () -> "Filter mode: " + filterMode.name()));
+        group.addWidget(new LabelWidget(4, 34, () -> "Manual I/O: " + allowFlow.name()));
+        Widget filterWidget = getFluidFilter().createUIWidget();
+        filterWidget.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(0, 48));
+        group.addWidget(filterWidget);
+        return group;
     }
+
 
     private class FilteredFluidHandlerWrapper extends FluidHandlerDelegate {
 
