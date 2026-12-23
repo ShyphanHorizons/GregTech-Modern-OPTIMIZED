@@ -1,9 +1,9 @@
 name: Export GTCEu UI parity sources
 
 on:
-  push:
+  pull_request:
     branches:
-      - work/restore-7.0.2-ui-parity
+      - work/ldlib1-ui-restore
 
 permissions:
   contents: read
