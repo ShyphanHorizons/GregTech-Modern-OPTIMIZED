@@ -4,15 +4,6 @@ import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.PhantomItemSlotSyncHandler;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -110,22 +101,7 @@ public class CompositeFilter<T> extends Filter<T> {
         return new CompositeFilter<>(itemStacks.toList(), filterableType);
     }
 
-    @Override
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        SlotGroup slotGroup = new SlotGroup("filters", 9);
-
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new PhantomItemSlot()
-                        .syncHandler(new PhantomItemSlotSyncHandler(
-                                SyncHandlers.itemSlot(itemStacks, i).slotGroup(slotGroup))));
-
-        return Flow.row()
-                .coverChildrenHeight()
-                .child(filterGrid.horizontalCenter());
-    }
-
-    public static <T> Codec<CompositeFilter<T>> codec(Class<T> filterableObjectType) {
+        public static <T> Codec<CompositeFilter<T>> codec(Class<T> filterableObjectType) {
         return RecordCodecBuilder.create(instance -> instance.group(
                 Codec.list(ItemStack.OPTIONAL_CODEC).fieldOf("itemStacks").forGetter(v -> v.itemStacks.toList()))
                 .apply(instance, s -> new CompositeFilter<>(s, filterableObjectType)));
