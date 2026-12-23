@@ -14,7 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
@@ -68,9 +67,9 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
                             getDimensionName(this.dimension)));
             String dimTier = "T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier);
             widget.addWidget(new LabelWidget(0, widget.getSize().height,
-                    Component.translatable("recipe_condition.gtceu.dimension", "").getString() + " "
-                            + dimMarker.getIcon().getHoverName().getString()
-                            + (ConfigHolder.INSTANCE.compat.showDimensionTier ? " " + dimTier : "")));
+                    Component.translatable("recipe_condition.gtceu.dimension", "").getString() + " " +
+                            dimMarker.getIcon().getHoverName().getString() +
+                            (ConfigHolder.INSTANCE.compat.showDimensionTier ? " " + dimTier : "")));
         };
     }
 

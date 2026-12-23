@@ -61,7 +61,6 @@ public class EnderRedstoneLinkCover extends AbstractEnderLinkCover<VirtualRedsto
         return true;
     }
 
-
     @Override
     public void onRemoved() {
         if (storage != null) storage.removeMember(this);

@@ -193,5 +193,4 @@ public class ComputerMonitorCover extends CoverBehavior
                 new ComputerMonitorConfig(formatStringLines, formatStringArgs, updateInterval));
         return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
-
 }

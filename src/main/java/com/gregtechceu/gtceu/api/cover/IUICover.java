@@ -3,12 +3,12 @@ package com.gregtechceu.gtceu.api.cover;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.UITemplate;
 
+import net.minecraft.world.entity.player.Player;
+
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.utils.Position;
-
-import net.minecraft.world.entity.player.Player;
 
 public interface IUICover extends IUIHolder {
 

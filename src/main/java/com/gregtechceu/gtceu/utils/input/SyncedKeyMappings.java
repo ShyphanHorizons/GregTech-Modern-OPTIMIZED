@@ -1,16 +1,14 @@
 package com.gregtechceu.gtceu.utils.input;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
-import net.minecraft.world.InteractionHand;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public final class SyncedKeyMappings {

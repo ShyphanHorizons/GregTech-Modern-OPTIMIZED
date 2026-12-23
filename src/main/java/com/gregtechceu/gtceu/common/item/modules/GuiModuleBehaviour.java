@@ -25,5 +25,4 @@ public class GuiModuleBehaviour implements IMonitorModuleItem {
                 Pair.of(group.getTargetLevel(machine.getLevel()), group.getTarget(machine.getLevel())),
                 MonitorGuiRenderer::new);
     }
-
 }

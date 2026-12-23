@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.client.renderer;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.item.PipeBlockItem;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IToolGridHighlight;
@@ -13,7 +14,6 @@ import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -84,10 +84,10 @@ public class BlockHighlightRenderer {
 
                                         @Override
                                         public @Nullable IGuiTexture sideTips(@NotNull Player player,
-                                                                            @NotNull BlockPos pos,
-                                                                            @NotNull BlockState state,
-                                                                            @NotNull Set<GTToolType> toolTypes,
-                                                                            ItemStack held, @NotNull Direction side) {
+                                                                              @NotNull BlockPos pos,
+                                                                              @NotNull BlockState state,
+                                                                              @NotNull Set<GTToolType> toolTypes,
+                                                                              ItemStack held, @NotNull Direction side) {
                                             return behavior.showSideTip(state, side) ?
                                                     GuiTextures.TOOL_FRONT_FACING_ROTATION :
                                                     null;

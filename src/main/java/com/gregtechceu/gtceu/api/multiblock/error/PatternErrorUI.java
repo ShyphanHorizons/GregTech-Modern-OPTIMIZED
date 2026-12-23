@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.multiblock.error;
 
+import net.minecraft.network.chat.Component;
+
 import com.lowdragmc.lowdraglib.gui.widget.TextTextureWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.network.chat.Component;
 
 @FunctionalInterface
 public interface PatternErrorUI {

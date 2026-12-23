@@ -41,7 +41,7 @@ public interface IToolGridHighlight {
      * @return The icon to be rendered, or null
      */
     default @Nullable IGuiTexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
-                                         ItemStack held, Direction side) {
+                                           ItemStack held, Direction side) {
         return null;
     }
 }

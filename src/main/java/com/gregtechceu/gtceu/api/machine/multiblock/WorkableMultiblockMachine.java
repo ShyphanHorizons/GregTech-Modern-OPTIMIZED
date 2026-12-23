@@ -234,7 +234,8 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
                 if (blockState.hasProperty(GTBlockStateProperties.ACTIVE)) {
                     var newState = blockState.setValue(GTBlockStateProperties.ACTIVE, active);
                     if (newState != blockState) {
-                        getLevel().setBlock(blockPos, newState, net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                        getLevel().setBlock(blockPos, newState, net.minecraft.world.level.block.Block.UPDATE_CLIENTS |
+                                net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
                     }
                 }
             }
@@ -325,5 +326,4 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
         voidingMode = mode;
         getRecipeLogic().updateTickSubscription();
     }
-
 }

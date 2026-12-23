@@ -2,11 +2,11 @@ package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 /**
  * Compact LDLib recipe-viewer summary for the ore-processing chain.
@@ -23,8 +23,8 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         int y = 4;
         addWidget(new LabelWidget(4, y, "Ore processing chain"));
         y += 14;
-        addWidget(new LabelWidget(4, y, "Inputs: " + recipe.getItemInputs().size() + " item groups, "
-                + recipe.getFluidInputs().size() + " fluid groups"));
+        addWidget(new LabelWidget(4, y,
+                "Inputs: " + recipe.getItemInputs().size() + " item groups, " + recipe.getFluidInputs().size() + " fluid groups"));
         y += 14;
         addWidget(new LabelWidget(4, y, "Possible outputs: " + recipe.getItemOutputs().stream()
                 .filter(stack -> !stack.isEmpty()).count()));

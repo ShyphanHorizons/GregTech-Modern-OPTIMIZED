@@ -46,8 +46,8 @@ public interface IRenderingTrait {
      * @return The icon to be rendered, or null
      */
     default @Nullable IGuiTexture getGridOverlayIcon(Player player, BlockPos pos, BlockState state,
-                                                   Set<GTToolType> toolTypes,
-                                                   ItemStack held, Direction side) {
+                                                     Set<GTToolType> toolTypes,
+                                                     ItemStack held, Direction side) {
         return null;
     }
 }

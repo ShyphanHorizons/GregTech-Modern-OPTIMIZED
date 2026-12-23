@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
+import net.minecraft.util.Mth;
+
 import com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget;
 import com.lowdragmc.lowdraglib.utils.Position;
 import com.lowdragmc.lowdraglib.utils.Size;
-
-import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;

@@ -12,12 +12,11 @@ import com.gregtechceu.gtceu.api.gui.widget.directional.handlers.CoverableConfig
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 
+import net.minecraft.network.chat.Component;
+
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.utils.Size;
-
-import net.minecraft.network.chat.Component;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

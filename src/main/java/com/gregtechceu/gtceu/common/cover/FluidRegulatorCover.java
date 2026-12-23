@@ -10,10 +10,8 @@ import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -152,7 +150,7 @@ public class FluidRegulatorCover extends PumpCover implements IUICover {
     ///////////////////////////
     // ***** GUI ******//
 
-        private boolean shouldShowTransferSize() {
+    private boolean shouldShowTransferSize() {
         if (this.transferMode == TransferMode.TRANSFER_ANY)
             return false;
 

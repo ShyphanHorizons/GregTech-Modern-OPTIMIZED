@@ -2,13 +2,13 @@ package com.gregtechceu.gtceu.api.machine.feature;
 
 import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
 
-import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
+
+import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 
 /**
  * A machine that has a gui that can be opened via right click.

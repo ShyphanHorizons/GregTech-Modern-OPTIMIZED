@@ -87,6 +87,4 @@ public class CreativeComputationProviderMachine extends MetaMachine
         this.workingEnabled = workingEnabled;
         updateComputationSubscription();
     }
-
-
 }

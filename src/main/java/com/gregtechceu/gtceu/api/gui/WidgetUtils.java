@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.gui;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;

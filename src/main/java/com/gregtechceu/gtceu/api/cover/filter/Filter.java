@@ -1,11 +1,10 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.world.item.ItemStack;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;

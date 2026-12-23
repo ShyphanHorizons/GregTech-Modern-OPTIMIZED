@@ -3,14 +3,14 @@ package com.gregtechceu.gtceu.common.machine.trait;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyConfigurator;
 
+import net.minecraft.network.chat.Component;
+
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.network.chat.Component;
 
 public final class AutoOutputFancyConfigurator implements IFancyConfigurator {
 
@@ -41,8 +41,8 @@ public final class AutoOutputFancyConfigurator implements IFancyConfigurator {
                 if (!click.isRemote) trait.setAllowAutoOutputItems(!trait.isAutoOutputItems());
             }));
             y += 22;
-            group.addWidget(new LabelWidget(8, y, () -> "Allow input from item output: "
-                    + (trait.allowsItemInputFromOutputSide() ? "ON" : "OFF")));
+            group.addWidget(
+                    new LabelWidget(8, y, () -> "Allow input from item output: " + (trait.allowsItemInputFromOutputSide() ? "ON" : "OFF")));
             group.addWidget(new ButtonWidget(130, y - 2, 36, 18, new TextTexture("Toggle"), click -> {
                 if (!click.isRemote) trait.setAllowItemInputFromOutputSide(!trait.allowsItemInputFromOutputSide());
             }));
@@ -54,8 +54,8 @@ public final class AutoOutputFancyConfigurator implements IFancyConfigurator {
                 if (!click.isRemote) trait.setAllowAutoOutputFluids(!trait.isAutoOutputFluids());
             }));
             y += 22;
-            group.addWidget(new LabelWidget(8, y, () -> "Allow input from fluid output: "
-                    + (trait.allowsFluidInputFromOutputSide() ? "ON" : "OFF")));
+            group.addWidget(new LabelWidget(8, y,
+                    () -> "Allow input from fluid output: " + (trait.allowsFluidInputFromOutputSide() ? "ON" : "OFF")));
             group.addWidget(new ButtonWidget(130, y - 2, 36, 18, new TextTexture("Toggle"), click -> {
                 if (!click.isRemote) trait.setAllowFluidInputFromOutputSide(!trait.allowsFluidInputFromOutputSide());
             }));

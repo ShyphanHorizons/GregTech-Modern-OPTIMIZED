@@ -212,5 +212,4 @@ public class PlaceholderHandler {
         });
         return out.withStyle(ChatFormatting.DARK_RED);
     }
-
 }

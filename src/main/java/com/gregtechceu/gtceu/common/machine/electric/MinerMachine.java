@@ -18,7 +18,6 @@ import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionResult;
 
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
@@ -127,5 +126,4 @@ public class MinerMachine extends WorkableTieredMachine
         }
         return new ArrayList<>();
     }
-
 }

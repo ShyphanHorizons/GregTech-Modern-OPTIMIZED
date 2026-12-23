@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
 /** Configuration data is persisted by the AE slot list and copied with data sticks. */
 public class AEConfigSyncHandler {
+
     private final IConfigurableSlotList slotList;
     private final int slotCount;
 

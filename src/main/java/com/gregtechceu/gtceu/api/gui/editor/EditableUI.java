@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.gui.WidgetUtils;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
 import lombok.Getter;
 
 import java.util.function.BiConsumer;

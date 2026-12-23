@@ -40,7 +40,6 @@ import java.util.stream.IntStream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class MufflerPartMachine extends TieredPartMachine implements IFancyUIMachine {
@@ -180,7 +179,6 @@ public class MufflerPartMachine extends TieredPartMachine implements IFancyUIMac
     //////////////////////////////////////
     // ********** GUI ***********//
     //////////////////////////////////////
-
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {

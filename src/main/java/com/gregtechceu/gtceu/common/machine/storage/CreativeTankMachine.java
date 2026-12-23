@@ -109,9 +109,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
         return super.onUse(context);
     }
 
-
     // TODO
-
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {

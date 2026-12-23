@@ -77,5 +77,4 @@ public class BatterySlotTrait extends MachineTrait {
     public void onMachineDestroyed() {
         storage.dropInventoryInWorld(getLevel(), getBlockPos());
     }
-
 }

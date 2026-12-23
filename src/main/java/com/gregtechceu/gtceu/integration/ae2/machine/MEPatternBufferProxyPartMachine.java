@@ -24,7 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 

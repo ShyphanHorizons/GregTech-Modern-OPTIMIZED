@@ -16,10 +16,8 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -188,11 +186,6 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IVo
     public static ModifierFunction recipeModifier(MetaMachine machine, GTRecipe recipe) {
         return ModifierFunction.IDENTITY;
     }
-
-
-
-
-
 
     public static class LargeBoilerRecipeLogic extends RecipeLogic {
 

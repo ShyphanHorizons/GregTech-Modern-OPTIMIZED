@@ -12,7 +12,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public enum FilterMode  {
+public enum FilterMode {
 
     FILTER_INSERT("filter_insert"),
     FILTER_EXTRACT("filter_extract"),

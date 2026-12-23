@@ -66,7 +66,7 @@ public class Filters {
     public static <T> Filter<T> getEmptyFilter() {
         return new Filter<>() {
 
-                        @Override
+            @Override
             public boolean supportsAmounts() {
                 return true;
             }

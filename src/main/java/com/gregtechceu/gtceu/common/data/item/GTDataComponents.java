@@ -223,12 +223,10 @@ public class GTDataComponents {
                     .persistent(TerminalBehavior.ControllerInfo.CODEC)
                     .networkSynchronized(TerminalBehavior.ControllerInfo.STREAM_CODEC));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MultiblockSchemaInfo>> MULTI_SCHEMA_INFO =
-            DATA_COMPONENTS.registerComponentType("multi_schema_info", builder -> builder
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MultiblockSchemaInfo>> MULTI_SCHEMA_INFO = DATA_COMPONENTS
+            .registerComponentType("multi_schema_info", builder -> builder
                     .persistent(MultiblockSchemaInfo.CODEC)
                     .networkSynchronized(MultiblockSchemaInfo.STREAM_CODEC));
-
-
 
     // misc
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FacadeWrapper>> FACADE = DATA_COMPONENTS

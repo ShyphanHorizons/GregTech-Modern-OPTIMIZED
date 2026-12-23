@@ -5,12 +5,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BlockMatchingError extends PatternError {

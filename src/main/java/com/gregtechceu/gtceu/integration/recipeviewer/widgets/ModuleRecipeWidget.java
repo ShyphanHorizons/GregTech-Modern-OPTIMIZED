@@ -6,10 +6,10 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
+import net.minecraft.world.item.ItemStack;
+
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -22,8 +22,7 @@ public class ModuleRecipeWidget extends WidgetGroup {
         addWidget(new LabelWidget(4, 4, "Equipment foundry modules"));
 
         List<EquipmentFoundryRecipe.TierEntry> orderedEntries = recipe.getEntries().stream()
-                .sorted(Comparator.comparingInt(entry -> entry.moduleForTier() instanceof ITieredItemModule tiered
-                        ? tiered.getTier() : -1))
+                .sorted(Comparator.comparingInt(entry -> entry.moduleForTier() instanceof ITieredItemModule tiered ? tiered.getTier() : -1))
                 .toList();
 
         int y = 20;
@@ -35,13 +34,10 @@ public class ModuleRecipeWidget extends WidgetGroup {
                     .map(stack -> getResult(recipe, stack, moduleItems[0]))
                     .toArray(ItemStack[]::new);
 
-            IModularItem modularItem = GTCapabilityHelper.getModularItem(results.length == 0
-                    ? ItemStack.EMPTY : results[0]);
+            IModularItem modularItem = GTCapabilityHelper.getModularItem(results.length == 0 ? ItemStack.EMPTY : results[0]);
             ModuleContext context = modularItem == null ? null : modularItem.getModuleContext(module);
-            String displayName = context == null ? module.getId().toString()
-                    : module.getDisplayName(context).getString();
-            addWidget(new LabelWidget(4, y, displayName + (getTier(module) < 0 ? ""
-                    : " (" + GTValues.VNF[getTier(module)] + ")")));
+            String displayName = context == null ? module.getId().toString() : module.getDisplayName(context).getString();
+            addWidget(new LabelWidget(4, y, displayName + (getTier(module) < 0 ? "" : " (" + GTValues.VNF[getTier(module)] + ")")));
             y += 14;
             addWidget(new LabelWidget(8, y, "Module item: " + nameOf(moduleItems)));
             y += 12;

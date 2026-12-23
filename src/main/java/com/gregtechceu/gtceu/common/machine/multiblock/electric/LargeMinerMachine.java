@@ -27,7 +27,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -176,8 +175,6 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
         }
         return true;
     }
-
-
 
     //////////////////////////////////////
     // ******* Interaction *******//

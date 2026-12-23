@@ -16,9 +16,6 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMachine {
 
     @SaveField
@@ -75,8 +72,6 @@ public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMach
                 .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())
                 .stream().anyMatch(recipe -> recipe.value().matches(equipmentSlot.getStackInSlot(0), stack, slot));
     }
-
-
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
@@ -155,5 +150,4 @@ public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMach
         if (side.getAxis().isHorizontal()) return moduleSlots;
         return null;
     }
-
 }

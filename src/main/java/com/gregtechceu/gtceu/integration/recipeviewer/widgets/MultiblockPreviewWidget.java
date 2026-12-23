@@ -2,14 +2,14 @@ package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 
 import java.util.List;
 

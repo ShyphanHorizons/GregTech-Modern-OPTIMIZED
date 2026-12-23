@@ -20,7 +20,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPart
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -285,8 +284,6 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
     public boolean supportsBigIntEnergyValues() {
         return true;
     }
-
-
 
     public static class PowerStationEnergyBank extends MachineTrait {
 

@@ -25,7 +25,6 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-
 @EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class CreativeFlightModule extends AttributeItemModule implements ITieredItemModule {
 

@@ -2,25 +2,20 @@ package com.gregtechceu.gtceu.common.machine.multiblock.primitive;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-
 import javax.annotation.ParametersAreNonnullByDefault;
-
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -29,8 +24,6 @@ public class CokeOvenMachine extends PrimitiveWorkableMachine implements com.gre
     public CokeOvenMachine(BlockEntityCreationInfo info) {
         super(info);
     }
-
-
 
     @Override
     public void animateTick(RandomSource random) {

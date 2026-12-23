@@ -6,9 +6,6 @@ import com.gregtechceu.gtceu.api.capability.IMiner;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.*;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.gregtechceu.gtceu.api.machine.steam.SteamWorkableMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -18,15 +15,16 @@ import com.gregtechceu.gtceu.common.machine.trait.miner.SteamMinerLogic;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -140,17 +138,12 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
         group.addWidget(new LabelWidget(4, 4,
                 () -> Objects.requireNonNullElse(getRecipeLogic().getCustomProgressLine(), Component.empty())
                         .getString()));
-        group.addWidget(new LabelWidget(4, 18, () -> "X: " + getRecipeLogic().getStartX()
-                + " -> " + getRecipeLogic().getMineX()));
-        group.addWidget(new LabelWidget(4, 32, () -> "Y: " + getRecipeLogic().getStartY()
-                + " -> " + getRecipeLogic().getMineY()));
-        group.addWidget(new LabelWidget(4, 46, () -> "Z: " + getRecipeLogic().getStartZ()
-                + " -> " + getRecipeLogic().getMineZ()));
-        group.addWidget(new LabelWidget(4, 60, () -> "Working area: "
-                + IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius())));
-        group.addWidget(new LabelWidget(4, 74, () -> getRecipeLogic().isInventoryFull() ? "Inventory full"
-                : getRecipeLogic().isDone() ? "Mining complete"
-                : isWorkingEnabled() ? "Working" : "Paused"));
+        group.addWidget(new LabelWidget(4, 18, () -> "X: " + getRecipeLogic().getStartX() + " -> " + getRecipeLogic().getMineX()));
+        group.addWidget(new LabelWidget(4, 32, () -> "Y: " + getRecipeLogic().getStartY() + " -> " + getRecipeLogic().getMineY()));
+        group.addWidget(new LabelWidget(4, 46, () -> "Z: " + getRecipeLogic().getStartZ() + " -> " + getRecipeLogic().getMineZ()));
+        group.addWidget(new LabelWidget(4, 60, () -> "Working area: " + IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius())));
+        group.addWidget(new LabelWidget(4, 74, () -> getRecipeLogic().isInventoryFull() ? "Inventory full" :
+                getRecipeLogic().isDone() ? "Mining complete" : isWorkingEnabled() ? "Working" : "Paused"));
         return group;
     }
 

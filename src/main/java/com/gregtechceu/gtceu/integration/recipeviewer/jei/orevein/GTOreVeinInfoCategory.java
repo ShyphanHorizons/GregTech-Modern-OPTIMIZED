@@ -23,7 +23,6 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.Arrays;
-import java.util.Objects;
 
 public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> {
 
@@ -51,8 +50,7 @@ public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> 
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
                 .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
-        OreVeinRecipeWidget.getContainedOresAndBlocks(ore).forEach(stack ->
-                builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
+        OreVeinRecipeWidget.getContainedOresAndBlocks(ore).forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                .addIngredient(VanillaTypes.ITEM_STACK, stack));
     }
 }

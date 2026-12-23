@@ -22,15 +22,14 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.ToIntFunction;
-
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -90,7 +89,6 @@ public class ItemFilterCover extends CoverBehavior implements IUICover {
         group.addWidget(filterWidget);
         return group;
     }
-
 
     private class FilteredItemHandlerWrapper extends ItemHandlerDelegate {
 

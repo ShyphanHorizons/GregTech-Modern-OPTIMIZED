@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import lombok.Getter;
 
-public enum TransferMode  {
+public enum TransferMode {
 
     TRANSFER_ANY("transfer_any", 1),
     TRANSFER_EXACT("transfer_exact", 1024),

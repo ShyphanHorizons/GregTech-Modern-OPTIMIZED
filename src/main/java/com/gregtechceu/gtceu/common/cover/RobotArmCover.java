@@ -8,11 +8,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -126,7 +124,7 @@ public class RobotArmCover extends ConveyorCover implements IUICover {
     //////////////////////////////////////
     // *********** GUI ***********//
 
-        private boolean shouldShowStackSize() {
+    private boolean shouldShowStackSize() {
         if (this.transferMode == TransferMode.TRANSFER_ANY)
             return false;
 

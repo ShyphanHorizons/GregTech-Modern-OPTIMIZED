@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.machine;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
@@ -8,12 +9,11 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.hpca.HPCAComponentPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCAComponentTrait;
 import com.gregtechceu.gtceu.common.machine.trait.multiblock.MultiblockFluidRendererTrait;
-import com.gregtechceu.gtceu.GTCEu;
-import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.HashSet;
@@ -106,13 +106,15 @@ public interface GTMachineInstanceFactories {
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_COMPUTATION = (info) -> {
         var hpcaTrait = HPCAComponentPartMachine.createHPCAComputationTrait(false);
-        return new HPCAComponentPartMachine(info, false, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/computation_component.png")),
+        return new HPCAComponentPartMachine(info, false,
+                new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/computation_component.png")),
                 new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/damaged_computation_component.png")), hpcaTrait);
     };
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_COMPUTATION_ADVANCED = (info) -> {
         var hpcaTrait = HPCAComponentPartMachine.createHPCAComputationTrait(true);
-        return new HPCAComponentPartMachine(info, true, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/advanced_computation_component.png")),
+        return new HPCAComponentPartMachine(info, true,
+                new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/advanced_computation_component.png")),
                 new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/damaged_advanced_computation_component.png")), hpcaTrait);
     };
 
@@ -124,7 +126,8 @@ public interface GTMachineInstanceFactories {
 
     MachineInstanceFactory<HPCAComponentPartMachine> HPCA_COOLER_ADVANCED = (info) -> {
         var hpcaTrait = HPCAComponentPartMachine.createHPCACoolerTrait(true);
-        return new HPCAComponentPartMachine(info, true, new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/active_cooler_component.png")),
+        return new HPCAComponentPartMachine(info, true,
+                new ResourceTexture(GTCEu.id("textures/gui/widget/hpca/active_cooler_component.png")),
                 GTGuiTextures.HPCA_ACTIVE_COOLER_COMPONENT, hpcaTrait);
     };
 }

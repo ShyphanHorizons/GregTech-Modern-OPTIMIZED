@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.cover.filter;
 
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -82,7 +81,7 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
         updateAndSaveFilter();
     }
 
-        @Override
+    @Override
     public boolean test(FluidStack other) {
         return testAmount(other) > 0;
     }

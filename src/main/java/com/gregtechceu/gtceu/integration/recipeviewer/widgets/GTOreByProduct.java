@@ -11,23 +11,23 @@ import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidEntryList;
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidStackList;
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidTagList;
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList;
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemStackList;
 import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemTagList;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;

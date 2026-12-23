@@ -31,16 +31,12 @@ import com.gregtechceu.gtceu.common.machine.multiblock.primitive.CharcoalPileIgn
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.CokeOvenMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitiveBlastFurnaceMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitivePumpMachine;
-import com.gregtechceu.gtceu.common.data.machines.GTSingleblockMachineUIs;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
@@ -49,9 +45,7 @@ import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import appeng.api.networking.pathing.ChannelMode;
 import appeng.core.AEConfig;
 
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.List;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
@@ -174,7 +168,6 @@ public class GTMultiMachines {
                     "For every §f1800K§r above the recipe temperature, one overclock becomes §f100%% efficient§r (perfect overclock).",
                     "For every voltage tier above §bMV§r, temperature is increased by §f100K§r.")
             .defaultTooltip()
-
 
             .register();
 
@@ -534,7 +527,8 @@ public class GTMultiMachines {
                                 .where('S', controller(definition))
                                 .where('G', blocks(FUSION_GLASS.get()).or(casing))
                                 .where('E', casing.and(
-                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV).toArray(net.minecraft.world.level.block.Block[]::new))
+                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV)
+                                                .toArray(net.minecraft.world.level.block.Block[]::new))
                                                 .setMinGlobalLimited(1, 16)))
                                 .where('C', casing)
                                 .where('K', blocks(FusionReactorMachine.getCoilState(tier)))

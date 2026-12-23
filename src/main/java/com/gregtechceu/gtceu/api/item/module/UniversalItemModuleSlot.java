@@ -1,9 +1,8 @@
 package com.gregtechceu.gtceu.api.item.module;
 
-import com.lowdragmc.lowdraglib.gui.texture.ColorBorderTexture;
-
 import net.minecraft.network.chat.Component;
 
+import com.lowdragmc.lowdraglib.gui.texture.ColorBorderTexture;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 
 public class UniversalItemModuleSlot extends ItemModuleSlot {

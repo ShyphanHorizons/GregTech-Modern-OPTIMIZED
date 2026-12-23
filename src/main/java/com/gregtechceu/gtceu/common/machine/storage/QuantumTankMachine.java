@@ -17,10 +17,8 @@ import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -185,8 +183,6 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     // *********** GUI ***********//
     //////////////////////////////////////
     // TODO: Needs AOI widget
-
-
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {

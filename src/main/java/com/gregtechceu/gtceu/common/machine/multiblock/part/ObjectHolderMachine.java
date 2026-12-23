@@ -65,7 +65,6 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IFancy
         return stackInSlot;
     }
 
-
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 76);

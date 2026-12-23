@@ -57,7 +57,8 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
         // Keep its Component extension available so tooltip rendering does not fail with NoSuchMethodError.
         if (mixin.equals("mui.ComponentMixinFallback")) {
             boolean needsFallback = FMLLoader.getLoadingModList().hasErrors();
-            if (needsFallback) LOGGER.warn("Applying ModularUI Component compatibility fallback because another mod reported a loading error.");
+            if (needsFallback)
+                LOGGER.warn("Applying ModularUI Component compatibility fallback because another mod reported a loading error.");
             return needsFallback;
         }
 

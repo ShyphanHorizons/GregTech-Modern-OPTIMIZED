@@ -10,6 +10,7 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
  * Configuration itself remains available through the machine's data-stick workflow.
  */
 public class AEConfigWidget extends WidgetGroup {
+
     public AEConfigWidget(IConfigurableSlotList slotList, int slotCount, boolean isFluid) {
         super(0, 0, 146, 40);
         addWidget(new LabelWidget(4, 4, isFluid ? "ME fluid configuration" : "ME item configuration"));

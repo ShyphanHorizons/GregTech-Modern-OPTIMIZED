@@ -1,10 +1,9 @@
 package com.gregtechceu.gtceu.api.recipe.gui;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
@@ -63,6 +62,7 @@ public final class GTRecipeTypeUILayout {
     }
 
     public static final class CapabilityUIInfo {
+
         private final Map<IO, Map<Integer, IGuiTexture>> overlays = new EnumMap<>(IO.class);
         private final Map<IO, MachineCapabilityGridBuilder> machineGridBuilders = new EnumMap<>(IO.class);
 
@@ -77,15 +77,18 @@ public final class GTRecipeTypeUILayout {
 
     @FunctionalInterface
     public interface MachineCapabilityGridBuilder {
+
         String[] buildGrid(MetaMachine machine, GTRecipeTypeUILayout layout);
     }
 
     @FunctionalInterface
     public interface ProgressWidgetSupplier {
+
         Widget get(GTRecipeTypeUILayout layout, DoubleSupplier progress, MetaMachine machine);
     }
 
     public static final class Builder {
+
         private final GTRecipeType recipeType;
         private IGuiTexture progressBar;
         private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities = new java.util.HashMap<>();

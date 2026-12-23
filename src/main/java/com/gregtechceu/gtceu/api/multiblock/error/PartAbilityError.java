@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

@@ -37,8 +37,7 @@ public class GTOreProcessingJeiCategory extends GTJeiSimpleCategory<Material> {
 
     public static void registerRecipes(IRecipeRegistration registry) {
         registry.addRecipes(RECIPE_TYPE, GTRegistries.MATERIALS.stream()
-                .filter(material -> material.hasProperty(PropertyKey.ORE)
-                        && !material.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB))
+                .filter(material -> material.hasProperty(PropertyKey.ORE) && !material.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB))
                 .toList());
     }
 
@@ -57,11 +56,11 @@ public class GTOreProcessingJeiCategory extends GTJeiSimpleCategory<Material> {
         GTOreByProduct byproducts = new GTOreByProduct(material);
         byproducts.getItemOutputs().forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
                 .addIngredient(VanillaTypes.ITEM_STACK, stack));
-        byproducts.getItemInputs().forEach(list -> list.getStacks().forEach(stack ->
-                builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
+        byproducts.getItemInputs()
+                .forEach(list -> list.getStacks().forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, stack)));
-        byproducts.getFluidInputs().forEach(list -> list.getStacks().forEach(stack ->
-                builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
+        byproducts.getFluidInputs()
+                .forEach(list -> list.getStacks().forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(NeoForgeTypes.FLUID_STACK, stack)));
     }
 }

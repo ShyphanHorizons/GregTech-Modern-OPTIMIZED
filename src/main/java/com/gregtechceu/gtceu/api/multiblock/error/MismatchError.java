@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.api.multiblock.error;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;

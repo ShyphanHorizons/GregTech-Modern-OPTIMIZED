@@ -13,10 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 
 import java.util.ArrayList;
 import java.util.List;

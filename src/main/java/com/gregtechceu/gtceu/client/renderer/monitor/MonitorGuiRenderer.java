@@ -17,6 +17,7 @@ import com.mojang.datafixers.util.Pair;
  * It displays the target block identity without opening a second screen inside the monitor render pass.
  */
 public class MonitorGuiRenderer implements IMonitorRenderer {
+
     private final Level targetLevel;
     private final BlockPos targetPos;
 

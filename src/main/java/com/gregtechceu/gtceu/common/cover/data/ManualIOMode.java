@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import lombok.Getter;
 
-public enum ManualIOMode  {
+public enum ManualIOMode {
 
     DISABLED("disabled"),
     FILTERED("filtered"),

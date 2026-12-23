@@ -3,9 +3,9 @@ package com.gregtechceu.gtceu.common.cover.data;
 import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.resources.ResourceLocation;
+
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
-
 import lombok.Getter;
 
 public enum BucketMode {

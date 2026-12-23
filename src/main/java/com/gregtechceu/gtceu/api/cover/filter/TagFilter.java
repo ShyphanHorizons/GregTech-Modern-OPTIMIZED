@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
 import com.gregtechceu.gtceu.utils.TagExprFilter;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.tags.TagKey;
 
@@ -49,7 +48,7 @@ public class TagFilter<T, S> extends Filter<T> {
         updateAndSaveFilter();
     }
 
-        private boolean testTagExpr(T t) {
+    private boolean testTagExpr(T t) {
         Set<String> tags = new HashSet<>();
         tagsSupplier.apply(t).forEach(tag -> tags.add(tag.location().toString()));
 

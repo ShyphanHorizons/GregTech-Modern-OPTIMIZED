@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
@@ -17,16 +18,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTUtil;
-
-import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +31,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +45,6 @@ import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 public class MaintenanceHatchPartMachine extends TieredPartMachine
                                          implements IFancyUIMachine {
@@ -417,9 +415,9 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
     @Override
     public Widget createUIWidget() {
         WidgetGroup group = new WidgetGroup(0, 0, 180, 150);
-        group.addWidget(new LabelWidget(4, 4, () -> hasMaintenanceProblems()
-                ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString()
-                : Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
+        group.addWidget(new LabelWidget(4, 4,
+                () -> hasMaintenanceProblems() ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString() :
+                        Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
 
         int y = 20;
         for (byte i = 0; i < 6; i++) {
@@ -429,9 +427,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
             y += 12;
         }
 
-        group.addWidget(new LabelWidget(4, 100, isConfigurable
-                ? "Duration multiplier: " + getDurationMultiplier()
-                : "Maintenance"));
+        group.addWidget(new LabelWidget(4, 100, isConfigurable ? "Duration multiplier: " + getDurationMultiplier() : "Maintenance"));
         group.addWidget(new LabelWidget(4, 114, "Time multiplier: " + getTimeMultiplier()));
         group.addWidget(new SlotWidget(itemStackHandler, 0, 144, 126, true, true)
                 .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.DUCT_TAPE_OVERLAY)));

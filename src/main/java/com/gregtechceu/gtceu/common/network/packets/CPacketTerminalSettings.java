@@ -91,7 +91,6 @@ public class CPacketTerminalSettings implements CustomPacketPayload {
             ItemStack held = sender.getItemInHand(this.hand);
             if (!GTItems.TERMINAL.isIn(held)) return;
 
-
         }
     }
 

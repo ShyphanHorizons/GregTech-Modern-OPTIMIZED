@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
@@ -87,7 +86,7 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         updateAndSaveFilter();
     }
 
-        public static class FilterItemStackHandler extends CustomItemStackHandler {
+    public static class FilterItemStackHandler extends CustomItemStackHandler {
 
         private final ItemStack[] matches;
         private final SimpleItemFilter filter;

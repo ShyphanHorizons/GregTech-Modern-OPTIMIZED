@@ -7,13 +7,10 @@ import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -112,7 +109,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IU
     // *********** GUI ***********//
     //////////////////////////////////////
     ///
-        @Override
+    @Override
     public void copyConfig(CompoundTag tag) {
         super.copyConfig(tag);
         tag.putInt("min", minValue);

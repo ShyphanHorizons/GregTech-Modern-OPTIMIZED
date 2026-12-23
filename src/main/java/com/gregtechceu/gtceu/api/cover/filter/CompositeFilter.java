@@ -101,7 +101,7 @@ public class CompositeFilter<T> extends Filter<T> {
         return new CompositeFilter<>(itemStacks.toList(), filterableType);
     }
 
-        public static <T> Codec<CompositeFilter<T>> codec(Class<T> filterableObjectType) {
+    public static <T> Codec<CompositeFilter<T>> codec(Class<T> filterableObjectType) {
         return RecordCodecBuilder.create(instance -> instance.group(
                 Codec.list(ItemStack.OPTIONAL_CODEC).fieldOf("itemStacks").forGetter(v -> v.itemStacks.toList()))
                 .apply(instance, s -> new CompositeFilter<>(s, filterableObjectType)));

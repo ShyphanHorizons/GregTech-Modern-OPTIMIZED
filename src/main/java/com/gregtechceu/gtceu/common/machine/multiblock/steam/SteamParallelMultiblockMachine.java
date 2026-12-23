@@ -27,14 +27,12 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
+public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine
+                                            implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
 
     @Getter
     @Setter
@@ -126,6 +124,4 @@ public class SteamParallelMultiblockMachine extends WorkableMultiblockMachine im
                 .parallels(parallelAmount)
                 .build();
     }
-
-
 }

@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.api.item.module.ui;
 
+import net.minecraft.network.chat.Component;
+
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-
-import net.minecraft.network.chat.Component;
 
 import java.util.function.*;
 
@@ -55,7 +55,7 @@ public final class ItemModuleSettingsBuilder extends WidgetGroup {
     }
 
     public ItemModuleSettingsBuilder num(Component label, IntSupplier getter, IntConsumer setter, int min, int max,
-                                          String sliderLabel) {
+                                         String sliderLabel) {
         addLabel(label);
         addWidget(new ButtonWidget(112, currentY - 18, 16, 16, new TextTexture("-"), click -> {
             if (!click.isRemote) setter.accept(Math.max(min, getter.getAsInt() - 1));

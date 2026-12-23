@@ -17,8 +17,6 @@ import net.neoforged.neoforge.fluids.FluidType;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -166,5 +164,4 @@ public class DualHatchPartMachine extends ItemBusPartMachine implements com.greg
     ///////////////////////////////
     // ********** GUI ***********//
     ///////////////////////////////
-
 }

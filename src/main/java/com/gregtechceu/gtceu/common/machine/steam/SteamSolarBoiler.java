@@ -10,7 +10,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 
-
 import java.util.Objects;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -60,7 +59,6 @@ public class SteamSolarBoiler extends SteamBoilerMachine {
     protected int getCoolDownRate() {
         return 3;
     }
-
 
     @Override
     protected void randomDisplayTick(RandomSource random, float x, float y, float z) {}

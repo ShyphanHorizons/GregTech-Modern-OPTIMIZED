@@ -25,9 +25,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
@@ -208,5 +205,4 @@ public class LargeCombustionEngineMachine extends WorkableElectricMultiblockMach
                 "gui.gtceu.machine.large_combustion_engine.liquid_oxygen_boosted" :
                 "gui.gtceu.machine.large_combustion_engine.oxygen_boosted");
     }
-
 }

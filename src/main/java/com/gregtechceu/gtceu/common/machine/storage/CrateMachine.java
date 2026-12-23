@@ -53,8 +53,6 @@ public class CrateMachine extends MetaMachine implements com.gregtechceu.gtceu.a
         inventory.shouldDropInventoryInWorld(!isTaped);
     }
 
-
-
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         int rows = (inventorySize + rowLength - 1) / rowLength;

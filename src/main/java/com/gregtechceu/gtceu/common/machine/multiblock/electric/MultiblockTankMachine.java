@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 
 import lombok.Getter;
@@ -68,6 +67,4 @@ public class MultiblockTankMachine extends MultiblockControllerMachine {
     /////////////////////////////////////
     // *********** GUI ***********//
     /////////////////////////////////////
-
-
 }

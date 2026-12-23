@@ -7,9 +7,7 @@ import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.utils.GTMath;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -116,7 +114,7 @@ public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements 
     // *********** GUI ***********//
     //////////////////////////////////////
 
-        private void updateEUValues(boolean wasPercent) {
+    private void updateEUValues(boolean wasPercent) {
         if (GTCEu.isClientThread()) return;
 
         long energyCapacity = getEnergyCapacity();
