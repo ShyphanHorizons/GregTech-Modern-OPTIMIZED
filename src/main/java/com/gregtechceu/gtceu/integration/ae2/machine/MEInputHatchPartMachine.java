@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.integration.ae2.gui.AEConfigWidget;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidSlot;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAESlot;
@@ -18,6 +17,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,13 +31,6 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import appeng.api.config.Actionable;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.MEStorage;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -122,70 +117,12 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
         }
     }
 
-    ///////////////////////////////
-    // ********** GUI ***********//
-    ///////////////////////////////
-
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        BooleanSyncValue isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
-
-        registerConfigActions(syncManager);
-
-        var flow = Flow.col().coverChildren();
-
-        flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gui.gtceu.machine.me_part.network.online") :
-                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
-                .asWidget().marginTop(2).marginBottom(4));
-        flow.child(new AEConfigWidget(aeFluidHandler, CONFIG_SIZE, true)
-                .syncManager(syncManager)
-                .size(8 * 18, 2 * (18 * 2 + 2)));
-
-        mainWidget.child(flow.center());
-    }
-
-    protected void registerConfigActions(PanelSyncManager syncManager) {
-        syncManager.registerServerSyncedAction("ae_config_set", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            var slot = aeFluidHandler.getInventory()[index];
-            var player = syncManager.getPlayer();
-            ItemStack held = player.containerMenu.getCarried();
-            FluidUtil.getFluidContained(held).ifPresent(fluid -> {
-                slot.setConfig(AEUtil.fromFluidStack(fluid));
-            });
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_clear", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            aeFluidHandler.getInventory()[index].setConfig(null);
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_amount", packet -> {
-            int index = packet.readVarInt();
-            long amount = packet.readVarLong();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            var slot = aeFluidHandler.getInventory()[index];
-            if (slot.getConfig() != null && amount > 0) {
-                slot.setConfig(ExportOnlyAESlot.copy(slot.getConfig(), amount));
-            }
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_set_ghost", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            boolean isFluidGhost = packet.readBoolean();
-            if (isFluidGhost) {
-                FluidStack fluid = FluidStack.STREAM_CODEC.decode(packet);
-                if (!fluid.isEmpty()) {
-                    aeFluidHandler.getInventory()[index].setConfig(AEUtil.fromFluidStack(fluid));
-                }
-            }
-        });
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
+        group.addWidget(new LabelWidget(6, 8, () -> "ME network: " + (isOnline() ? "online" : "offline")));
+        group.addWidget(new LabelWidget(6, 24, "Input configuration can also be copied with a data stick."));
+        return group;
     }
 
     ////////////////////////////////
