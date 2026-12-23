@@ -25,8 +25,6 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 
 @EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class CreativeFlightModule extends AttributeItemModule implements ITieredItemModule {
@@ -87,10 +85,10 @@ public class CreativeFlightModule extends AttributeItemModule implements ITiered
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
-        ItemModuleSettingsBuilder settings = new ItemModuleSettingsBuilder(psm, id);
+    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext) {
+        ItemModuleSettingsBuilder settings = new ItemModuleSettingsBuilder();
         return settings
-                .bool(Text.lang("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
+                .bool(Component.translatable("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
                         b -> setEnabled(moduleContext, b));
     }
 
