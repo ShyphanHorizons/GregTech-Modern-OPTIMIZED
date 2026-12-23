@@ -13,9 +13,11 @@ import java.util.Map;
 /**
  * Recipe-viewer schema data generated from the machine's real multiblock pattern.
  *
- * <p>The schema is deliberately generated from the same structure helper used by the
+ * <p>
+ * The schema is deliberately generated from the same structure helper used by the
  * in-game multiblock preview. This keeps JEI/EMI ingredient filters in sync with the
- * actual structure instead of treating the controller as the only required block.</p>
+ * actual structure instead of treating the controller as the only required block.
+ * </p>
  */
 public final class MultiblockSchemaInfo {
 
@@ -23,8 +25,7 @@ public final class MultiblockSchemaInfo {
     private final Map<BlockPos, BlockInfo> structureBlocks = new LinkedHashMap<>();
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
-        com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo schema =
-                new com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo(definition);
+        com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo schema = new com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo(definition);
         schema.refreshSchema(definition, definition.getRotationState().defaultDirection,
                 Direction.UP, false, null);
 
