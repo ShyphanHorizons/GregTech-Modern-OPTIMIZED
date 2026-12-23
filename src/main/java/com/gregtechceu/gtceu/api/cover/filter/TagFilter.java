@@ -1,18 +1,10 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.widgets.textfield.TextEditorWidget;
 import com.gregtechceu.gtceu.utils.TagExprFilter;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.tags.TagKey;
 
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.StringSyncValue;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -57,19 +49,7 @@ public class TagFilter<T, S> extends Filter<T> {
         updateAndSaveFilter();
     }
 
-    @Override
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        StringSyncValue filterString = new StringSyncValue(this::getFilterString, this::setFilterString).allowC2S();
-        RichTooltip infoTooltip = new RichTooltip();
-        LangUtil.getListMultiLang("gui.gtceu.cover.tag_filter.info").forEach(infoTooltip::addLine);
-
-        return Flow.row()
-                .coverChildren()
-                .child(new TextEditorWidget<>().width(140).height(50).padding(4).value(filterString))
-                .child(GTGuiTextures.INFO.asWidget().tooltip(infoTooltip));
-    }
-
-    private boolean testTagExpr(T t) {
+        private boolean testTagExpr(T t) {
         Set<String> tags = new HashSet<>();
         tagsSupplier.apply(t).forEach(tag -> tags.add(tag.location().toString()));
 
