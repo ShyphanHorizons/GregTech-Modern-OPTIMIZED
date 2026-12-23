@@ -15,22 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.value.IBoolValue;
-import brachy.modularui.drawable.ColorType;
-import brachy.modularui.drawable.DynamicDrawable;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.BoolValue;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ListWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.menu.ContextMenuButton;
-import brachy.modularui.widgets.menu.Menu;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
@@ -72,45 +56,7 @@ public class SmartItemFilter extends Filter<ItemStack> {
         }
     }
 
-    @Override
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        EnumSyncValue<SmartFilteringMode> mode = new EnumSyncValue<>(SmartFilteringMode.class,
-                this::getFilterMode, this::setFilterMode).allowC2S();
-
-        syncManager.syncValue("mode", mode);
-
-        return Flow.row().coverChildrenHeight().width(162)
-                .child(new ContextMenuButton<>("smart_filter")
-                        .size(18)
-                        .requiresClick()
-                        .tooltip(r -> LangUtil
-                                .getListMultiLang("cover.gtceu.smart_item_filter.filtering_mode.description")
-                                .forEach(r::addLine))
-                        .openRightDown()
-                        .overlay(new DynamicDrawable(() -> SmartFilteringMode.getTextures()[mode.getIntValue()]))
-                        .menu(new Menu<>()
-                                .coverChildren()
-                                .padding(2)
-                                .child(new ListWidget<>()
-                                        .maxSize(SmartFilteringMode.VALUES.length * 20)
-                                        .coverChildrenWidth()
-                                        .children(SmartFilteringMode.VALUES.length, w -> {
-                                            IBoolValue<?> bsv = new BoolValue.Dynamic(() -> mode.getIntValue() == w,
-                                                    bool -> mode.setIntValue(w));
-
-                                            return new ToggleButton()
-                                                    .overlay(SmartFilteringMode.getTextures()[w])
-                                                    .background(GuiTextures.MC_BUTTON)
-                                                    .background(true, GuiTextures.MC_BUTTON)
-                                                    .value(bsv)
-                                                    .tooltip(r -> r.add(Text.comp(Component
-                                                            .translatable(SmartFilteringMode.VALUES[w].getTooltip()))));
-                                        }))))
-                .child(Text.lang("cover.gtceu.smart_item_filter.recipe_type").asWidget().verticalCenter()
-                        .rightRel(0.f));
-    }
-
-    @Override
+        @Override
     public boolean supportsAmounts() {
         return true;
     }
