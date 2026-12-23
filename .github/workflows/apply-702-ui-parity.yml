@@ -1,0 +1,50 @@
+name: Apply GTCEu 7.0.2 UI restoration patch
+
+on:
+  push:
+    branches:
+      - work/restore-702-ui-parity
+    paths:
+      - .github/workflows/apply-702-ui-parity.yml
+
+permissions:
+  contents: write
+
+jobs:
+  restore-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout UI parity branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/restore-702-ui-parity
+          fetch-depth: 0
+
+      - name: Reconstruct and validate the 7.0.2 UI patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s parity-patch/part-00
+          test -s parity-patch/part-01
+          cat parity-patch/part-* | tr -d '\r\n' | base64 --decode > /tmp/gtceu-702-ui.patch.gz
+          gzip --test /tmp/gtceu-702-ui.patch.gz
+          gzip --decompress --stdout /tmp/gtceu-702-ui.patch.gz > /tmp/gtceu-702-ui.patch
+          test -s /tmp/gtceu-702-ui.patch
+          git apply --check /tmp/gtceu-702-ui.patch
+          git apply /tmp/gtceu-702-ui.patch
+          git diff --check
+          git diff --stat
+
+      - name: Commit restored UI implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "The 7.0.2 patch produced no source changes."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: restore GTCEu 7.0.2 GUI implementation on LDLib"
+          git push origin HEAD:work/restore-702-ui-parity
