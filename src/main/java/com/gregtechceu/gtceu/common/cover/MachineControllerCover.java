@@ -175,57 +175,6 @@ public class MachineControllerCover extends CoverBehavior implements IUICover {
         return level.getSignal(sourcePos, attachedSide);
     }
 
-    //////////////////////////////////////
-    // *********** GUI ***********//
-    //////////////////////////////////////
-
-        private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {
-        return Flow.column().width(18).height(28)
-                .child(title.asWidget().height(10).leftRel(0.5f))
-                .child(modeButton(syncValue, mode).bottom(0));
-    }
-
-    private Widget<?> modeButton(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode) {
-        IControllable controllable = getControllable(mode.side);
-        if (controllable == null) {
-            // Nothing to control, put a placeholder widget
-            // 3 states possible here:
-            Text detail;
-            if (mode.side == attachedSide) {
-                // our own side, we can't control ourselves
-                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_cover").withStyle(ChatFormatting.GRAY);
-            } else if (mode.side != null) {
-                // some potential cover that either doesn't exist or isn't controllable
-                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_cover").withStyle(ChatFormatting.GRAY);
-            } else {
-                // cover holder is not controllable
-                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_machine").withStyle(ChatFormatting.GRAY);
-            }
-
-            return GuiTextures.MC_BUTTON.asWidget().size(18)
-                    .overlay(GTGuiTextures.BUTTON_CROSS)
-                    .tooltip(t -> t.addLine(Text.lang(mode.getTooltip())).addLine(detail.getFormatted()));
-        }
-
-        ItemStack stack;
-        if (controllerMode == null) {
-            stack = ItemStack.EMPTY;
-        } else {
-            if (mode == ControllerMode.MACHINE && coverHolder instanceof MachineCoverContainer coverContainer) {
-                stack = coverContainer.getMachine().getDefinition().asStack();
-            } else {
-                // this can't be null because we already checked IControllable, and it was not null
-                stack = Objects.requireNonNull(coverHolder.getCoverAtSide(mode.side)).getAttachItem().copy();
-            }
-        }
-
-        return new ToggleButton().size(18)
-                .value(boolValueOf(syncValue, mode))
-                .overlay(new ItemDrawable(stack).asIcon().size(16).center())
-                .tooltip(t -> t.addLine(Text.lang(mode.getTooltip()))
-                        .addLine(stack.getHoverName()));
-    }
-
     @Override
     public void copyConfig(CompoundTag tag) {
         super.copyConfig(tag);
