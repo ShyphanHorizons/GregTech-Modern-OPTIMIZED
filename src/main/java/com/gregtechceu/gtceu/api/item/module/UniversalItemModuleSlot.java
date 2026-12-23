@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.api.item.module;
 
-import com.gregtechceu.gtceu.common.mui.drawable.BorderDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.ColorBorderTexture;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 
 public class UniversalItemModuleSlot extends ItemModuleSlot {
 
@@ -19,7 +19,7 @@ public class UniversalItemModuleSlot extends ItemModuleSlot {
     }
 
     @Override
-    public IDrawable getSlotTexture() {
-        return new BorderDrawable(0xFFFFFFFF, 1);
+    public IGuiTexture getSlotTexture() {
+        return new ColorBorderTexture(1, 0xFFFFFFFF);
     }
 }
