@@ -10,9 +10,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public interface IItemUIFactory extends IInteractionItem {
+public interface IItemUIFactory extends IInteractionItem, HeldItemUIFactory.IHeldItemUIHolder {
 
     ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player entityPlayer);
+
+    @Override
+    default ModularUI createUI(Player entityPlayer, HeldItemUIFactory.HeldItemHolder holder) {
+        return createUI(holder, entityPlayer);
+    }
 
     @Override
     default InteractionResultHolder<ItemStack> use(ItemStack item, Level level, Player player,
