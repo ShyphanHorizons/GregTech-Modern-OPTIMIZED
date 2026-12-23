@@ -199,7 +199,7 @@ public abstract class CoverBehavior implements ISyncManaged, IToolGridHighlight,
             return GuiTextures.TOOL_REMOVE_COVER;
         }
         if ((toolTypes.isEmpty() || toolTypes.contains(GTToolType.SCREWDRIVER)) && this instanceof IUICover) {
-            return GTGuiTextures.TOOL_COVER_SETTINGS;
+            return GuiTextures.TOOL_COVER_SETTINGS;
         }
         return null;
     }
