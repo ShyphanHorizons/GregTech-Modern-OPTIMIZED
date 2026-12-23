@@ -116,7 +116,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
             for (int z = 0; z < mode.cellSize; z++) {
                 for (var item : data[x][z]) {
                     newItems.add(item);
-                    addNewItem(mode.getUniqueID(item), mode.getDescription(item), mode.getItemIcon(item),
+                    addNewItem(mode.getUniqueId(item), mode.getDescription(item), mode.getItemIcon(item),
                             mode.getItemColor(item));
                 }
             }
@@ -303,7 +303,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
         // If the ores are filtered use its name
         if (!texture.getSelected().equals(ProspectingTexture.SELECTED_ALL)) {
             for (var item : items) {
-                if (!texture.getSelected().equals(mode.getUniqueID(item))) continue;
+                if (!texture.getSelected().equals(mode.getUniqueId(item))) continue;
                 var name = mode.getDescription(item).getString();
                 var color = mode.getItemColor(item);
                 return new WaypointItem(blockPos, name, color);
@@ -342,7 +342,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
     @Override
     public void selectResult(Object item) {
         if (isRemote()) {
-            var uid = mode.getUniqueID(item);
+            var uid = mode.getUniqueId(item);
             texture.setSelected(uid);
             var selected = selectedMap.get(uid);
             if (selected != null) {
@@ -356,7 +356,7 @@ public class ProspectingMapWidget extends WidgetGroup implements SearchComponent
         var added = new HashSet<String>();
         for (var item : this.items) {
             if (Thread.currentThread().isInterrupted()) return;
-            var id = mode.getUniqueID(item);
+            var id = mode.getUniqueId(item);
             if (!added.contains(id)) {
                 added.add(id);
                 var localized = LocalizationUtils.format(resultDisplay(item));
