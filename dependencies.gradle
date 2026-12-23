@@ -11,6 +11,7 @@ dependencies {
     jarJar(api(forge.configuration.get()))
 
     // Math Parser
+    runtimeOnly(libs.evalEx.get()) // Also expose EvalEx to the development GameTest runtime.
     jarJar(api(libs.evalEx.get()))
     implementation(libs.evalEx.get())
 
