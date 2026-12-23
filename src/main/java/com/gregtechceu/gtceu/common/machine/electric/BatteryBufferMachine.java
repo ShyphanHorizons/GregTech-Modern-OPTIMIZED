@@ -215,8 +215,8 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     }
 
     @Override
-    public IDrawable getIcon() {
-        return GTGuiTextures.BATTERY_OVERLAY;
+    public IGuiTexture getIcon() {
+        return GuiTextures.BATTERY_OVERLAY;
     }
 
     protected static class EnergyBatteryTrait extends NotifiableEnergyContainer {
