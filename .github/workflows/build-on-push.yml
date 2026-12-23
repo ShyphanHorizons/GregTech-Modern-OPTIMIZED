@@ -28,6 +28,19 @@ jobs:
           name: gtceu-source-snapshot
           path: ${{ runner.temp }}/gtceu-source.zip
           retention-days: 3
+      - name: Checkout historical LDLib implementation
+        uses: actions/checkout@v4
+        with:
+          ref: sc/remake-1.21.1-branch
+          path: historical-ldlib
+      - name: Package historical LDLib source
+        run: zip -qr "$RUNNER_TEMP/gtceu-ldlib-reference.zip" historical-ldlib -x 'historical-ldlib/.git/*' 'historical-ldlib/.gradle/*' 'historical-ldlib/build/*'
+      - name: Upload historical LDLib source
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtceu-ldlib-reference
+          path: ${{ runner.temp }}/gtceu-ldlib-reference.zip
+          retention-days: 3
       - name: Check Path Filter
         uses: dorny/paths-filter@v3
         id: filter
