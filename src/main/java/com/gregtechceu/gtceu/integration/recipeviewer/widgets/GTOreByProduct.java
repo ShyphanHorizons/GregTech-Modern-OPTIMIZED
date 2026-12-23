@@ -21,13 +21,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidTagList;
-import brachy.modularui.integration.recipeviewer.entry.item.ItemEntryList;
-import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
-import brachy.modularui.integration.recipeviewer.entry.item.ItemTagList;
-import brachy.modularui.screen.RichTooltip;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidEntryList;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidStackList;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidTagList;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemStackList;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemTagList;
+import net.minecraft.network.chat.Component;
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -300,13 +300,12 @@ public class GTOreByProduct {
         }
     }
 
-    public Consumer<RichTooltip> getTooltip(int slotIndex) {
+    public Consumer<List<Component>> getTooltip(int slotIndex) {
         return tooltip -> {
             if (chances.containsKey(slotIndex)) {
                 Content entry = chances.get(slotIndex);
                 float chance = 100 * (float) entry.chance() / entry.maxChance();
-                tooltip.addLine(
-                        FormattingUtil.formatPercentage2Places("gui.gtceu.recipe_content.chance_no_boost", chance));
+                tooltip.add(FormattingUtil.formatPercentage2Places("gui.gtceu.recipe_content.chance_no_boost", chance));
             }
         };
     }
