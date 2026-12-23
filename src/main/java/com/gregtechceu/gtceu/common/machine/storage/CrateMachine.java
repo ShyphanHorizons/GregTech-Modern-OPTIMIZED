@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.*;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -21,17 +20,9 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
 import lombok.Getter;
 
-public class CrateMachine extends MetaMachine implements IMuiMachine {
+public class CrateMachine extends MetaMachine implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
 
     @Getter
     private final Material material;
@@ -62,36 +53,20 @@ public class CrateMachine extends MetaMachine implements IMuiMachine {
         inventory.shouldDropInventoryInWorld(!isTaped);
     }
 
-    @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.panelBuilder(this).addTitleBar(false);
-    }
+
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        syncManager.registerSlotGroup("item_inv", inventorySize);
-
-        int rows = inventorySize / rowLength;
-        ParentWidget<?> slots = new ParentWidget<>();
-        slots.coverChildren();
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < this.rowLength; j++) {
-                int index = i * rowLength + j;
-                slots.child(new ItemSlot()
-                        .slot(SyncHandlers.itemSlot(inventory, index).slotGroup("item_inv"))
-                        .left(18 * j)
-                        .top(18 * i));
-            }
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int rows = (inventorySize + rowLength - 1) / rowLength;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 30 + rows * 18);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                () -> isTaped ? "Sealed crate" : "Crate inventory"));
+        for (int i = 0; i < inventorySize; i++) {
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(inventory, i,
+                    4 + (i % rowLength) * 18, 24 + (i / rowLength) * 18)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
         }
-
-        var col = Flow.col()
-                .margin(5, 5, 0, 5)
-                .coverChildren();
-        col.child(
-                Text.of(getBlockState().getBlock().getName()).asWidget().leftRel(0).margin(0, 0, 3, 3))
-                .child(slots.height(rows * 18));
-        mainWidget.child(col);
+        return group;
     }
 
     @Override
