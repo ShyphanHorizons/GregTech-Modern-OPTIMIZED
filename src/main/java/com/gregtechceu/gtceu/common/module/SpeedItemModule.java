@@ -63,7 +63,7 @@ public class SpeedItemModule extends TieredItemModule {
         return super.getSettings(context)
                 .bool(Component.translatable("gui.gtceu.item_module.omnidirectional_sprint"), () -> isOmnidirectional(context),
                         value -> context.setData(context.getData(SpeedModuleData.class).withOmnidirectional(value)))
-                .num(Text.lang("gui.gtceu.item_module.power"), () -> getStrength(context),
+                .num(Component.translatable("gui.gtceu.item_module.power"), () -> getStrength(context),
                         value -> setStrength(context, (float) value), 0, 1,
                         value -> "+%.2f%%".formatted(value * getTier() * 25));
     }
