@@ -15,7 +15,7 @@ dependencies {
 
     // MUI
     def modularUiCoordinate = forge.mui.get()
-    def modularUiDependency = dependencies.create("${modularUiCoordinate.group}:${modularUiCoordinate.name}:${modularUiCoordinate.version}")
+    def modularUiDependency = project.dependencies.create("${modularUiCoordinate.group}:${modularUiCoordinate.name}:${modularUiCoordinate.version}")
     modularUiDependency.attributes {
         attribute(org.gradle.api.artifacts.type.ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE,
                 "gtceu-patched-modularui")
