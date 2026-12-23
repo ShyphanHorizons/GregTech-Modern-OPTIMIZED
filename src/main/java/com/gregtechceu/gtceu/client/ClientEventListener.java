@@ -67,11 +67,7 @@ public class ClientEventListener {
     public static void onRenderLevelStageEvent(RenderLevelStageEvent event) {
         Camera camera = event.getCamera();
         PoseStack poseStack = event.getPoseStack();
-        float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-
-        // render the preview in every stage; it filters itself
-                event.getModelViewMatrix());
 
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             // render the highlight after block entities but before translucent blocks so it can be seen through
