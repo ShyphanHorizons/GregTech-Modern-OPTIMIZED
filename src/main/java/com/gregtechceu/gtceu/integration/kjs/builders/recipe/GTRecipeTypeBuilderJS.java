@@ -46,7 +46,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
     }
 
     /**
-     * Sets the progress bar texture, e.g. {@code GTGuiTextures.PROGRESS_ARROW}.
+     * Sets the progress bar texture, e.g. {@code GuiTextures.PROGRESS_BAR_ARROW}.
      */
     public GTRecipeTypeBuilderJS setProgressBar(IGuiTexture progressBar) {
         return ui(builder -> builder.setProgressBar(progressBar));
