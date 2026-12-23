@@ -37,7 +37,7 @@ public final class ItemModuleSettingsBuilder extends WidgetGroup {
         addLabel(label);
         addWidget(new ButtonWidget(148, currentY - 18, 20, 16, IGuiTexture.EMPTY, click -> {
             if (!click.isRemote) setter.accept(!getter.getAsBoolean());
-        }).setHoverTooltips(Component.literal("Toggle")));
+        }));
         addWidget(new LabelWidget(126, currentY - 18, () -> getter.getAsBoolean() ? "ON" : "OFF"));
         return this;
     }
