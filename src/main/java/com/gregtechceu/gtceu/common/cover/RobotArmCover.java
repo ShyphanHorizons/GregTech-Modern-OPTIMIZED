@@ -5,8 +5,6 @@ import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
 import net.minecraft.ChatFormatting;
@@ -18,14 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,7 +26,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class RobotArmCover extends ConveyorCover {
+public class RobotArmCover extends ConveyorCover implements IUICover {
 
     @Setter
     @SaveField
@@ -135,40 +125,7 @@ public class RobotArmCover extends ConveyorCover {
     //////////////////////////////////////
     // *********** GUI ***********//
 
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        super.createCoverUIRows(column, data, syncManager, settings);
-
-        var transferMode = new EnumSyncValue<>(TransferMode.class, this::getTransferMode, this::setTransferMode)
-                .allowC2S();
-        var transferSize = new IntSyncValue(this::getGlobalTransferLimit, this::setGlobalTransferLimit).allowC2S();
-
-        syncManager.syncValue("transferMode", transferMode);
-        syncManager.syncValue("transferSize", transferSize);
-
-        GTMuiCoverUtil.addTransferModeRow(column, transferMode);
-
-        ParentWidget<?> transferAmountInput = GTMuiWidgets
-                .createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
-                .setEnabledIf($ -> shouldShowStackSize());
-        transferAmountInput.visitChildren(w -> {
-            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
-            textFieldWidget.tooltipAutoUpdate(true).tooltipDynamic(r -> {
-                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
-                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.transfer_exact_input").withStyle(ChatFormatting.GRAY));
-                }
-                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
-                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.keep_exact_input").withStyle(ChatFormatting.GRAY));
-                }
-            });
-            return true;
-        });
-
-        column.child(transferAmountInput);
-    }
-
-    private boolean shouldShowStackSize() {
+        private boolean shouldShowStackSize() {
         if (this.transferMode == TransferMode.TRANSFER_ANY)
             return false;
 
