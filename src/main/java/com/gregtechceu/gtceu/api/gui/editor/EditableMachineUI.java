@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.api.gui.editor;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
 import com.lowdragmc.lowdraglib.gui.editor.data.Resources;
@@ -60,8 +59,10 @@ public class EditableMachineUI implements IEditableUI<WidgetGroup, MetaMachine> 
         if (hasCustomUI()) {
             var nbt = getCustomUI();
             var group = new WidgetGroup();
+            var level = Minecraft.getInstance().level;
+            if (level == null) return null;
             IConfigurableWidget.deserializeNBT(group, nbt.getCompound("root"),
-                    Resources.fromNBT(nbt.getCompound("resources")), false, GTRegistries.builtinRegistry());
+                    Resources.fromNBT(nbt.getCompound("resources")), false, level.registryAccess());
             group.setSelfPosition(new Position(0, 0));
             return group;
         }

@@ -102,7 +102,7 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
                     });
                 }
             }
-            if (internalBuilder.properties().ui() == null) {
+            if (internalBuilder.properties().editableUI() == null) {
                 internalBuilder.ui(GTSingleblockMachineUIs.GENERAL_MACHINE);
             }
 

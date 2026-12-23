@@ -155,7 +155,7 @@ public abstract class CoverBehavior implements ISyncManaged, IToolGridHighlight,
     public InteractionResult onScrewdriverClick(ExtendedUseOnContext context) {
         if (this instanceof IUICover muiCover) {
             if (context.getPlayer() instanceof ServerPlayer serverPlayer) {
-                CoverUIFactory.INSTANCE.openUI(muiCover, serverPlayer);
+                CoverUIFactory.INSTANCE.openUI(this, serverPlayer);
             }
             return InteractionResult.sidedSuccess(coverHolder.isRemote());
         }

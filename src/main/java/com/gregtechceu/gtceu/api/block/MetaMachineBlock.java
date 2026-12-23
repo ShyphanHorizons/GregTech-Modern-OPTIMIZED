@@ -31,6 +31,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -311,10 +312,11 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
 
     private InteractionResult tryOpenUI(MetaMachine machine, Player player, BlockHitResult hit) {
         if (MachineOwner.canOpenOwnerMachine(player, machine)) {
-            if (machine.getDefinition().getUI() != null) {
-                return machine.getDefinition().getUI().tryToOpenUI(player, player.getUsedItemHand(), hit);
-            } else if (machine instanceof IMuiMachine muiMachine) {
-                return muiMachine.tryToOpenUI(player, player.getUsedItemHand(), hit);
+            if (machine instanceof IUIMachine) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    MachineUIFactory.INSTANCE.openUI(machine, serverPlayer);
+                }
+                return InteractionResult.sidedSuccess(machine.isRemote());
             }
         }
         return InteractionResult.PASS;

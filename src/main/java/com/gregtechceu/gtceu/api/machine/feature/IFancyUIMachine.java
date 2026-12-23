@@ -93,7 +93,7 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
 
     @Override
     default IGuiTexture getTabIcon() {
-        return new ItemStackTexture(self().getDefinition().getItem());
+        return new ItemStackTexture(self().getDefinition().getBlock().asItem());
     }
 
     @Override
@@ -125,19 +125,12 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
                     configuratorPanel.attachConfigurators(provider.getConfigurator());
                 }
             }
-            for (var direction : Direction.values()) {
-                if (machine.getCoverContainer().hasCover(direction)) {
-                    var configurator = machine.getCoverContainer().getCoverAtSide(direction).getConfigurator();
-                    if (configurator != null)
-                        configuratorPanel.attachConfigurators(configurator);
-                }
-            }
         }
     }
 
     @Override
     default void attachTooltips(TooltipsPanel tooltipsPanel) {
-        tooltipsPanel.attachTooltips(self());
+        tooltipsPanel.attachTooltips(this);
         self().getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
                 .map(IFancyTooltip.class::cast)
                 .forEach(tooltipsPanel::attachTooltips);

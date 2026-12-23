@@ -80,7 +80,7 @@ public record Content(Object content, int chance, int maxChance) {
                 float baseChanceFloat = 100f * content.chance() / content.maxChance();
 
                 if (logic != ChanceLogic.NONE.value() && logic != ChanceLogic.OR.value()) {
-                    tooltip.addLine(Component.translatable("gui.gtceu.recipe_content.chance_no_boost_logic",
+                    tooltip.add(Component.translatable("gui.gtceu.recipe_content.chance_no_boost_logic",
                             FormattingUtil.formatNumber2Places(baseChanceFloat),
                             Component.translatable(logic.getLanguageKey())
                                     .withStyle(ChatFormatting.YELLOW)));
