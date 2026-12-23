@@ -802,7 +802,7 @@ public class GTMachineUtils {
     }
 
     public static final GTCustomTooltip.TooltipEntry<ItemStack> DEFAULT_ENV_REQUIREMENT = new GTCustomTooltip.TooltipEntry<>(
-            defaultEnvironmentRequirement(),
+            s -> defaultEnvironmentRequirement(),
             s -> ConfigHolder.INSTANCE.gameplay.environmentalHazards);
 
     // Tooltips
