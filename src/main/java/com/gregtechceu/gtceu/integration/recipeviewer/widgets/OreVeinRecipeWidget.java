@@ -7,7 +7,9 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.config.ConfigHolder;
+
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
@@ -22,119 +24,65 @@ import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import it.unimi.dsi.fastutil.ints.IntList;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Stream;
 
-public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
+public class OreVeinRecipeWidget extends WidgetGroup {
 
-    private final String nameLang;
-    private final int weight;
-    private final @Nullable String range;
-    private final @Nullable Set<ResourceKey<Level>> dimensionFilter;
-    private final @Nullable String veinYield;
-    private final @Nullable String depleted;
-    public final static int WIDTH = 120;
-
-    private OreVeinRecipeWidget(int width, int height, String nameLang, int weight, @Nullable String range,
-                                @Nullable Set<ResourceKey<Level>> dimensionFilter, @Nullable String veinYield,
-                                @Nullable String depleted) {
-        size(width, height);
-        this.nameLang = nameLang;
-        this.weight = weight;
-        this.range = range;
-        this.dimensionFilter = dimensionFilter;
-        this.veinYield = veinYield;
-        this.depleted = depleted;
-    }
+    public static final int WIDTH = 120;
 
     public OreVeinRecipeWidget(BedrockFluidDefinition fluid) {
-        this(WIDTH, 140, getFluidName(fluid), fluid.getWeight(), null, fluid.dimensionFilter, veinYield(fluid),
-                depletion(fluid));
-        drawUI(Flow.row().coverChildren().child(RecipeViewerSlotWidget.create(FluidStack.class)
-                .value(new FluidStack(fluid.getStoredFluid(), 1000)).recipeSlotRole(RecipeSlotRole.OUTPUT)));
+        super(0, 0, WIDTH, 140);
+        int y = addLine(4, "Bedrock fluid: " + getFluidName(fluid));
+        y = addLine(y, "Weight: " + fluid.getWeight());
+        y = addLine(y, "Yield: " + veinYield(fluid));
+        y = addLine(y, "Depleted: " + depletion(fluid));
+        addDimensions(y, fluid.dimensionFilter);
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
-        this(WIDTH, 160, getOreName(oreDefinition), oreDefinition.weight(), range(oreDefinition),
-                oreDefinition.dimensionFilter(), null, null);
-
-        NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        List<Integer> chances = oreDefinition.veinGenerator().getAllChances();
-        containedOresAsItemStacks.addAll(getRawMaterialList(oreDefinition));
-
-        var slots = Flow.row().coverChildren();
-        for (int i = 0; i < containedOresAsItemStacks.size(); i++) {
-            RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(containedOresAsItemStacks.get(i))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(finalI))));
-            slots.child(oreSlot);
+        super(0, 0, WIDTH, 160);
+        int y = addLine(4, "Ore vein: " + getOreName(oreDefinition));
+        y = addLine(y, "Weight: " + oreDefinition.weight());
+        y = addLine(y, "Height: " + range(oreDefinition));
+        for (ItemStack stack : getRawMaterialList(oreDefinition)) {
+            y = addLine(y, stack.getHoverName().getString());
+            if (y > 130) break;
         }
-        drawUI(slots);
+        addDimensions(y, oreDefinition.dimensionFilter());
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
-        this(WIDTH, 140, getBedrockOreName(bedrockOre), bedrockOre.weight(), null, bedrockOre.dimensionFilter(),
-                veinYield(bedrockOre), depletion(bedrockOre));
-
-        NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        IntList chances = bedrockOre.getAllChances();
-        containedOresAsItemStacks.addAll(getRawMaterialList(bedrockOre));
-
-        var slots = Flow.row().coverChildren();
-        for (int i = 0; i < containedOresAsItemStacks.size(); i++) {
-            RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(containedOresAsItemStacks.get(i))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.getInt(finalI))));
-            slots.child(oreSlot);
+        super(0, 0, WIDTH, 140);
+        int y = addLine(4, "Bedrock ore: " + getBedrockOreName(bedrockOre));
+        y = addLine(y, "Weight: " + bedrockOre.weight());
+        y = addLine(y, "Yield: " + veinYield(bedrockOre));
+        y = addLine(y, "Depleted: " + depletion(bedrockOre));
+        for (ItemStack stack : getRawMaterialList(bedrockOre)) {
+            y = addLine(y, stack.getHoverName().getString());
+            if (y > 112) break;
         }
-        drawUI(slots);
+        addDimensions(y, bedrockOre.dimensionFilter());
     }
 
-    private void drawUI(Flow contentsRow) {
-        var col = Flow.col().sizeRel(1f)
-                .child(Text.lang(nameLang).asWidget().marginBottom(3))
-                .child(contentsRow.marginBottom(3))
-                .childIf(range != null,
-                        () -> Text.lang("recipeviewer.gtceu.ore_vein_diagram.spawn_range").asWidget().marginBottom(1))
-                .childIf(range != null, () -> Text.str(Objects.requireNonNull(range)).asWidget().marginBottom(3))
-                .child(Text.lang("recipeviewer.gtceu.ore_vein_diagram.weight", weight).asWidget().marginBottom(3))
-                .childIf(veinYield != null,
-                        () -> Text.str(Objects.requireNonNull(veinYield)).asWidget().marginBottom(3))
-                .childIf(depleted != null, () -> Text.str(Objects.requireNonNull(depleted)).asWidget().marginBottom(3))
-                .child(Text.lang("recipeviewer.gtceu.ore_vein_diagram.dimensions").asWidget());
+    private int addLine(int y, String text) {
+        addWidget(new LabelWidget(4, y, text));
+        return y + 12;
+    }
 
-        if (this.dimensionFilter != null) {
-
-            Flow row = Flow.row().coverChildren().padding(2);
-
-            for (DimensionMarker dimMarker : getDimensionMarkers(dimensionFilter)) {
-                RecipeViewerSlotWidget<ItemStack, ?> dimSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                        .value(dimMarker.getIcon())
-                        .recipeSlotRole(RecipeSlotRole.CATALYST).background(IDrawable.NONE);
-                if (ConfigHolder.INSTANCE.compat.showDimensionTier) {
-                    dimSlot.overlay(
-                            Text.str("T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier)));
-                }
-                row.child(dimSlot);
-            }
-            col.child(row);
-        } else {
-            col.child(Text.str("Any").asWidget());
+    private void addDimensions(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
+        addLine(y, "Dimensions:");
+        if (dimensions == null || dimensions.isEmpty()) {
+            addLine(y + 12, "Any");
+            return;
         }
-        child(col);
+        int currentY = y + 12;
+        for (DimensionMarker marker : getDimensionMarkers(dimensions)) {
+            currentY = addLine(currentY, "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier));
+            if (currentY > 155) break;
+        }
     }
 
     @SuppressWarnings("all")
