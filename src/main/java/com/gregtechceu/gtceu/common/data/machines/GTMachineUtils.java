@@ -813,9 +813,13 @@ public class GTMachineUtils {
     }
 
     public static Component environmentRequirement(Holder<MedicalCondition> condition) {
-        // Dynamic to avoid resolving the medical condition holder until the component is actually used.
+        // Tooltip entries may be created before NeoForge binds custom registries. Resolve the translation key
+        // from the holder's key instead of dereferencing the unbound medical-condition holder.
+        String translationKey = condition.unwrapKey()
+                .map(key -> key.location().toLanguageKey("medical_condition"))
+                .orElse("medical_condition.unknown");
         return Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse",
-                condition.value().getTranslatableName());
+                Component.translatable(translationKey));
     }
 
     public static Component defaultEnvironmentRequirement() {
