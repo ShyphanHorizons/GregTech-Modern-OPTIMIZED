@@ -19,7 +19,7 @@ import com.gregtechceu.gtceu.api.item.tool.IGTToolDefinition;
 import com.gregtechceu.gtceu.api.item.tool.TreeFellingHelper;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolBehavior;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolUIBehavior;
-import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
+import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTToolBehaviors;
@@ -64,13 +64,10 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.ItemAbility;
 
-import brachy.modularui.api.IUIHolder;
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.ModularScreen;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
+
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -78,7 +75,7 @@ import java.util.stream.Collectors;
 import static com.gregtechceu.gtceu.api.item.tool.ToolHelper.*;
 import static com.gregtechceu.gtceu.data.recipe.generated.ToolRecipeHandler.powerUnitItems;
 
-public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike {
+public interface IGTTool extends IItemUIFactory, ItemLike {
 
     GTToolType getToolType();
 
@@ -739,25 +736,17 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    default ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
-    }
-
-    @Override
-    default @Nullable ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager,
-                                              UISettings settings) {
+    default ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player entityPlayer) {
         for (var behavior : getToolStats().getBehaviors()) {
             if (!(behavior instanceof IToolUIBehavior<?> uiBehavior)) {
                 continue;
             }
-            if (!uiBehavior.shouldOpenUI(data.getPlayer(), data.getPlayer().getUsedItemHand())) {
+            if (!uiBehavior.openUI(entityPlayer, holder.getHand())) {
                 continue;
             }
-
-            return uiBehavior.buildUI(data, syncManager, settings);
+            return uiBehavior.createUI(entityPlayer, holder);
         }
-        return null;
+        return new ModularUI(holder, entityPlayer);
     }
 
     default Set<GTToolType> getToolClasses(ItemStack stack) {
