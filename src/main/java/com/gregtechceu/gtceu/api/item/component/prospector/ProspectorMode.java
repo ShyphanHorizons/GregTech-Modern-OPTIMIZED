@@ -373,6 +373,16 @@ public abstract class ProspectorMode<T> {
                 }
             }
         }
+        
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void drawSpecialGrid(GuiGraphics graphics, FluidInfo[] items, int x, int y, int width, int height) {
+            if (items.length == 0) return;
+            FluidInfo item = items[0];
+            float filled = Math.min(Math.max(item.left, 0), 100) / 100.0f;
+            int color = GTUtil.getFluidColor(item.asStack());
+            graphics.fill(x, y + (int) ((1.0f - filled) * height), x + width, y + height, color);
+        }
     };
 
     public final String unlocalizedName;
