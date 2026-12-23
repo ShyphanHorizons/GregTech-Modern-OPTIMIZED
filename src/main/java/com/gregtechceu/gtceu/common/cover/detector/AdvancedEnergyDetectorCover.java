@@ -4,10 +4,8 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.capability.IEnergyInfoProvider;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
@@ -17,15 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.theme.ThemeAPI;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 
 import java.math.BigInteger;
@@ -36,7 +25,7 @@ import static com.gregtechceu.gtceu.utils.RedstoneUtil.computeLatchedRedstoneBet
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements IMuiCover {
+public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements IUICover {
 
     private static final int DEFAULT_MIN_PERCENT = 33;
     private static final int DEFAULT_MAX_PERCENT = 66;
@@ -127,55 +116,7 @@ public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements 
     // *********** GUI ***********//
     //////////////////////////////////////
 
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        syncManager.syncValue("usePercent", new BooleanSyncValue(this::isUsePercent, this::setUsePercent).allowC2S());
-        var minValueSync = new LongSyncValue(this::getMinValue, this::setMinValue).allowC2S();
-        var maxValueSync = new LongSyncValue(this::getMaxValue, this::setMaxValue).allowC2S();
-
-        syncManager.syncValue("minValue", minValueSync);
-        syncManager.syncValue("maxValue", maxValueSync);
-
-        column.child(coverUIRow().child(Text.lang("common.gtceu.min").asWidget().width(20))
-                .child(GTMuiWidgets.createLongInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(142)))
-                .child(coverUIRow().child(Text.lang("common.gtceu.max").asWidget().width(20))
-                        .child(GTMuiWidgets.createLongInputWithButtons(maxValueSync, () -> 0,
-                                () -> usePercent ? 100 : getEnergyCapacity()).width(142)))
-                .child(coverUIRow()
-                        .child(new ToggleButton()
-                                .value(new BooleanSyncValue(this::isInverted, this::setInverted).allowC2S())
-                                .overlay(false, GTGuiTextures.OVERLAY_REDSTONE_OFF)
-                                .overlay(true, GTGuiTextures.OVERLAY_REDSTONE_ON)
-                                .tooltip(false, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.normal"));
-                                    LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
-                                            .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                                })
-                                .tooltip(true, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.inverted"));
-                                    LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
-                                            .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                                }))
-                        .child(new ToggleButton()
-                                .value(new BooleanSyncValue(this::isUsePercent, this::setUsePercent).allowC2S())
-                                .background(true, ThemeAPI.INSTANCE.getTheme(settings.getTheme())
-                                        .getToggleButtonThemeEntry().theme().getBackground())
-                                .overlay(false, GTGuiTextures.BUTTON_EU)
-                                .overlay(true, GTGuiTextures.BUTTON_PERCENT)
-                                .tooltip(false, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.disabled"));
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
-                                            .withStyle(ChatFormatting.GRAY));
-                                })
-                                .tooltip(true, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.enabled"));
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
-                                            .withStyle(ChatFormatting.GRAY));
-                                })));
-    }
-
-    private void updateEUValues(boolean wasPercent) {
+        private void updateEUValues(boolean wasPercent) {
         if (GTCEu.isClientThread()) return;
 
         long energyCapacity = getEnergyCapacity();
