@@ -250,12 +250,26 @@ public class ItemBusPartMachine extends TieredIOPartMachine
         int slots = inventory.getSlots();
         int columns = Math.min(9, Math.max(1, slots));
         int rows = (slots + columns - 1) / columns;
-        WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 24);
-        group.addWidget(new LabelWidget(4, 4, () -> isDistinct ? "Distinct item bus" : "net.minecraft.world.item.Item bus"));
+        int contentWidth = Math.max(176, columns * 18 + 8);
+        int inventoryBottom = 22 + rows * 18;
+        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, inventoryBottom + 44);
+        group.addWidget(new LabelWidget(4, 4,
+                () -> isDistinct ? "Distinct item bus" : (io == IO.IN ? "Item input bus" : "Item output bus")));
         for (int i = 0; i < slots; i++) {
             int x = 4 + (i % columns) * 18;
             int y = 22 + (i / columns) * 18;
             group.addWidget(new SlotWidget(inventory, i, x, y, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        }
+
+        int controlsY = inventoryBottom + 4;
+        group.addWidget(new LabelWidget(4, controlsY + 4, "Filter"));
+        group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 44, controlsY, true, true)
+                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+
+        if (circuitSlot.isEnabled()) {
+            group.addWidget(new LabelWidget(76, controlsY + 4, "Circuit"));
+            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 116, controlsY, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
         return group;
