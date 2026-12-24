@@ -211,7 +211,7 @@ public final class GTRecipeTypeUILayout {
     public Size getRecipeViewerSize() {
         WidgetGroup template = createEditableUITemplate(false, false).createDefault();
         Size original = template.getSize();
-        int propertyHeight = (3 + recipeType.getDataInfos().size()) * 10 + 5;
+        int propertyHeight = (3 + recipeType.getDataInfos().size() + modifiers.size() * 4) * 10 + 5;
         return new Size(Math.max(original.width, 150), original.height + propertyHeight);
     }
 
