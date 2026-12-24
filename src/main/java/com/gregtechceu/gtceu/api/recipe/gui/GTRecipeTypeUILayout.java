@@ -23,6 +23,7 @@ import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
 import com.lowdragmc.lowdraglib.gui.editor.data.Resources;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
@@ -159,8 +160,17 @@ public final class GTRecipeTypeUILayout {
         addDefaultSlots(root, false, steam, highPressure, (groupWidth - input.width) / 2, (groupHeight - input.height) / 2);
         addDefaultSlots(root, true, steam, highPressure,
                 groupWidth + 40 + (groupWidth - output.width) / 2, (groupHeight - output.height) / 2);
-        ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                groupWidth + 10, groupHeight / 2 - 10, 20, 20, progressBar);
+        ProgressWidget progress;
+        if (progressBar instanceof ProgressTexture texture) {
+            progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, texture);
+        } else if (progressBar instanceof ResourceTexture texture) {
+            progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, texture);
+        } else {
+            progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, GuiTextures.PROGRESS_BAR_ARROW);
+        }
         progress.setId("progress");
         root.addWidget(progress);
         return root;
