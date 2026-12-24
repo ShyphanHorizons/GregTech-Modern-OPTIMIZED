@@ -6,24 +6,35 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
- * LDLib multiblock information preview. The controller block is rendered in a scene;
- * the schema summary is also exposed to JEI/EMI for ingredient filtering.
+ * Interactive multiblock structure preview shared by JEI and EMI.
+ *
+ * <p>The layer control filters the rendered core without rebuilding the dummy world,
+ * so switching slices is cheap and does not leak block entities or world instances.</p>
  */
 public class MultiblockPreviewWidget extends WidgetGroup {
 
     private final MultiblockMachineDefinition definition;
+    private final SceneWidget scene;
+    private final Map<BlockPos, BlockInfo> structure;
+    private final List<Integer> layers;
     private MultiblockSchemaInfo multiblockSchemaInfo;
     private boolean flipped;
     private Direction frontFacing;
     private Direction upFacing;
+    private int selectedLayer = -1;
 
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo,
                                    int width, int height, boolean terminal) {
@@ -33,24 +44,60 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = Direction.UP;
 
+        this.structure = this.multiblockSchemaInfo.getStructureBlocks();
+        this.layers = new ArrayList<>(structure.keySet().stream().map(BlockPos::getY).distinct().toList());
+        this.layers.sort(Comparator.naturalOrder());
+
         addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
+
         TrackedDummyWorld world = new TrackedDummyWorld();
-        var structure = this.multiblockSchemaInfo.getStructureBlocks();
         structure.forEach((pos, info) -> world.addBlock(pos,
                 com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(info.getBlockState())));
         if (structure.isEmpty()) {
-            world.addBlock(BlockPos.ZERO, com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
+            world.addBlock(BlockPos.ZERO,
+                    com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
         }
+
         var worldSize = world.getSize();
         float structureExtent = Math.max(1.0f,
                 Math.max(worldSize.x, Math.max(worldSize.y, worldSize.z)));
         float previewRange = structureExtent * 0.6f;
 
-        SceneWidget scene = new SceneWidget(0, 20, width, Math.max(40, height - 20), world);
+        int sceneHeight = Math.max(32, height - 42);
+        scene = new SceneWidget(0, 20, width, sceneHeight, world);
         scene.useOrtho(true).setOrthoRange(previewRange).setScalable(true).setDraggable(true)
-                .setRenderFacing(false).setRenderSelect(true);
+                .setRenderFacing(true).setRenderSelect(true);
         addWidget(scene);
-        scene.setRenderedCore(structure.isEmpty() ? List.of(BlockPos.ZERO) : List.copyOf(structure.keySet()), null);
+
+        addWidget(new ButtonWidget(4, height - 18, width - 8, 14,
+                new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width - 8),
+                clickData -> cycleLayer()));
+
+        renderSelectedLayer();
+    }
+
+    private String getLayerLabel() {
+        return selectedLayer < 0 ? "Layer: All" : "Layer: " + layers.get(selectedLayer);
+    }
+
+    private void cycleLayer() {
+        if (layers.isEmpty()) return;
+        selectedLayer++;
+        if (selectedLayer >= layers.size()) selectedLayer = -1;
+        renderSelectedLayer();
+    }
+
+    private void renderSelectedLayer() {
+        if (structure.isEmpty()) {
+            scene.setRenderedCore(List.of(BlockPos.ZERO), null);
+            return;
+        }
+        if (selectedLayer < 0) {
+            scene.setRenderedCore(List.copyOf(structure.keySet()), null);
+            return;
+        }
+        int y = layers.get(selectedLayer);
+        scene.setRenderedCore(structure.keySet().stream().filter(pos -> pos.getY() == y).toList(), null);
     }
 
     public MultiblockSchemaInfo getMultiblockSchemaInfo() {
@@ -58,7 +105,7 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     }
 
     public void refreshSchema() {
-        if (multiblockSchemaInfo == null) multiblockSchemaInfo = new MultiblockSchemaInfo(definition);
+        multiblockSchemaInfo = new MultiblockSchemaInfo(definition);
     }
 
     public void setFlipped(boolean flipped) {
