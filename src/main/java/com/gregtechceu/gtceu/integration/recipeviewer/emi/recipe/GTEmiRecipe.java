@@ -127,9 +127,8 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
     }
 
     @Override
-    public List<Widget> getFlatWidgetCollection(Widget widgetIn) {
-        if (!(widgetIn instanceof WidgetGroup group)) return List.of(widgetIn);
-        return group.getContainedWidgets(true);
+    public List<Widget> getFlatWidgetCollection(WidgetGroup widgetIn) {
+        return widgetIn.getContainedWidgets(true);
     }
 
     private static float chance(Content content) {
