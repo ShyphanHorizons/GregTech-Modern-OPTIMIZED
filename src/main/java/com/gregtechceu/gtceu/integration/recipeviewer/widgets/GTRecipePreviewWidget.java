@@ -6,18 +6,28 @@ import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.WidgetUtils;
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.Position;
 import com.lowdragmc.lowdraglib.utils.Size;
+
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +39,13 @@ import java.util.List;
 public class GTRecipePreviewWidget extends WidgetGroup {
 
     private final GTRecipe recipe;
+    private final int minTier;
+    private int tier;
+    private boolean perfectOverclock;
+    private LabelWidget durationLabel;
+    private LabelWidget totalEnergyLabel;
+    private LabelWidget voltageLabel;
+    private LabelWidget tierLabel;
 
     public GTRecipePreviewWidget(GTRecipe recipe) {
         this(recipe, recipe.recipeType.getUiLayout());
@@ -37,6 +54,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
     private GTRecipePreviewWidget(GTRecipe recipe, GTRecipeTypeUILayout layout) {
         super(0, 0, layout.getRecipeViewerSize().width, layout.getRecipeViewerSize().height);
         this.recipe = recipe;
+        this.minTier = RecipeHelper.getRecipeEUtTier(recipe);
+        this.tier = minTier;
         setBackground(GuiTextures.BACKGROUND);
 
         WidgetGroup recipeGroup = layout.createEditableUITemplate(false, false).createDefault();
@@ -53,12 +72,18 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 recipe.getTickOutputContents(FluidRecipeCapability.CAP)));
 
         int infoY = recipeGroup.getSize().height + 5;
-        addWidget(new LabelWidget(4, infoY,
-                Component.translatable("gtceu.recipe.duration", recipe.duration).getString()));
-        infoY += 10;
-        if (!recipe.getInputEUt().isEmpty()) {
-            addWidget(new LabelWidget(4, infoY,
-                    Component.translatable("gtceu.recipe.eu", recipe.getInputEUt().voltage()).getString()));
+        if (!recipe.data.getBoolean("hide_duration")) {
+            durationLabel = new LabelWidget(4, infoY, Component.empty());
+            addWidget(durationLabel);
+            infoY += 10;
+        }
+        var recipeEUt = RecipeHelper.getRealEUtWithIO(recipe);
+        if (!recipeEUt.isEmpty()) {
+            totalEnergyLabel = new LabelWidget(4, infoY, Component.empty());
+            addWidget(totalEnergyLabel);
+            infoY += 10;
+            voltageLabel = new LabelWidget(4, infoY, Component.empty()).setTextColor(-1);
+            addWidget(voltageLabel);
             infoY += 10;
         }
         for (var condition : recipe.conditions) {
@@ -76,8 +101,74 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             }
         }
         setSize(new Size(Math.max(150, recipeGroup.getSize().width), infoY + 4));
+        updateOverclockText();
+        if (recipeEUt.isInput()) {
+            tierLabel = new LabelWidget(Math.max(4, getSize().width - 26), 4, GTValues.VNF[tier])
+                    .setTextColor(-1);
+            addWidget(tierLabel);
+            addWidget(new ButtonWidget(Math.max(4, getSize().width - 26), 4,
+                    tierLabel.getSizeWidth(), tierLabel.getSizeHeight(),
+                    click -> changeTier(click.button, click.isShiftClick))
+                    .setHoverTooltips(Component.literal(
+                            "Left click: higher tier; right click: lower tier; middle click: reset. Shift: perfect overclock.")));
+        }
         for (var modifier : layout.getRecipeUIModifiers()) {
             modifier.buildRecipeUI(recipe, this);
+        }
+    }
+
+    private void changeTier(int button, boolean shiftClick) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            tier = Math.min(GTValues.MAX, tier + 1);
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            tier = Math.max(minTier, tier - 1);
+        } else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+            tier = minTier;
+        } else {
+            return;
+        }
+        perfectOverclock = shiftClick;
+        updateOverclockText();
+    }
+
+    private void updateOverclockText() {
+        var realEUt = RecipeHelper.getRealEUtWithIO(recipe);
+        var inputEUt = recipe.getInputEUt();
+        int duration = recipe.duration;
+        if (realEUt.isInput() && tier > minTier && !inputEUt.isEmpty()) {
+            int overclocks = tier - minTier;
+            if (minTier == GTValues.ULV) overclocks--;
+            OverclockingLogic logic = perfectOverclock ? OverclockingLogic.PERFECT_OVERCLOCK :
+                    OverclockingLogic.NON_PERFECT_OVERCLOCK;
+            if (recipe.recipeType.id.getPath().equals("fusion_reactor")) {
+                logic = FusionReactorMachine.FUSION_OC;
+            }
+            var params = new OverclockingLogic.OCParams(inputEUt.voltage(), duration, overclocks, 1);
+            var result = logic.runOverclockingLogic(params, GTValues.V[tier]);
+            duration = (int) (duration * result.durationMultiplier());
+            inputEUt = inputEUt.multiplyVoltage(result.eutMultiplier());
+        }
+
+        if (durationLabel != null) {
+            durationLabel.setComponent(Component.translatable("gtceu.recipe.duration",
+                    FormattingUtil.formatNumbers(duration / 20.0f)));
+        }
+        if (totalEnergyLabel != null && !inputEUt.isEmpty()) {
+            totalEnergyLabel.setComponent(Component.translatable("gtceu.recipe.total",
+                    FormattingUtil.formatNumbers(inputEUt.getTotalEU() * duration)));
+        }
+        if (voltageLabel != null && !inputEUt.isEmpty()) {
+            int voltageTier = GTUtil.getTierByVoltage(inputEUt.voltage());
+            float amperage = (float) inputEUt.getTotalEU() / GTValues.V[voltageTier];
+            voltageLabel.setComponent(Component.translatable(
+                    realEUt.isInput() ? "gtceu.recipe.eu" : "gtceu.recipe.eu_inverted",
+                    FormattingUtil.formatNumber2Places(amperage), GTValues.VN[voltageTier])
+                    .withStyle(ChatFormatting.UNDERLINE));
+            voltageLabel.setHoverTooltips(Component.translatable("gtceu.recipe.eu.total",
+                    FormattingUtil.formatNumbers(inputEUt.getTotalEU())).withStyle(ChatFormatting.UNDERLINE));
+        }
+        if (tierLabel != null) {
+            tierLabel.setComponent(Component.literal(GTValues.VNF[tier]));
         }
     }
 
