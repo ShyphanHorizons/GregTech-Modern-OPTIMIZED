@@ -13,10 +13,10 @@ import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidge
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -24,20 +24,24 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
-import java.util.List;
+import java.util.Arrays;
 
 public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> {
 
-    private static final int COLUMNS = 8;
-    private static final int SLOT_SIZE = 18;
-    private static final int TOP = 4;
+    private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
+    private static final int HEIGHT = 220;
 
     public static final RecipeType<GTOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("ore_vein_diagram"), GTOreDefinition.class);
 
+    private final IDrawable icon;
+    private final IDrawable background;
+
     public GTOreVeinInfoCategory(IJeiHelpers helpers) {
         super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.ore_veins"),
-                ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron), 180, 420);
+                ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron), WIDTH, HEIGHT);
+        this.icon = helpers.getGuiHelper().createDrawableItemStack(ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron));
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
@@ -54,25 +58,43 @@ public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> 
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, GTOreDefinition ore, IFocusGroup focuses) {
-        var markers = OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter());
-        for (int index = 0; index < markers.length; index++) {
-            int x = TOP + (index % COLUMNS) * SLOT_SIZE;
-            int y = TOP + (index / COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y)
-                    .addIngredient(VanillaTypes.ITEM_STACK, markers[index].getIcon());
-        }
-
-        int markerRows = Math.max(1, (markers.length + COLUMNS - 1) / COLUMNS);
-        int outputTop = TOP + markerRows * SLOT_SIZE + 4;
-        List<ItemStack> outputs = OreVeinRecipeWidget.getContainedOresAndBlocks(ore).stream()
+        super.setRecipe(builder, ore, focuses);
+        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
+                .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
+                        .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
+        OreVeinRecipeWidget.getContainedOresAndBlocks(ore).stream()
                 .filter(stack -> !stack.isEmpty())
-                .toList();
+                .forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
+    }
 
-        for (int index = 0; index < outputs.size(); index++) {
-            int x = TOP + (index % COLUMNS) * SLOT_SIZE;
-            int y = outputTop + (index / COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
-                    .addIngredient(VanillaTypes.ITEM_STACK, outputs.get(index));
-        }
+    @Override
+    public RecipeType<GTOreDefinition> getRecipeType() {
+        return RECIPE_TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("recipeviewer.gtceu.category.ore_veins");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
     }
 }
