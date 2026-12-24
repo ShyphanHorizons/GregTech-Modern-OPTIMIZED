@@ -73,7 +73,7 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
 
         @Override
         public int getDisplayHeight() {
-            return 220;
+            return OreVeinRecipeWidget.getOreHeight(oreDefinition.value());
         }
 
         @Override
