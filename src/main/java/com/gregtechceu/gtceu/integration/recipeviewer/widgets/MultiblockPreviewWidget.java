@@ -6,7 +6,9 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Items;
 
+import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
@@ -60,21 +62,23 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         controls.addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
         controls.addWidget(new LabelWidget(4, 20, () -> selectedBlockName));
 
-        controls.addWidget(new ButtonWidget(4, height - 36, 58, 14,
-                new TextTexture("Front: N").setSupplier(this::getFrontLabel).setWidth(58),
-                clickData -> cycleFrontFacing()));
-        controls.addWidget(new ButtonWidget(66, height - 36, 58, 14,
-                new TextTexture("Up: Up").setSupplier(this::getUpLabel).setWidth(58),
-                clickData -> cycleUpFacing()));
-        controls.addWidget(new ButtonWidget(128, height - 36, 64, 14,
-                new TextTexture("Flip: Off").setSupplier(this::getFlipLabel).setWidth(64),
-                clickData -> setFlipped(!this.flipped)));
-        controls.addWidget(new ButtonWidget(4, height - 18, width / 2 - 6, 14,
-                new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width / 2 - 6),
-                clickData -> cycleLayer()));
-        controls.addWidget(new ButtonWidget(width / 2 + 2, height - 18, width / 2 - 6, 14,
-                new TextTexture("Alt: -").setSupplier(this::getCandidateLabel).setWidth(width / 2 - 6),
-                clickData -> cycleCandidate()));
+        // Item-backed icon buttons keep the preview controls recognizable at
+        // every recipe-viewer scale while the adjacent labels expose current state.
+        controls.addWidget(new ButtonWidget(4, height - 36, 16, 14,
+                new ItemStackTexture(Items.COMPASS), clickData -> cycleFrontFacing()));
+        controls.addWidget(new LabelWidget(22, height - 36, this::getFrontLabel));
+        controls.addWidget(new ButtonWidget(66, height - 36, 16, 14,
+                new ItemStackTexture(Items.ARROW), clickData -> cycleUpFacing()));
+        controls.addWidget(new LabelWidget(84, height - 36, this::getUpLabel));
+        controls.addWidget(new ButtonWidget(128, height - 36, 16, 14,
+                new ItemStackTexture(Items.SHIELD), clickData -> setFlipped(!this.flipped)));
+        controls.addWidget(new LabelWidget(146, height - 36, this::getFlipLabel));
+        controls.addWidget(new ButtonWidget(4, height - 18, 16, 14,
+                new ItemStackTexture(Items.PAPER), clickData -> cycleLayer()));
+        controls.addWidget(new LabelWidget(22, height - 18, this::getLayerLabel));
+        controls.addWidget(new ButtonWidget(width / 2 + 2, height - 18, 16, 14,
+                new ItemStackTexture(Items.BRICKS), clickData -> cycleCandidate()));
+        controls.addWidget(new LabelWidget(width / 2 + 20, height - 18, this::getCandidateLabel));
 
         rebuildScene();
     }
