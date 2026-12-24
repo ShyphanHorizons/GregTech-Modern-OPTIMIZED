@@ -29,7 +29,7 @@ public class EquipmentFoundryJeiCategory
     private static final int MODULE_COLUMNS = 7;
 
     public EquipmentFoundryJeiCategory(IJeiHelpers helpers) {
-        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.equipment_foundry"),
+        super(helpers, RECIPE_TYPE, Component.translatable("machine.gtceu.equipment_foundry"),
                 GTMachines.EQUIPMENT_FOUNDRY.asStack(), 180, 112);
     }
 
