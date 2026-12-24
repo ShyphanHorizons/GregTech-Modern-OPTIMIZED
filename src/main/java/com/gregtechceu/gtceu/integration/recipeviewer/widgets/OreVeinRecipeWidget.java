@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
+import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import org.jetbrains.annotations.Nullable;
@@ -28,40 +30,53 @@ import java.util.stream.Stream;
 
 public class OreVeinRecipeWidget extends WidgetGroup {
 
-    public static final int WIDTH = 120;
+    public static final int WIDTH = 176;
+    private static final int ICON_COLUMNS = 7;
+    private static final int ICON_STEP = 24;
+    private static final int ICON_SIZE = 16;
 
     public OreVeinRecipeWidget(BedrockFluidDefinition fluid) {
-        super(0, 0, WIDTH, 140);
+        super(0, 0, WIDTH, 104 + iconRows(getDimensionMarkers(fluid.dimensionFilter()).length) * ICON_STEP);
         int y = addLine(4, "Bedrock fluid: " + getFluidName(fluid));
         y = addLine(y, "Weight: " + fluid.getWeight());
         y = addLine(y, "Yield: " + veinYield(fluid));
         y = addLine(y, "Depleted: " + depletion(fluid));
-        addDimensions(y, fluid.dimensionFilter);
+        addDimensionIcons(y, fluid.dimensionFilter());
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
-        super(0, 0, WIDTH, 160);
+        super(0, 0, WIDTH, oreHeight(oreDefinition));
         int y = addLine(4, "Ore vein: " + getOreName(oreDefinition));
         y = addLine(y, "Weight: " + oreDefinition.weight());
         y = addLine(y, "Height: " + range(oreDefinition));
-        for (ItemStack stack : getRawMaterialList(oreDefinition)) {
-            y = addLine(y, stack.getHoverName().getString());
-            if (y > 130) break;
-        }
-        addDimensions(y, oreDefinition.dimensionFilter());
+        y = addLine(y, "Ore blocks and materials:");
+        y = addItemIcons(y, getRawMaterialList(oreDefinition));
+        addDimensionIcons(y + 2, oreDefinition.dimensionFilter());
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
-        super(0, 0, WIDTH, 140);
+        super(0, 0, WIDTH, bedrockOreHeight(bedrockOre));
         int y = addLine(4, "Bedrock ore: " + getBedrockOreName(bedrockOre));
         y = addLine(y, "Weight: " + bedrockOre.weight());
         y = addLine(y, "Yield: " + veinYield(bedrockOre));
         y = addLine(y, "Depleted: " + depletion(bedrockOre));
-        for (ItemStack stack : getRawMaterialList(bedrockOre)) {
-            y = addLine(y, stack.getHoverName().getString());
-            if (y > 112) break;
-        }
-        addDimensions(y, bedrockOre.dimensionFilter());
+        y = addLine(y, "Ore materials:");
+        y = addItemIcons(y, getRawMaterialList(bedrockOre));
+        addDimensionIcons(y + 2, bedrockOre.dimensionFilter());
+    }
+
+    private static int oreHeight(GTOreDefinition definition) {
+        return 68 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP
+                + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+    }
+
+    private static int bedrockOreHeight(BedrockOreDefinition definition) {
+        return 80 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP
+                + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+    }
+
+    private static int iconRows(int count) {
+        return Math.max(1, (count + ICON_COLUMNS - 1) / ICON_COLUMNS);
     }
 
     private int addLine(int y, String text) {
@@ -69,26 +84,37 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         return y + 12;
     }
 
-    private void addDimensions(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
+    private int addItemIcons(int y, List<ItemStack> stacks) {
+        int index = 0;
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) continue;
+            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
+            int rowY = y + (index / ICON_COLUMNS) * ICON_STEP;
+            addWidget(new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE, new ItemStackTexture(stack)));
+            index++;
+        }
+        return y + iconRows(index) * ICON_STEP;
+    }
+
+    private void addDimensionIcons(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
         addLine(y, "Dimensions:");
         if (dimensions == null || dimensions.isEmpty()) {
-            addLine(y + 12, "Any");
+            addLine(y + 12, "Any dimension");
             return;
         }
-        int currentY = y + 12;
-        for (DimensionMarker marker : getDimensionMarkers(dimensions)) {
-            Component markerName = marker.getOverrideName();
-            currentY = addLine(currentY,
-                    markerName == null ? "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier) : markerName.getString());
-            if (currentY > 155) break;
+        DimensionMarker[] markers = getDimensionMarkers(dimensions);
+        for (int index = 0; index < markers.length; index++) {
+            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
+            int rowY = y + 12 + (index / ICON_COLUMNS) * ICON_STEP;
+            addWidget(new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE,
+                    new ItemStackTexture(markers[index].getIcon())));
         }
     }
 
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
         if (height instanceof UniformHeight uniform) {
-            // Keep the anchor expressions intact: the client has no ChunkGenerator,
-            // so resolving relative anchors here would be incorrect.
+            // Preserve anchor expressions: relative anchors cannot be resolved without a ChunkGenerator.
             return uniform.minInclusive + " - " + uniform.maxInclusive;
         }
         return height.toString();
@@ -125,6 +151,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     public static DimensionMarker[] getDimensionMarkers(Set<ResourceKey<Level>> dimensionFilter) {
+        if (dimensionFilter == null || dimensionFilter.isEmpty()) return new DimensionMarker[0];
         return dimensionFilter.stream()
                 .map(ResourceKey::location)
                 .map(loc -> GTRegistries.DIMENSION_MARKERS.getOptional(loc).orElse(
@@ -153,25 +180,19 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private static String veinYield(BedrockFluidDefinition fluidDefinition) {
-        int minYield = fluidDefinition.getMinimumYield();
-        int maxYield = fluidDefinition.getMaximumYield();
-        return String.format("%d - %dmB/s", minYield, maxYield);
+        return String.format("%d - %dmB/s", fluidDefinition.getMinimumYield(), fluidDefinition.getMaximumYield());
     }
 
     private static String depletion(BedrockFluidDefinition fluidDefinition) {
-        int depletion = fluidDefinition.getDepletedYield();
-        return String.format("%dmB/s", depletion);
+        return String.format("%dmB/s", fluidDefinition.getDepletedYield());
     }
 
     private static String veinYield(BedrockOreDefinition oreDefinition) {
         IntProvider yieldProvider = oreDefinition.yield();
-        int minYield = yieldProvider.getMinValue();
-        int maxYield = yieldProvider.getMaxValue();
-        return String.format("%d - %d", minYield, maxYield);
+        return String.format("%d - %d", yieldProvider.getMinValue(), yieldProvider.getMaxValue());
     }
 
     private static String depletion(BedrockOreDefinition oreDefinition) {
-        int depletion = oreDefinition.depletedYield();
-        return String.format("%d", depletion);
+        return String.format("%d", oreDefinition.depletedYield());
     }
 }
