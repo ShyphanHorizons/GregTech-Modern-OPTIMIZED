@@ -188,7 +188,7 @@ public final class GTRecipeTypeUILayout {
             SlotWidget slot = new SlotWidget();
             slot.initTemplate();
             slot.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
-            slot.setBackground(steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT);
+            slot.setBackgroundTexture(steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT);
             slot.setId(itemCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
             root.addWidget(slot);
         }
