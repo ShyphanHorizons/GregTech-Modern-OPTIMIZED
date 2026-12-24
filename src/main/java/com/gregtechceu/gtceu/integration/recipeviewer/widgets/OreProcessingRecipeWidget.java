@@ -5,50 +5,84 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-/**
- * Compact LDLib recipe-viewer summary for the ore-processing chain.
- * The full input/output lists remain exposed through GTOreByProduct for JEI/EMI filtering.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public class OreProcessingRecipeWidget extends WidgetGroup {
 
+    private static final int WIDTH = 176;
+    private static final int COLUMNS = 3;
+    private static final int STEP = 24;
+
     public OreProcessingRecipeWidget(Material material) {
-        super(0, 0, 176, 166);
-        setRecipe(new GTOreByProduct(material));
+        this(new GTOreByProduct(material));
+    }
+
+    private OreProcessingRecipeWidget(GTOreByProduct recipe) {
+        super(0, 0, WIDTH, calculateHeight(recipe));
+        setRecipe(recipe);
+    }
+
+    private static List<ItemStack> flattenItems(List<? extends GTOreByProduct.ItemList> lists) {
+        List<ItemStack> result = new ArrayList<>();
+        for (var list : lists) {
+            if (list != null && !list.isEmpty()) {
+                for (ItemStack stack : list.getStacks()) {
+                    if (stack != null && !stack.isEmpty()) result.add(stack);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static int calculateHeight(GTOreByProduct recipe) {
+        int inputRows = rows(flattenItems(recipe.getItemInputs()).size());
+        int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size());
+        int fluidRows = rows(recipe.getFluidInputs().stream()
+                .mapToInt(list -> list == null || list.isEmpty() ? 0 : list.getStacks().size()).sum());
+        return Math.max(100, 38 + Math.max(Math.max(inputRows, outputRows), fluidRows) * STEP);
+    }
+
+    private static int rows(int count) {
+        return Math.max(1, (count + COLUMNS - 1) / COLUMNS);
     }
 
     public void setRecipe(GTOreByProduct recipe) {
-        int y = 4;
-        addWidget(new LabelWidget(4, y, "Ore processing chain"));
-        y += 14;
-        addWidget(new LabelWidget(4, y,
-                "Inputs: " + recipe.getItemInputs().size() + " item groups, " + recipe.getFluidInputs().size() + " fluid groups"));
-        y += 14;
-        addWidget(new LabelWidget(4, y, "Possible outputs: " + recipe.getItemOutputs().stream()
-                .filter(stack -> !stack.isEmpty()).count()));
-        y += 14;
+        addWidget(new LabelWidget(4, 4, "Ore processing chain"));
+        List<ItemStack> inputs = flattenItems(recipe.getItemInputs());
+        List<ItemStack> outputs = recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList();
 
-        for (var entry : recipe.getItemInputs()) {
-            if (entry.isEmpty()) continue;
-            for (ItemStack stack : entry.getStacks()) {
-                if (stack.isEmpty()) continue;
-                addWidget(new LabelWidget(8, y, stack.getHoverName().getString()));
-                y += 12;
-                if (y > 150) return;
-                break;
+        addWidget(new LabelWidget(4, 20, "Item inputs"));
+        for (int index = 0; index < inputs.size(); index++) {
+            int x = 4 + (index % COLUMNS) * STEP;
+            int y = 34 + (index / COLUMNS) * STEP;
+            addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(inputs.get(index))));
+        }
+
+        addWidget(new LabelWidget(58, 20, "Fluid inputs"));
+        int fluidIndex = 0;
+        int fluidY = 34;
+        for (var entry : recipe.getFluidInputs()) {
+            if (entry == null || entry.isEmpty()) continue;
+            for (FluidStack stack : entry.getStacks()) {
+                if (stack == null || stack.isEmpty()) continue;
+                int x = 58;
+                int y = fluidY + fluidIndex * 12;
+                addWidget(new LabelWidget(x, y, stack.getHoverName().getString()));
+                fluidIndex++;
             }
         }
-        for (var entry : recipe.getFluidInputs()) {
-            if (entry.isEmpty()) continue;
-            for (FluidStack stack : entry.getStacks()) {
-                if (stack.isEmpty()) continue;
-                addWidget(new LabelWidget(8, y, stack.getHoverName().getString()));
-                y += 12;
-                if (y > 150) return;
-                break;
-            }
+
+        addWidget(new LabelWidget(112, 20, "Outputs"));
+        for (int index = 0; index < outputs.size(); index++) {
+            int x = 112 + (index % COLUMNS) * STEP;
+            int y = 34 + (index / COLUMNS) * STEP;
+            addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(outputs.get(index))));
         }
     }
 }
