@@ -11,6 +11,7 @@ import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiStack;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.helpers.IJeiHelpers;
 import org.jetbrains.annotations.Nullable;
 
 // Generic recipe viewer category icon
@@ -37,6 +38,12 @@ public class CategoryIcon {
             wrappedValue = texture.map(JeiCallWrapper::getRenderable, JeiCallWrapper::getRenderable);
         }
         return wrappedValue;
+    }
+
+    public IDrawable getJeiDrawable(IJeiHelpers helpers) {
+        return texture.map(location -> helpers.getGuiHelper().drawableBuilder(location, 0, 0, 16, 16)
+                .setTextureSize(16, 16).build(),
+                helpers.getGuiHelper()::createDrawableItemStack);
     }
 
     private static class EmiCallWrapper {
