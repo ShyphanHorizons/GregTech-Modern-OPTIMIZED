@@ -12,12 +12,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
@@ -88,26 +86,12 @@ public class OreVeinRecipeWidget extends WidgetGroup {
 
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
-        var level = Minecraft.getInstance().level;
-        if (level == null) return "Unavailable";
-
-        WorldGenerationContext context = new WorldGenerationContext(
-                level.getChunkSource().getGenerator(), level);
         if (height instanceof UniformHeight uniform) {
-            int minHeight = uniform.minInclusive.resolveY(context);
-            int maxHeight = uniform.maxInclusive.resolveY(context);
-            return String.format("%d - %d", minHeight, maxHeight);
+            // Keep the anchor expressions intact: the client has no ChunkGenerator,
+            // so resolving relative anchors here would be incorrect.
+            return uniform.minInclusive + " - " + uniform.maxInclusive;
         }
-
-        RandomSource random = RandomSource.create(0x47544345554cL);
-        int minHeight = Integer.MAX_VALUE;
-        int maxHeight = Integer.MIN_VALUE;
-        for (int sample = 0; sample < 1024; sample++) {
-            int value = height.sample(random, context);
-            minHeight = Math.min(minHeight, value);
-            maxHeight = Math.max(maxHeight, value);
-        }
-        return String.format("~%d - %d", minHeight, maxHeight);
+        return height.toString();
     }
 
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {
