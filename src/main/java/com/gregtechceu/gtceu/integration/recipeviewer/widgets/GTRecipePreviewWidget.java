@@ -198,9 +198,9 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
-                    return stacks[cycleIndex].copy();
+                    if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
+                    return stacks.get(cycleIndex).copy();
                 }
             };
             slot.setHandlerSlot(handler, 0)
