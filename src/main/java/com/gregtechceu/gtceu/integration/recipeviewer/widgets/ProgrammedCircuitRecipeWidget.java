@@ -12,11 +12,11 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 public class ProgrammedCircuitRecipeWidget extends WidgetGroup {
 
     private static final int CIRCUT_COUNT = 33;
-    private static final int COLUMNS = 9;
+    private static final int COLUMNS = 11;
     private static final int SLOT_SIZE = 18;
 
     public ProgrammedCircuitRecipeWidget() {
-        super(0, 0, 4 + COLUMNS * SLOT_SIZE, 4 + 4 * SLOT_SIZE);
+        super(0, 0, 4 + COLUMNS * SLOT_SIZE, 4 + 3 * SLOT_SIZE);
         ItemStackHandler circuits = new ItemStackHandler(CIRCUT_COUNT);
         for (int circuit = 0; circuit < CIRCUT_COUNT; circuit++) {
             circuits.setStackInSlot(circuit, IntCircuitBehaviour.stack(circuit));
