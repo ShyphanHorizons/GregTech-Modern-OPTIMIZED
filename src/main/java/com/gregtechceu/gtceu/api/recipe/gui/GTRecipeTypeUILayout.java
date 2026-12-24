@@ -48,7 +48,7 @@ import java.util.function.DoubleSupplier;
 public final class GTRecipeTypeUILayout {
 
     private final GTRecipeType recipeType;
-    private final IGuiTexture progressBar;
+    private final ProgressTexture progressBar;
     private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities;
     private final List<RecipeUIModifier> modifiers;
     private final ProgressWidgetSupplier progressWidgetSupplier;
@@ -57,18 +57,32 @@ public final class GTRecipeTypeUILayout {
 
     private GTRecipeTypeUILayout(Builder builder) {
         this.recipeType = builder.recipeType;
-        this.progressBar = builder.progressBar == null ? GuiTextures.PROGRESS_BAR_ARROW : builder.progressBar;
+        this.progressBar = builder.progressBar == null ? asProgressTexture(GuiTextures.PROGRESS_BAR_ARROW,
+                ProgressTexture.FillDirection.LEFT_TO_RIGHT) : builder.progressBar;
         this.capabilities = builder.capabilities;
         this.modifiers = List.copyOf(builder.modifiers);
         this.progressWidgetSupplier = builder.progressWidgetSupplier;
         this.customRecipeTypeUI = builder.customRecipeTypeUI;
     }
 
+    private static ProgressTexture asProgressTexture(IGuiTexture texture, ProgressTexture.FillDirection direction) {
+        if (texture instanceof ProgressTexture progressTexture) {
+            return progressTexture.setFillDirection(direction);
+        }
+        if (texture instanceof ResourceTexture resourceTexture) {
+            return new ProgressTexture(resourceTexture.getSubTexture(0, 0, 1, 0.5),
+                    resourceTexture.getSubTexture(0, 0.5, 1, 0.5)).setFillDirection(direction);
+        }
+        ResourceTexture fallback = GuiTextures.PROGRESS_BAR_ARROW;
+        return new ProgressTexture(fallback.getSubTexture(0, 0, 1, 0.5),
+                fallback.getSubTexture(0, 0.5, 1, 0.5)).setFillDirection(direction);
+    }
+
     public GTRecipeType getRecipeType() {
         return recipeType;
     }
 
-    public IGuiTexture getProgressBar() {
+    public ProgressTexture getProgressBar() {
         return progressBar;
     }
 
@@ -161,17 +175,8 @@ public final class GTRecipeTypeUILayout {
         addDefaultSlots(root, false, steam, highPressure, (groupWidth - input.width) / 2, (groupHeight - input.height) / 2);
         addDefaultSlots(root, true, steam, highPressure,
                 groupWidth + 40 + (groupWidth - output.width) / 2, (groupHeight - output.height) / 2);
-        ProgressWidget progress;
-        if (progressBar instanceof ProgressTexture texture) {
-            progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, texture);
-        } else if (progressBar instanceof ResourceTexture texture) {
-            progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, texture);
-        } else {
-            progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                    groupWidth + 10, groupHeight / 2 - 10, 20, 20, GuiTextures.PROGRESS_BAR_ARROW);
-        }
+        ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                groupWidth + 10, groupHeight / 2 - 10, 20, 20, progressBar);
         progress.setId("progress");
         root.addWidget(progress);
         return root;
@@ -296,7 +301,7 @@ public final class GTRecipeTypeUILayout {
     public static final class Builder {
 
         private final GTRecipeType recipeType;
-        private IGuiTexture progressBar;
+        private ProgressTexture progressBar;
         private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities = new java.util.HashMap<>();
         private final List<RecipeUIModifier> modifiers = new ArrayList<>();
         private ProgressWidgetSupplier progressWidgetSupplier;
@@ -311,7 +316,11 @@ public final class GTRecipeTypeUILayout {
         }
 
         public Builder setProgressBar(IGuiTexture texture) {
-            this.progressBar = texture;
+            return setProgressBar(texture, ProgressTexture.FillDirection.LEFT_TO_RIGHT);
+        }
+
+        public Builder setProgressBar(IGuiTexture texture, ProgressTexture.FillDirection direction) {
+            this.progressBar = asProgressTexture(texture, direction);
             return this;
         }
 
