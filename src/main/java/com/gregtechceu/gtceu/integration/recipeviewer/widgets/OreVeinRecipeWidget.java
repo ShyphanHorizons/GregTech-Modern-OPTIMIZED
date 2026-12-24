@@ -69,13 +69,13 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private static int oreHeight(GTOreDefinition definition) {
-        return 68 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP
-                + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+        return 68 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
     }
 
     private static int bedrockOreHeight(BedrockOreDefinition definition) {
-        return 80 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP
-                + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+        return 80 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
     }
 
     private static int iconRows(int count) {
@@ -123,9 +123,9 @@ public class OreVeinRecipeWidget extends WidgetGroup {
             ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE,
                     new ItemStackTexture(markers[index].getIcon()));
             Component markerName = markers[index].getOverrideName();
-            icon.setHoverTooltips(markerName == null
-                    ? Component.literal("Tier " + (markers[index].tier >= DimensionMarker.MAX_TIER ? "?" : markers[index].tier))
-                    : markerName);
+            icon.setHoverTooltips(markerName == null ?
+                    Component.literal("Tier " + (markers[index].tier >= DimensionMarker.MAX_TIER ? "?" : markers[index].tier)) :
+                    markerName);
             addWidget(icon);
         }
     }
