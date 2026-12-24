@@ -77,7 +77,10 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         }
         int currentY = y + 12;
         for (DimensionMarker marker : getDimensionMarkers(dimensions)) {
-            currentY = addLine(currentY, "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier));
+            Component markerName = marker.getOverrideName();
+            currentY = addLine(currentY, markerName == null
+                    ? "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier)
+                    : markerName.getString());
             if (currentY > 155) break;
         }
     }
@@ -104,6 +107,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
                             }
                             return ores.stream();
                         }))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
@@ -111,12 +115,14 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         return oreDefinition.veinGenerator().getAllEntries().stream()
                 .map(entry -> entry.map(state -> state.getBlock().asItem().getDefaultInstance(),
                         material -> ChemicalHelper.get(TagPrefix.rawOre, material)))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
     public static List<ItemStack> getRawMaterialList(BedrockOreDefinition bedrockOreDefinition) {
         return bedrockOreDefinition.materials().stream()
                 .map(entry -> ChemicalHelper.get(TagPrefix.rawOre, entry.material()))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
@@ -133,19 +139,19 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     public static String getOreName(GTOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
-        return id.toLanguageKey("ore_vein");
+        return Component.translatable(id.toLanguageKey("ore_vein")).getString();
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
-        return id.toLanguageKey("bedrock_fluid");
+        return Component.translatable(id.toLanguageKey("bedrock_fluid")).getString();
     }
 
     public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
-        return id.toLanguageKey("bedrock_ore");
+        return Component.translatable(id.toLanguageKey("bedrock_ore")).getString();
     }
 
     private static String veinYield(BedrockFluidDefinition fluidDefinition) {
