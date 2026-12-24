@@ -87,6 +87,7 @@ public class GTEmiRecipe implements EmiRecipe {
                     FluidRecipeCapability.CAP, i);
             widgets.addSlot(EmiIngredient.of(alternatives), outputStartX + pos.x, pos.y).drawBack(true);
         }
+        widgets.addFillingArrow(layout.getOutputStartX() - 30, layout.getRecipeViewerProgressY(), recipe.duration);
     }
 
     @Override
