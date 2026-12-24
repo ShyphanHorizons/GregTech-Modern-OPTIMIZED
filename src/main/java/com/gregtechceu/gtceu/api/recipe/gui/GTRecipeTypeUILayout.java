@@ -199,7 +199,6 @@ public final class GTRecipeTypeUILayout {
     }
 
     public int getOutputStartX() {
-        if (hasCustomUI()) return 0;
         Size input = getInventoryGroupSize(IO.IN);
         Size output = getInventoryGroupSize(IO.OUT);
         return Math.max(input.width, output.width) + 40;
