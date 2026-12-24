@@ -618,13 +618,32 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 86);
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 154);
         group.addWidget(new LabelWidget(4, 4, () -> getMainNode().isOnline() ? "Network online" : "Network offline"));
         for (int i = 0; i < MAX_PATTERN_COUNT; i++) {
             int x = 4 + (i % 9) * 18;
             int y = 22 + (i / 9) * 18;
             group.addWidget(new SlotWidget(patternInventory, i, x, y, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.PATTERN_OVERLAY)));
+        }
+
+        group.addWidget(new LabelWidget(4, 80, "Shared item inputs"));
+        for (int i = 0; i < shareInventory.getSlots(); i++) {
+            int x = 4 + (i % 9) * 18;
+            group.addWidget(new SlotWidget(shareInventory, i, x, 94, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        }
+
+        group.addWidget(new LabelWidget(4, 112, "Shared fluid inputs"));
+        for (int i = 0; i < shareTank.getTanks(); i++) {
+            int x = 4 + (i % 9) * 18;
+            group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                    shareTank, i, x, 126, true, false));
+        }
+        if (circuitSlot.isEnabled()) {
+            group.addWidget(new LabelWidget(112, 4, "Circuit"));
+            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 148, 0, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
         return group;
     }
