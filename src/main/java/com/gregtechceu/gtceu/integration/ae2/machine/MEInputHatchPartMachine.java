@@ -116,7 +116,7 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 128);
         group.addWidget(new LabelWidget(6, 4, () -> "ME network: " + (isOnline() ? "online" : "offline")));
         group.addWidget(new LabelWidget(6, 18, "Configured fluid imports / available stock"));
         for (int i = 0; i < aeFluidHandler.getTanks(); i++) {
@@ -125,6 +125,11 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
             group.addWidget(new TankWidget(aeFluidHandler, i, x, y, false, true));
         }
         group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
+        if (this instanceof MEStockingHatchPartMachine stockingHatch) {
+            group.addWidget(new LabelWidget(6, 98, () -> "Auto-pull: " + (stockingHatch.isAutoPull() ? "On" : "Off")
+                    + " | Minimum stock: " + stockingHatch.getMinStackSize()
+                    + " | Cycle: " + stockingHatch.getTicksPerCycle() + " ticks"));
+        }
         if (circuitSlot.isEnabled()) {
             group.addWidget(new LabelWidget(112, 82, "Circuit"));
             group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(
