@@ -61,6 +61,9 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     Component.translatable("gtceu.recipe.eu", recipe.getInputEUt().voltage()).getString()));
             infoY += 10;
         }
+        for (var condition : recipe.conditions) {
+            condition.modifyUI().buildRecipeUI(recipe, this);
+        }
         for (var dataInfo : recipe.recipeType.getDataInfos()) {
             Component text = dataInfo.apply(recipe.data);
             if (text != null) {
