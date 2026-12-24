@@ -21,6 +21,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
 import com.lowdragmc.lowdraglib.gui.editor.data.Resources;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
@@ -188,7 +189,10 @@ public final class GTRecipeTypeUILayout {
             SlotWidget slot = new SlotWidget();
             slot.initTemplate();
             slot.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
-            slot.setBackgroundTexture(steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT);
+            IGuiTexture slotBackground = steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT;
+            IGuiTexture slotOverlay = capabilityInfo(itemCap).getOverlay(io, i);
+            if (slotOverlay != null) slotBackground = new GuiTextureGroup(slotBackground, slotOverlay);
+            slot.setBackgroundTexture(slotBackground);
             slot.setId(itemCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
             root.addWidget(slot);
         }
@@ -198,7 +202,10 @@ public final class GTRecipeTypeUILayout {
             tank.initTemplate();
             tank.setFillDirection(ProgressTexture.FillDirection.ALWAYS_FULL);
             tank.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
-            tank.setBackground(GuiTextures.FLUID_SLOT);
+            IGuiTexture tankBackground = GuiTextures.FLUID_SLOT;
+            IGuiTexture tankOverlay = capabilityInfo(fluidCap).getOverlay(io, i);
+            if (tankOverlay != null) tankBackground = new GuiTextureGroup(tankBackground, tankOverlay);
+            tank.setBackground(tankBackground);
             tank.setId(fluidCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
             root.addWidget(tank);
         }
