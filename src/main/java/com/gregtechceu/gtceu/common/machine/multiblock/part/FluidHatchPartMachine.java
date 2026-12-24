@@ -257,7 +257,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IFancy
             group.addWidget(new SlotWidget(filteredTank.getFilterHandler().getFilterSlot(), 0, 76, controlsY, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
-        if (circuitSlotEnabled && circuitSlot.isEnabled()) {
+        if (circuitSlot.isEnabled()) {
             group.addWidget(new LabelWidget(4, controlsY + 22, "Circuit"));
             group.addWidget(new SlotWidget(circuitSlot.storage, 0, 76, controlsY + 18, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
