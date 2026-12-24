@@ -4,9 +4,27 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.gui.editor.IEditableUI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 
+import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
+import com.lowdragmc.lowdraglib.gui.editor.data.Resources;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
+import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.utils.Position;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 
 import java.io.DataInputStream;
@@ -106,6 +124,67 @@ public final class GTRecipeTypeUILayout {
 
     public void reloadCustomUI() {
         customUICache = null;
+    }
+
+    public IEditableUI<WidgetGroup, Void> createEditableUITemplate(boolean isSteam, boolean isHighPressure) {
+        return new IEditableUI.Normal<>(() -> {
+            if (!isSteam && hasCustomUI()) {
+                CompoundTag tag = getCustomUI();
+                WidgetGroup group = new WidgetGroup();
+                IConfigurableWidget.deserializeNBT(group, tag.getCompound("root"),
+                        Resources.fromNBT(tag.getCompound("resources")), false,
+                        RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                group.setSelfPosition(new Position(0, 0));
+                return group;
+            }
+            return createDefaultTemplate(isSteam, isHighPressure);
+        }, (template, ignored) -> {});
+    }
+
+    private WidgetGroup createDefaultTemplate(boolean steam, boolean highPressure) {
+        var itemCap = com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP;
+        var fluidCap = com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP;
+        int inCount = recipeType.getMaxInputs(itemCap) + recipeType.getMaxInputs(fluidCap);
+        int outCount = recipeType.getMaxOutputs(itemCap) + recipeType.getMaxOutputs(fluidCap);
+        int rows = Math.max(1, (Math.max(inCount, outCount) + 2) / 3);
+        int gridWidth = 62;
+        int gridHeight = rows * 18 + 8;
+        WidgetGroup root = new WidgetGroup(0, 0, gridWidth * 2 + 40, gridHeight);
+        addDefaultSlots(root, false, steam, highPressure, 4, 4);
+        addDefaultSlots(root, true, steam, highPressure, gridWidth + 44, 4);
+        ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                gridWidth + 10, gridHeight / 2 - 10, 20, 20, progressBar);
+        progress.setId("progress");
+        root.addWidget(progress);
+        return root;
+    }
+
+    private void addDefaultSlots(WidgetGroup root, boolean output, boolean steam, boolean highPressure, int startX,
+                                 int startY) {
+        var itemCap = com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP;
+        var fluidCap = com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP;
+        int itemCount = output ? recipeType.getMaxOutputs(itemCap) : recipeType.getMaxInputs(itemCap);
+        int fluidCount = output ? recipeType.getMaxOutputs(fluidCap) : recipeType.getMaxInputs(fluidCap);
+        int index = 0;
+        for (int i = 0; i < itemCount; i++) {
+            SlotWidget slot = new SlotWidget();
+            slot.initTemplate();
+            slot.setSelfPosition(new Position(startX + (index % 3) * 18, startY + (index / 3) * 18));
+            slot.setBackground(steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT);
+            slot.setId(itemCap.slotName(output ? IO.OUT : IO.IN, i));
+            root.addWidget(slot);
+            index++;
+        }
+        for (int i = 0; i < fluidCount; i++) {
+            TankWidget tank = new TankWidget();
+            tank.initTemplate();
+            tank.setFillDirection(ProgressTexture.FillDirection.ALWAYS_FULL);
+            tank.setSelfPosition(new Position(startX + (index % 3) * 18, startY + (index / 3) * 18));
+            tank.setBackground(GuiTextures.FLUID_SLOT);
+            tank.setId(fluidCap.slotName(output ? IO.OUT : IO.IN, i));
+            root.addWidget(tank);
+            index++;
+        }
     }
 
     public CapabilityUIInfo capabilityInfo(RecipeCapability<?> capability) {
