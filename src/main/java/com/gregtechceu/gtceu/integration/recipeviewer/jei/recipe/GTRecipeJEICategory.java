@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -13,6 +14,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
+import com.lowdragmc.lowdraglib.jei.IGui2IDrawable;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -54,7 +56,7 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
 
     @Override
     public @Nullable IDrawable getIcon() {
-        return helpers.getGuiHelper().createBlankDrawable(16, 16);
+        return IGui2IDrawable.toDrawable(category.getIcon().get(), 16, 16);
     }
 
     @Override
@@ -69,7 +71,7 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
 
     @Override
     public IDrawable getBackground() {
-        return helpers.getGuiHelper().createBlankDrawable(getWidth(), getHeight());
+        return IGui2IDrawable.toDrawable(GuiTextures.BACKGROUND, getWidth(), getHeight());
     }
 
     @Override
