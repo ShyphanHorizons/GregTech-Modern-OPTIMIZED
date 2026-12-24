@@ -21,17 +21,17 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
 
     // These coordinates are the original GTCEu ore-processing flowchart positions.
     private static final int[][] ITEM_INPUTS = {
-            {3, 3}, {23, 3}, {3, 24}, {23, 71}, {50, 80}, {24, 25}, {97, 71}, {70, 80},
-            {114, 48}, {133, 71}, {3, 123}, {41, 145}, {102, 145}, {24, 48}, {155, 71}, {101, 25}
+            { 3, 3 }, { 23, 3 }, { 3, 24 }, { 23, 71 }, { 50, 80 }, { 24, 25 }, { 97, 71 }, { 70, 80 },
+            { 114, 48 }, { 133, 71 }, { 3, 123 }, { 41, 145 }, { 102, 145 }, { 24, 48 }, { 155, 71 }, { 101, 25 }
     };
     private static final int[][] ITEM_OUTPUTS = {
-            {46, 3}, {3, 47}, {3, 65}, {23, 92}, {23, 110}, {50, 101}, {50, 119}, {64, 25},
-            {82, 25}, {97, 92}, {97, 110}, {70, 101}, {70, 119}, {137, 47}, {155, 47}, {133, 92},
-            {133, 110}, {3, 105}, {3, 145}, {23, 145}, {63, 145}, {84, 145}, {124, 145}, {64, 48},
-            {82, 48}, {155, 92}, {155, 110}, {155, 128}, {119, 3}, {137, 3}, {155, 3}, {119, 21},
-            {137, 21}, {155, 21}
+            { 46, 3 }, { 3, 47 }, { 3, 65 }, { 23, 92 }, { 23, 110 }, { 50, 101 }, { 50, 119 }, { 64, 25 },
+            { 82, 25 }, { 97, 92 }, { 97, 110 }, { 70, 101 }, { 70, 119 }, { 137, 47 }, { 155, 47 }, { 133, 92 },
+            { 133, 110 }, { 3, 105 }, { 3, 145 }, { 23, 145 }, { 63, 145 }, { 84, 145 }, { 124, 145 }, { 64, 48 },
+            { 82, 48 }, { 155, 92 }, { 155, 110 }, { 155, 128 }, { 119, 3 }, { 137, 3 }, { 155, 3 }, { 119, 21 },
+            { 137, 21 }, { 155, 21 }
     };
-    private static final int[][] FLUID_INPUTS = {{42, 25}, {42, 48}};
+    private static final int[][] FLUID_INPUTS = { { 42, 25 }, { 42, 48 } };
 
     private static final ResourceTexture BASE = new ResourceTexture("gtceu:textures/gui/arrows/oreby-base.png");
     private static final ResourceTexture SMELT = new ResourceTexture("gtceu:textures/gui/arrows/oreby-smelt.png");
@@ -67,7 +67,8 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
             Component tooltip = stack.getHoverName();
             if (chance != null && chance.maxChance() > 0) {
                 float percent = 100.0f * chance.chance() / chance.maxChance();
-                tooltip = Component.literal(stack.getHoverName().getString() + " (" + String.format(java.util.Locale.ROOT, "%.2f%%", percent) + ")");
+                tooltip = Component
+                        .literal(stack.getHoverName().getString() + " (" + String.format(java.util.Locale.ROOT, "%.2f%%", percent) + ")");
             }
             addItem(ITEM_OUTPUTS[i], stack, tooltip);
         }
