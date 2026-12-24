@@ -1,16 +1,19 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 
 import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import com.lowdragmc.lowdraglib.emi.ModularForegroundRenderWidget;
+import com.lowdragmc.lowdraglib.emi.ModularWrapperWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
+import com.lowdragmc.lowdraglib.utils.Position;
+
 import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -55,9 +58,9 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             CACHE_OPENED.add(modular);
         }
 
-        // LDLib renders the editable .rtui tree; EMI keeps ownership of recipe slots,
-        // ingredient alternatives, chance display, recipe transfer and search indexing.
-        widgets.add(new GTCustomModularEmiRecipe(modular, Collections.emptyList()));
+        // Render the editable LDLib .rtui tree. EMI overlays its live ingredient slots
+        // at the actual serialized widget positions, preserving recipe transfer/search.
+        widgets.add(new ModularWrapperWidget(modular, Collections.emptyList()));
         widgets.add(new ModularForegroundRenderWidget(modular));
 
         var layout = recipe.recipeType.getUiLayout();
@@ -67,45 +70,66 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
                 recipe.getTickInputContents(FluidRecipeCapability.CAP));
         var itemOutputs = all(recipe.getOutputContents(ItemRecipeCapability.CAP),
                 recipe.getTickOutputContents(ItemRecipeCapability.CAP));
-        var fluidOutputs = all(recipe.getOutputContents(FluidRecipeCapability.CAP),
-                recipe.getTickOutputContents(FluidRecipeCapability.CAP));
 
         for (int i = 0; i < itemInputs.size(); i++) {
             Content content = itemInputs.get(i);
             var alternatives = java.util.Arrays.stream(ItemRecipeCapability.CAP.of(content.content()).getItems())
                     .map(stack -> EmiStack.of(stack).setChance(chance(content))).toList();
-            var pos = layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i);
+            Position fallback = layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i);
+            Position pos = slotPosition(recipeWidget, "item_in_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
         for (int i = 0; i < fluidInputs.size(); i++) {
             Content content = fluidInputs.get(i);
             var alternatives = java.util.Arrays.stream(FluidRecipeCapability.CAP.of(content.content()).getFluids())
                     .map(stack -> NeoForgeEmiStack.of(stack).setChance(chance(content))).toList();
-            var pos = layout.getSlotPosition(IO.IN, FluidRecipeCapability.CAP, i);
+            Position fallback = layout.getSlotPosition(IO.IN, FluidRecipeCapability.CAP, i);
+            Position pos = slotPosition(recipeWidget, "fluid_in_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
-
-        int outputStartX = layout.getOutputStartX();
         for (int i = 0; i < itemOutputs.size(); i++) {
             Content content = itemOutputs.get(i);
             var alternatives = java.util.Arrays.stream(ItemRecipeCapability.CAP.of(content.content()).getItems())
                     .map(stack -> EmiStack.of(stack).setChance(chance(content))).toList();
-            var pos = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
-            widgets.addSlot(EmiIngredient.of(alternatives), outputStartX + pos.x, pos.y).drawBack(false);
+            Position fallback = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
+            fallback = new Position(layout.getOutputStartX() + fallback.x, fallback.y);
+            Position pos = slotPosition(recipeWidget, "item_out_" + i, fallback);
+            widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
-        for (int i = 0; i < fluidOutputs.size(); i++) {
-            Content content = fluidOutputs.get(i);
+        for (int i = 0; i < all(recipe.getOutputContents(FluidRecipeCapability.CAP),
+                recipe.getTickOutputContents(FluidRecipeCapability.CAP)).size(); i++) {
+            Content content = all(recipe.getOutputContents(FluidRecipeCapability.CAP),
+                    recipe.getTickOutputContents(FluidRecipeCapability.CAP)).get(i);
             var alternatives = java.util.Arrays.stream(FluidRecipeCapability.CAP.of(content.content()).getFluids())
                     .map(stack -> NeoForgeEmiStack.of(stack).setChance(chance(content))).toList();
-            var pos = layout.getSlotPosition(IO.OUT, FluidRecipeCapability.CAP, i);
-            widgets.addSlot(EmiIngredient.of(alternatives), outputStartX + pos.x, pos.y).drawBack(false);
+            Position fallback = layout.getSlotPosition(IO.OUT, FluidRecipeCapability.CAP, i);
+            fallback = new Position(layout.getOutputStartX() + fallback.x, fallback.y);
+            Position pos = slotPosition(recipeWidget, "fluid_out_" + i, fallback);
+            widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
-        widgets.addFillingArrow(layout.getOutputStartX() - 30, layout.getRecipeViewerProgressY(), recipe.duration);
+
+        Widget progress = findWidget(recipeWidget, "progress");
+        int progressX = progress == null ? layout.getOutputStartX() - 30 : progress.getPosition().x;
+        int progressY = progress == null ? layout.getRecipeViewerProgressY() : progress.getPosition().y;
+        widgets.addFillingArrow(progressX, progressY, recipe.duration);
+    }
+
+    private static Position slotPosition(WidgetGroup root, String id, Position fallback) {
+        Widget widget = findWidget(root, id);
+        return widget == null ? fallback : widget.getPosition();
+    }
+
+    private static Widget findWidget(WidgetGroup root, String id) {
+        for (Widget widget : root.getContainedWidgets(true)) {
+            if (id.equals(widget.getId())) return widget;
+        }
+        return null;
     }
 
     @Override
     public List<Widget> getFlatWidgetCollection(Widget widgetIn) {
-        return Collections.emptyList();
+        if (!(widgetIn instanceof WidgetGroup group)) return List.of(widgetIn);
+        return group.getContainedWidgets(true);
     }
 
     private static float chance(Content content) {

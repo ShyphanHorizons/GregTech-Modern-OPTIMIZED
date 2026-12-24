@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,7 +9,6 @@ import net.minecraft.core.Direction;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 
 import java.util.List;
@@ -37,9 +37,9 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         TrackedDummyWorld world = new TrackedDummyWorld();
         var structure = this.multiblockSchemaInfo.getStructureBlocks();
         structure.forEach((pos, info) -> world.addBlock(pos,
-                BlockInfo.fromBlockState(info.getBlockState())));
+                com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(info.getBlockState())));
         if (structure.isEmpty()) {
-            world.addBlock(BlockPos.ZERO, BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
+            world.addBlock(BlockPos.ZERO, com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(definition.getBlock().defaultBlockState()));
         }
         var worldSize = world.getSize();
         float structureExtent = Math.max(1.0f,
