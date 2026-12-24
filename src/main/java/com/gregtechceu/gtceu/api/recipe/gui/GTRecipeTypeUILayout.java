@@ -84,14 +84,13 @@ public final class GTRecipeTypeUILayout {
             ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath(
                     recipeType.id.getNamespace(),
                     "ui/recipe_type/%s.rtui".formatted(recipeType.id.getPath()));
-            try (var resource = resourceManager.getResource(resourceId).orElse(null)) {
-                if (resource == null) {
-                    customUICache = new CompoundTag();
-                } else {
-                    try (InputStream input = resource.open();
-                         DataInputStream data = new DataInputStream(input)) {
-                        customUICache = NbtIo.read(data, NbtAccounter.unlimitedHeap());
-                    }
+            var resource = resourceManager.getResource(resourceId).orElse(null);
+            if (resource == null) {
+                customUICache = new CompoundTag();
+            } else {
+                try (InputStream input = resource.open();
+                     DataInputStream data = new DataInputStream(input)) {
+                    customUICache = NbtIo.read(data, NbtAccounter.unlimitedHeap());
                 }
             }
         } catch (Exception ignored) {
