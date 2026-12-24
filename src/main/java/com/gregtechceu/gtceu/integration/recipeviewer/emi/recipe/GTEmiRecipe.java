@@ -66,7 +66,7 @@ public class GTEmiRecipe implements EmiRecipe {
                     FluidRecipeCapability.CAP, i);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(true);
         }
-        int outputStartX = getDisplayWidth() / 2 + 20;
+        int outputStartX = layout.getOutputStartX();
         for (int i = 0; i < itemOutputs.size(); i++) {
             var content = itemOutputs.get(i);
             var stacks = ItemRecipeCapability.CAP.of(content.content()).getItems();
