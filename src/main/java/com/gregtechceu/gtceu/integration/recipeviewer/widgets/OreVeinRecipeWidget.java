@@ -17,8 +17,8 @@ import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
@@ -80,9 +80,8 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         int currentY = y + 12;
         for (DimensionMarker marker : getDimensionMarkers(dimensions)) {
             Component markerName = marker.getOverrideName();
-            currentY = addLine(currentY, markerName == null
-                    ? "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier)
-                    : markerName.getString());
+            currentY = addLine(currentY,
+                    markerName == null ? "Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier) : markerName.getString());
             if (currentY > 155) break;
         }
     }

@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -20,10 +19,10 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import java.util.List;
 
 public class EquipmentFoundryJeiCategory
-        extends GTJeiSimpleCategory<EquipmentFoundryRecipe> {
+                                         extends GTJeiSimpleCategory<EquipmentFoundryRecipe> {
 
-    public static final RecipeType<EquipmentFoundryRecipe> RECIPE_TYPE =
-            new RecipeType<>(GTCEu.id("equipment_foundry"), EquipmentFoundryRecipe.class);
+    public static final RecipeType<EquipmentFoundryRecipe> RECIPE_TYPE = new RecipeType<>(GTCEu.id("equipment_foundry"),
+            EquipmentFoundryRecipe.class);
 
     private static final int SLOT_SIZE = 18;
     private static final int MODULE_COLUMNS = 7;
