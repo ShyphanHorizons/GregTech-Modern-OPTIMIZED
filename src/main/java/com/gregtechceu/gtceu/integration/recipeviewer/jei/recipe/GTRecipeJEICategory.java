@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWid
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;

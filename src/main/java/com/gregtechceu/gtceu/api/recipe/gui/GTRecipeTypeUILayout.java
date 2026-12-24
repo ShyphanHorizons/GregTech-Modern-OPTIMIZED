@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.api.recipe.gui;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.editor.IEditableUI;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -204,8 +204,10 @@ public final class GTRecipeTypeUILayout {
         }
     }
 
-    /** Size of the legacy 7.0.2 recipe viewer layout. Each capability owns a
-     * separate three-column block, matching the machine recipe UI slot ordering. */
+    /**
+     * Size of the legacy 7.0.2 recipe viewer layout. Each capability owns a
+     * separate three-column block, matching the machine recipe UI slot ordering.
+     */
     public Size getRecipeViewerSize() {
         WidgetGroup template = createEditableUITemplate(false, false).createDefault();
         Size original = template.getSize();
