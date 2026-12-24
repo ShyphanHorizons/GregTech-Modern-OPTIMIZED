@@ -26,6 +26,9 @@ import java.util.Arrays;
 
 public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> {
 
+    private static final int COLUMNS = 8;
+    private static final int SLOT_SIZE = 18;
+
     public static final RecipeType<GTOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("ore_vein_diagram"), GTOreDefinition.class);
 
@@ -36,7 +39,8 @@ public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> 
 
     public static void registerRecipes(IRecipeRegistration registry) {
         registry.addRecipes(RECIPE_TYPE, Minecraft.getInstance().level.registryAccess()
-                .registryOrThrow(GTRegistries.Keys.ORE_VEIN).stream().toList());
+                .registryOrThrow(GTRegistries.Keys.ORE_VEIN).stream()
+                .filter(GTOreDefinition::canGenerate).toList());
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
@@ -50,7 +54,13 @@ public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> 
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
                 .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
-        OreVeinRecipeWidget.getContainedOresAndBlocks(ore).forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                .addIngredient(VanillaTypes.ITEM_STACK, stack));
+        var outputs = OreVeinRecipeWidget.getContainedOresAndBlocks(ore).stream()
+                .filter(stack -> !stack.isEmpty()).toList();
+        for (int index = 0; index < outputs.size(); index++) {
+            int x = 4 + (index % COLUMNS) * SLOT_SIZE;
+            int y = 4 + (index / COLUMNS) * SLOT_SIZE;
+            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
+                    .addIngredient(VanillaTypes.ITEM_STACK, outputs.get(index));
+        }
     }
 }
