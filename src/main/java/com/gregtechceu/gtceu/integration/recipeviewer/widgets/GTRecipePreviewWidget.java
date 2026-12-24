@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
+import com.lowdragmc.lowdraglib.gui.widget.DualProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
@@ -59,6 +60,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
         WidgetGroup recipeGroup = layout.createEditableUITemplate(false, false).createDefault();
         recipeGroup.setSelfPosition(new Position(0, 0));
+        WidgetUtils.widgetByIdForEach(recipeGroup, "^progress$", ProgressWidget.class,
+                progress -> progress.setProgressSupplier(ProgressWidget.JEIProgress));
+        WidgetUtils.widgetByIdForEach(recipeGroup, "^progress$", DualProgressWidget.class,
+                progress -> progress.setProgressSupplier(ProgressWidget.JEIProgress));
         addWidget(recipeGroup);
 
         bindItemSlots(recipeGroup, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
