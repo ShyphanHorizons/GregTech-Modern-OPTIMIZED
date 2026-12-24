@@ -69,9 +69,9 @@ public class CoilWorkableElectricMultiblockMachine extends WorkableElectricMulti
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 180, 62);
+        WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
         group.addWidget(super.createUIWidget());
-        group.addWidget(new LabelWidget(4, 46, () -> "Heating coil tier: " + coilTier));
+        group.addWidget(new LabelWidget(104, 74, () -> "Heating coil tier: " + coilTier));
         return group;
     }
 }
