@@ -124,9 +124,10 @@ public final class GTRecipeTypeUILayout {
         }
 
         try {
+            String layoutName = customRecipeTypeUI instanceof String name ? name : recipeType.id.getPath();
             ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath(
                     recipeType.id.getNamespace(),
-                    "ui/recipe_type/%s.rtui".formatted(recipeType.id.getPath()));
+                    "ui/recipe_type/%s.rtui".formatted(layoutName));
             var resource = resourceManager.getResource(resourceId).orElse(null);
             if (resource == null) {
                 customUICache = new CompoundTag();
