@@ -57,27 +57,14 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
         return helpers.getGuiHelper().createBlankDrawable(16, 16);
     }
 
-    // Match the 7.0.2 recipe presentation: input and output grids flank a
-    // central progress area, with three slots per row.
-    private static final int SLOT_SIZE = 18;
-    private static final int SLOT_PADDING = 4;
-    private static final int GRID_COLUMNS = 3;
-    private static final int GRID_WIDTH = GRID_COLUMNS * SLOT_SIZE + SLOT_PADDING * 2;
-    private static final int CENTER_GAP = 40;
-
     @Override
     public int getWidth() {
-        return GRID_WIDTH * 2 + CENTER_GAP;
+        return category.getRecipeType().getUiLayout().getRecipeViewerSize().width;
     }
 
     @Override
     public int getHeight() {
-        int inputs = category.getRecipeType().getMaxInputs(ItemRecipeCapability.CAP) +
-                category.getRecipeType().getMaxInputs(FluidRecipeCapability.CAP);
-        int outputs = category.getRecipeType().getMaxOutputs(ItemRecipeCapability.CAP) +
-                category.getRecipeType().getMaxOutputs(FluidRecipeCapability.CAP);
-        int rows = Math.max(1, (Math.max(inputs, outputs) + GRID_COLUMNS - 1) / GRID_COLUMNS);
-        return rows * SLOT_SIZE + SLOT_PADDING * 2;
+        return category.getRecipeType().getUiLayout().getRecipeViewerSize().height;
     }
 
     @Override
@@ -92,41 +79,34 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
         var itemOut = recipe.getOutputContents(ItemRecipeCapability.CAP);
         var fluidOut = recipe.getOutputContents(FluidRecipeCapability.CAP);
 
-        int inputIndex = 0;
-        for (var itemContent : itemIn) {
-            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
-            int x = SLOT_PADDING + (inputIndex % GRID_COLUMNS) * SLOT_SIZE;
-            int y = SLOT_PADDING + (inputIndex / GRID_COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y).addItemStacks(List.of(mapped));
-            inputIndex++;
+        var layout = category.getRecipeType().getUiLayout();
+        var size = layout.getRecipeViewerSize();
+        for (int i = 0; i < itemIn.size(); i++) {
+            var mapped = ItemRecipeCapability.CAP.of(itemIn.get(i).content()).getItems();
+            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
+                    ItemRecipeCapability.CAP, i);
+            builder.addSlot(RecipeIngredientRole.INPUT, pos.x, pos.y).addItemStacks(List.of(mapped));
         }
-
-        for (var fluidContent : fluidIn) {
-            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
-            int x = SLOT_PADDING + (inputIndex % GRID_COLUMNS) * SLOT_SIZE;
-            int y = SLOT_PADDING + (inputIndex / GRID_COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y)
+        for (int i = 0; i < fluidIn.size(); i++) {
+            var mapped = FluidRecipeCapability.CAP.of(fluidIn.get(i).content()).getFluids();
+            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
+                    FluidRecipeCapability.CAP, i);
+            builder.addSlot(RecipeIngredientRole.INPUT, pos.x, pos.y)
                     .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
-            inputIndex++;
         }
-
-        int outputIndex = 0;
-        int outputStartX = GRID_WIDTH + CENTER_GAP + SLOT_PADDING;
-        for (var itemContent : itemOut) {
-            var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
-            int x = outputStartX + (outputIndex % GRID_COLUMNS) * SLOT_SIZE;
-            int y = SLOT_PADDING + (outputIndex / GRID_COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addItemStacks(List.of(mapped));
-            outputIndex++;
+        int outputStartX = size.width / 2 + 20;
+        for (int i = 0; i < itemOut.size(); i++) {
+            var mapped = ItemRecipeCapability.CAP.of(itemOut.get(i).content()).getItems();
+            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.OUT,
+                    ItemRecipeCapability.CAP, i);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, outputStartX + pos.x, pos.y).addItemStacks(List.of(mapped));
         }
-
-        for (var fluidContent : fluidOut) {
-            var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
-            int x = outputStartX + (outputIndex % GRID_COLUMNS) * SLOT_SIZE;
-            int y = SLOT_PADDING + (outputIndex / GRID_COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
+        for (int i = 0; i < fluidOut.size(); i++) {
+            var mapped = FluidRecipeCapability.CAP.of(fluidOut.get(i).content()).getFluids();
+            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.OUT,
+                    FluidRecipeCapability.CAP, i);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, outputStartX + pos.x, pos.y)
                     .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
-            outputIndex++;
         }
     }
 
