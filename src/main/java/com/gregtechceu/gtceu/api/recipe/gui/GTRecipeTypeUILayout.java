@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.io.DataInputStream;
+import java.io.InputStream;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -27,6 +29,7 @@ public final class GTRecipeTypeUILayout {
     private final List<RecipeUIModifier> modifiers;
     private final ProgressWidgetSupplier progressWidgetSupplier;
     private final Object customRecipeTypeUI;
+    private CompoundTag customUICache;
 
     private GTRecipeTypeUILayout(Builder builder) {
         this.recipeType = builder.recipeType;
@@ -55,6 +58,55 @@ public final class GTRecipeTypeUILayout {
 
     public Object getCustomRecipeTypeUI() {
         return customRecipeTypeUI;
+    }
+
+    /**
+     * Loads the editable 7.0.2 recipe layout resource lazily. Recipe types are registered
+     * before client resources are available, so the resource lookup must not happen in
+     * the constructor.
+     */
+    public CompoundTag getCustomUI() {
+        if (customUICache != null) return customUICache;
+
+        ResourceManager resourceManager = null;
+        if (GTCEu.isClientSide()) {
+            resourceManager = Minecraft.getInstance().getResourceManager();
+        } else if (GTCEu.getMinecraftServer() != null) {
+            resourceManager = GTCEu.getMinecraftServer().getResourceManager();
+        }
+
+        if (resourceManager == null) {
+            customUICache = new CompoundTag();
+            return customUICache;
+        }
+
+        try {
+            ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath(
+                    recipeType.id.getNamespace(),
+                    "ui/recipe_type/%s.rtui".formatted(recipeType.id.getPath()));
+            try (var resource = resourceManager.getResource(resourceId).orElse(null)) {
+                if (resource == null) {
+                    customUICache = new CompoundTag();
+                } else {
+                    try (InputStream input = resource.open();
+                         DataInputStream data = new DataInputStream(input)) {
+                        customUICache = NbtIo.read(data, NbtAccounter.unlimitedHeap());
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            customUICache = new CompoundTag();
+        }
+        if (customUICache == null) customUICache = new CompoundTag();
+        return customUICache;
+    }
+
+    public boolean hasCustomUI() {
+        return !getCustomUI().isEmpty();
+    }
+
+    public void reloadCustomUI() {
+        customUICache = null;
     }
 
     public CapabilityUIInfo capabilityInfo(RecipeCapability<?> capability) {
