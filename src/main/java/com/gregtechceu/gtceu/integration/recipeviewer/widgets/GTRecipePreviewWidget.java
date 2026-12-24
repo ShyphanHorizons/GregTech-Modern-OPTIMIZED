@@ -101,19 +101,19 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             }
         }
         setSize(new Size(Math.max(150, recipeGroup.getSize().width), infoY + 4));
+        for (var modifier : layout.getRecipeUIModifiers()) {
+            modifier.buildRecipeUI(recipe, this);
+        }
         updateOverclockText();
         if (recipeEUt.isInput()) {
-            tierLabel = new LabelWidget(Math.max(4, getSize().width - 26), 4, GTValues.VNF[tier])
-                    .setTextColor(-1);
+            int tierX = Math.max(4, getSize().width - 26);
+            int tierY = Math.max(4, getSize().height - 10);
+            tierLabel = new LabelWidget(tierX, tierY, GTValues.VNF[tier]).setTextColor(-1);
             addWidget(tierLabel);
-            addWidget(new ButtonWidget(Math.max(4, getSize().width - 26), 4,
-                    tierLabel.getSizeWidth(), tierLabel.getSizeHeight(),
+            addWidget(new ButtonWidget(tierX, tierY, tierLabel.getSizeWidth(), tierLabel.getSizeHeight(),
                     click -> changeTier(click.button, click.isShiftClick))
                     .setHoverTooltips(Component.literal(
                             "Left click: higher tier; right click: lower tier; middle click: reset. Shift: perfect overclock.")));
-        }
-        for (var modifier : layout.getRecipeUIModifiers()) {
-            modifier.buildRecipeUI(recipe, this);
         }
     }
 
