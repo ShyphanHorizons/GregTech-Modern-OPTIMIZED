@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
@@ -21,36 +22,93 @@ import java.util.Map;
 /**
  * Interactive multiblock structure preview shared by JEI and EMI.
  *
- * <p>
- * The layer control filters the rendered core without rebuilding the dummy world,
- * so switching slices is cheap and does not leak block entities or world instances.
- * </p>
+ * <p>Layer filtering and alternative-block selection are backed by the same
+ * structure helper used by the multiblock pattern, not a display-only mock.</p>
  */
 public class MultiblockPreviewWidget extends WidgetGroup {
 
     private final MultiblockMachineDefinition definition;
-    private final SceneWidget scene;
-    private final Map<BlockPos, BlockInfo> structure;
-    private final List<Integer> layers;
+    private final int previewWidth;
+    private final int previewHeight;
+    private SceneWidget scene;
+    private Map<BlockPos, BlockInfo> structure;
+    private List<Integer> layers;
+    private List<BlockInfo> candidates = List.of();
     private MultiblockSchemaInfo multiblockSchemaInfo;
     private boolean flipped;
     private Direction frontFacing;
     private Direction upFacing;
     private int selectedLayer = -1;
+    private int selectedCandidate;
+    private BlockPos selectedPos;
 
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo,
                                    int width, int height, boolean terminal) {
         super(0, 0, width, height);
         this.definition = definition;
+        this.previewWidth = width;
+        this.previewHeight = height;
         this.multiblockSchemaInfo = schemaInfo == null ? MultiblockSchemaInfo.getOrCreate(definition) : schemaInfo;
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = Direction.UP;
 
-        this.structure = this.multiblockSchemaInfo.getStructureBlocks();
-        this.layers = new ArrayList<>(structure.keySet().stream().map(BlockPos::getY).distinct().toList());
-        this.layers.sort(Comparator.naturalOrder());
-
         addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
+        addWidget(new ButtonWidget(4, height - 18, width / 2 - 6, 14,
+                new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width / 2 - 6),
+                clickData -> cycleLayer()));
+        addWidget(new ButtonWidget(width / 2 + 2, height - 18, width / 2 - 6, 14,
+                new TextTexture("Alt: -").setSupplier(this::getCandidateLabel).setWidth(width / 2 - 6),
+                clickData -> cycleCandidate()));
+
+        rebuildScene();
+    }
+
+    private String getLayerLabel() {
+        return selectedLayer < 0 || layers.isEmpty() ? "Layer: All" : "Layer: " + layers.get(selectedLayer);
+    }
+
+    private String getCandidateLabel() {
+        return candidates.isEmpty() ? "Alt: -" : "Alt: " + (selectedCandidate + 1) + "/" + candidates.size();
+    }
+
+    private void cycleLayer() {
+        if (layers.isEmpty()) return;
+        selectedLayer++;
+        if (selectedLayer >= layers.size()) selectedLayer = -1;
+        renderSelectedLayer();
+    }
+
+    private void cycleCandidate() {
+        if (selectedPos == null || candidates.isEmpty()) return;
+        selectedCandidate = (selectedCandidate + 1) % candidates.size();
+        multiblockSchemaInfo.setBlockPreference(selectedPos, candidates.get(selectedCandidate),
+                frontFacing, upFacing, flipped);
+        rebuildScene();
+    }
+
+    private void onBlockSelected(BlockPos pos, Direction facing) {
+        selectedPos = pos.immutable();
+        MultiPredicate predicate = multiblockSchemaInfo.getPredicate(pos, frontFacing, upFacing, flipped);
+        if (predicate == null) {
+            candidates = List.of();
+            selectedCandidate = 0;
+            return;
+        }
+        candidates = predicate.getCandidates().stream()
+                .flatMap(List::stream)
+                .filter(candidate -> candidate != null && !candidate.isAir())
+                .distinct()
+                .toList();
+        selectedCandidate = 0;
+    }
+
+    private void rebuildScene() {
+        if (scene != null) removeWidget(scene);
+
+        structure = multiblockSchemaInfo.getStructureBlocks();
+        layers = new ArrayList<>(structure.keySet().stream().map(BlockPos::getY).distinct().toList());
+        layers.sort(Comparator.naturalOrder());
+        if (selectedLayer >= layers.size()) selectedLayer = -1;
 
         TrackedDummyWorld world = new TrackedDummyWorld();
         structure.forEach((pos, info) -> world.addBlock(pos,
@@ -64,42 +122,25 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         float structureExtent = Math.max(1.0f,
                 Math.max(worldSize.x, Math.max(worldSize.y, worldSize.z)));
         float previewRange = structureExtent * 0.6f;
-
-        int sceneHeight = Math.max(32, height - 42);
-        scene = new SceneWidget(0, 20, width, sceneHeight, world);
+        int sceneHeight = Math.max(32, previewHeight - 42);
+        scene = new SceneWidget(0, 20, previewWidth, sceneHeight, world);
         scene.useOrtho(true).setOrthoRange(previewRange).setScalable(true).setDraggable(true)
-                .setRenderFacing(true).setRenderSelect(true);
+                .setRenderFacing(true).setRenderSelect(true)
+                .setOnSelected(this::onBlockSelected);
         addWidget(scene);
-
-        addWidget(new ButtonWidget(4, height - 18, width - 8, 14,
-                new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width - 8),
-                clickData -> cycleLayer()));
-
-        renderSelectedLayer();
-    }
-
-    private String getLayerLabel() {
-        return selectedLayer < 0 ? "Layer: All" : "Layer: " + layers.get(selectedLayer);
-    }
-
-    private void cycleLayer() {
-        if (layers.isEmpty()) return;
-        selectedLayer++;
-        if (selectedLayer >= layers.size()) selectedLayer = -1;
         renderSelectedLayer();
     }
 
     private void renderSelectedLayer() {
+        if (scene == null) return;
         if (structure.isEmpty()) {
             scene.setRenderedCore(List.of(BlockPos.ZERO), null);
-            return;
-        }
-        if (selectedLayer < 0) {
+        } else if (selectedLayer < 0) {
             scene.setRenderedCore(List.copyOf(structure.keySet()), null);
-            return;
+        } else {
+            int y = layers.get(selectedLayer);
+            scene.setRenderedCore(structure.keySet().stream().filter(pos -> pos.getY() == y).toList(), null);
         }
-        int y = layers.get(selectedLayer);
-        scene.setRenderedCore(structure.keySet().stream().filter(pos -> pos.getY() == y).toList(), null);
     }
 
     public MultiblockSchemaInfo getMultiblockSchemaInfo() {
@@ -107,11 +148,15 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     }
 
     public void refreshSchema() {
-        multiblockSchemaInfo = new MultiblockSchemaInfo(definition);
+        multiblockSchemaInfo.refreshSchema(frontFacing, upFacing, flipped);
+        selectedLayer = -1;
+        rebuildScene();
     }
 
     public void setFlipped(boolean flipped) {
+        if (this.flipped == flipped) return;
         this.flipped = flipped;
+        refreshSchema();
     }
 
     public boolean isFlipped() {
@@ -119,7 +164,9 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     }
 
     public void setFrontFacing(Direction facing) {
+        if (facing == null || facing == this.frontFacing) return;
         this.frontFacing = facing;
+        refreshSchema();
     }
 
     public Direction getFrontFacing() {
@@ -127,7 +174,9 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     }
 
     public void setUpFacing(Direction facing) {
+        if (facing == null || facing == this.upFacing) return;
         this.upFacing = facing;
+        refreshSchema();
     }
 
     public Direction getUpFacing() {
