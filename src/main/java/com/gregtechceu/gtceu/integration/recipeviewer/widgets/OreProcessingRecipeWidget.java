@@ -5,12 +5,11 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-import com.lowdragmc.lowdraglib.gui.texture.FluidStackTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import java.util.List;
@@ -77,12 +76,9 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         for (int i = 0; i < FLUID_INPUTS.length && i < fluids.size(); i++) {
             var entry = fluids.get(i);
             if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
-            FluidStack stack = entry.getStacks().getFirst();
+            var stack = entry.getStacks().getFirst();
             if (!stack.isEmpty()) {
-                ImageWidget icon = new ImageWidget(FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], 18, 18,
-                        new FluidStackTexture(stack));
-                icon.setHoverTooltips(stack.getHoverName());
-                addWidget(icon);
+                addWidget(new LabelWidget(FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], stack.getHoverName().getString()));
             }
         }
     }
