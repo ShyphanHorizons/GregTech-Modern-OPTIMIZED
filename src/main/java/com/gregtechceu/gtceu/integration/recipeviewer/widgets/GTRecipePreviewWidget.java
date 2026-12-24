@@ -62,7 +62,11 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             infoY += 10;
         }
         for (var condition : recipe.conditions) {
-            condition.modifyUI().buildRecipeUI(recipe, this);
+            Component tooltip = condition.getTooltips();
+            if (tooltip != null) {
+                addWidget(new LabelWidget(4, infoY, tooltip.getString()));
+                infoY += 10;
+            }
         }
         for (var dataInfo : recipe.recipeType.getDataInfos()) {
             Component text = dataInfo.apply(recipe.data);
