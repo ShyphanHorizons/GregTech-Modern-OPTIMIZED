@@ -31,6 +31,7 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
 
     public static void registerDisplays(EmiRegistry registry) {
         Minecraft.getInstance().level.registryAccess().registryOrThrow(GTRegistries.Keys.ORE_VEIN).holders()
+                .filter(holder -> holder.value().canGenerate())
                 .forEach(holder -> registry.addRecipe(new GTEmiOreVein(holder)));
     }
 
@@ -72,6 +73,7 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
         @Override
         public List<EmiStack> getOutputs() {
             return OreVeinRecipeWidget.getContainedOresAndBlocks(oreDefinition.value()).stream()
+                    .filter(stack -> !stack.isEmpty())
                     .map(EmiStack::of).toList();
         }
     }
