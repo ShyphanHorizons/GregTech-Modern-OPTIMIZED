@@ -134,6 +134,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
     private void updateOverclockText() {
         var realEUt = RecipeHelper.getRealEUtWithIO(recipe);
         var inputEUt = recipe.getInputEUt();
+        var displayEUt = realEUt.stack();
         int duration = recipe.duration;
         if (realEUt.isInput() && tier > minTier && !inputEUt.isEmpty()) {
             int overclocks = tier - minTier;
@@ -147,25 +148,28 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             var result = logic.runOverclockingLogic(params, GTValues.V[tier]);
             duration = (int) (duration * result.durationMultiplier());
             inputEUt = inputEUt.multiplyVoltage(result.eutMultiplier());
+            displayEUt = inputEUt;
+        } else if (realEUt.isInput()) {
+            displayEUt = inputEUt;
         }
 
         if (durationLabel != null) {
             durationLabel.setComponent(Component.translatable("gtceu.recipe.duration",
                     FormattingUtil.formatNumbers(duration / 20.0f)));
         }
-        if (totalEnergyLabel != null && !inputEUt.isEmpty()) {
+        if (totalEnergyLabel != null && !displayEUt.isEmpty()) {
             totalEnergyLabel.setComponent(Component.translatable("gtceu.recipe.total",
-                    FormattingUtil.formatNumbers(inputEUt.getTotalEU() * duration)));
+                    FormattingUtil.formatNumbers(displayEUt.getTotalEU() * duration)));
         }
-        if (voltageLabel != null && !inputEUt.isEmpty()) {
-            int voltageTier = GTUtil.getTierByVoltage(inputEUt.voltage());
-            float amperage = (float) inputEUt.getTotalEU() / GTValues.V[voltageTier];
+        if (voltageLabel != null && !displayEUt.isEmpty()) {
+            int voltageTier = GTUtil.getTierByVoltage(displayEUt.voltage());
+            float amperage = (float) displayEUt.getTotalEU() / GTValues.V[voltageTier];
             voltageLabel.setComponent(Component.translatable(
                     realEUt.isInput() ? "gtceu.recipe.eu" : "gtceu.recipe.eu_inverted",
                     FormattingUtil.formatNumber2Places(amperage), GTValues.VN[voltageTier])
                     .withStyle(ChatFormatting.UNDERLINE));
             voltageLabel.setHoverTooltips(Component.translatable("gtceu.recipe.eu.total",
-                    FormattingUtil.formatNumbers(inputEUt.getTotalEU())).withStyle(ChatFormatting.UNDERLINE));
+                    FormattingUtil.formatNumbers(displayEUt.getTotalEU())).withStyle(ChatFormatting.UNDERLINE));
         }
         if (tierLabel != null) {
             tierLabel.setComponent(Component.literal(GTValues.VNF[tier]));
