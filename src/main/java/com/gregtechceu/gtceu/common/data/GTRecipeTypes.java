@@ -89,6 +89,7 @@ public class GTRecipeTypes {
             .setMaxIOSize(1, 1, 0, 0).setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.EUt(4))
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_ARROW)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_ARROW_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.FURNACE_OVERLAY_1))
             .setSound(GTSoundEntries.FURNACE)
             .register();
@@ -185,6 +186,7 @@ public class GTRecipeTypes {
             .setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.duration(150).EUt(2))
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_MACERATE)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_MACERATE_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setMachineLayoutGridBuilder(ItemRecipeCapability.CAP, IO.OUT, (machine, layout) -> {
                         int slots = machine.getDefinition().getOutputSize(ItemRecipeCapability.CAP,
                                 layout.getRecipeType());
@@ -257,6 +259,7 @@ public class GTRecipeTypes {
             .setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.duration(200).EUt(2))
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_COMPRESS)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_COMPRESS_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.COMPRESSOR_OVERLAY))
             .setIconSupplier(() -> GTMachines.COMPRESSOR[GTValues.LV].asStack())
             .setSound(GTSoundEntries.COMPRESSOR)
@@ -334,6 +337,7 @@ public class GTRecipeTypes {
             .setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.duration(400).EUt(2))
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_EXTRACT)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_EXTRACT_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.EXTRACTOR_OVERLAY))
             .setIconSupplier(() -> GTMachines.EXTRACTOR[GTValues.LV].asStack())
             .register();
@@ -389,6 +393,7 @@ public class GTRecipeTypes {
             .setMaxIOSize(1, 1, 0, 0)
             .setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_HAMMER, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.UP_TO_DOWN)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_HAMMER_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.UP_TO_DOWN)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.HAMMER_OVERLAY))
             .setIconSupplier(() -> GTMachines.FORGE_HAMMER[GTValues.LV].asStack())
             .setSound(GTSoundEntries.FORGE_HAMMER)
@@ -530,6 +535,7 @@ public class GTRecipeTypes {
             .setMaxIOSize(1, 4, 0, 0)
             .setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_MACERATE)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_MACERATE_STEAM, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setMachineLayoutGridBuilder(ItemRecipeCapability.CAP, IO.OUT,
                             (machine, layout) -> GuiUtils.createGrid(4, 2, true, 's'))
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.DUST_OVERLAY)
