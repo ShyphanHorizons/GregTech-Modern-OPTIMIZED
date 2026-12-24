@@ -43,7 +43,7 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
     }
 
     private static int calculateHeight(GTOreByProduct recipe) {
-        int inputRows = rows(flattenItems(recipe).size(), INPUT_COLUMNS);
+        int inputRows = rows(flattenItems(recipe.getItemInputs()).size(), INPUT_COLUMNS);
         int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size(),
                 OUTPUT_COLUMNS);
         int fluidRows = rows(recipe.getFluidInputs().stream()
