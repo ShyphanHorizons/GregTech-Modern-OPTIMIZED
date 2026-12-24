@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.ae2.machine;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEItemList;
@@ -23,7 +24,9 @@ import net.minecraft.world.item.component.CustomData;
 import appeng.api.config.Actionable;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.MEStorage;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
@@ -114,9 +117,21 @@ public class MEInputBusPartMachine extends MEBusPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
-        group.addWidget(new LabelWidget(6, 8, () -> "ME network: " + (isOnline() ? "online" : "offline")));
-        group.addWidget(new LabelWidget(6, 24, "Input configuration can also be copied with a data stick."));
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        group.addWidget(new LabelWidget(6, 4, () -> "ME network: " + (isOnline() ? "online" : "offline")));
+        group.addWidget(new LabelWidget(6, 18, "Configured imports / available stock"));
+        for (int i = 0; i < aeItemHandler.getSlots(); i++) {
+            int x = 4 + (i % 8) * 18;
+            int y = 34 + (i / 8) * 18;
+            group.addWidget(new SlotWidget(aeItemHandler.getHandler(), i, x, y, true, false)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        }
+        group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
+        if (circuitSlot.isEnabled()) {
+            group.addWidget(new LabelWidget(112, 82, "Circuit"));
+            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 148, 78, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        }
         return group;
     }
 
