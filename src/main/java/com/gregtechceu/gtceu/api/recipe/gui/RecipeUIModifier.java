@@ -13,7 +13,11 @@ public interface RecipeUIModifier {
     void buildRecipeUI(GTRecipe recipe, WidgetGroup widget);
 
     static RecipeUIModifier textLine(Component text) {
-        return (recipe, widget) -> widget.addWidget(new LabelWidget(0, widget.getSize().height, text.getString()));
+        return (recipe, widget) -> {
+            int y = widget.getSize().height;
+            widget.addWidget(new LabelWidget(0, y, text.getString()));
+            widget.setSize(new com.lowdragmc.lowdraglib.utils.Size(widget.getSize().width, y + 10));
+        };
     }
 
     default RecipeUIModifier then(RecipeUIModifier... modifiers) {
