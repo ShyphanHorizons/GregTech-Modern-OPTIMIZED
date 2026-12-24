@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.editor.IEditableUI;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -144,58 +146,67 @@ public final class GTRecipeTypeUILayout {
     }
 
     private WidgetGroup createDefaultTemplate(boolean steam, boolean highPressure) {
-        var itemCap = com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP;
-        var fluidCap = com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP;
-        int inCount = recipeType.getMaxInputs(itemCap) + recipeType.getMaxInputs(fluidCap);
-        int outCount = recipeType.getMaxOutputs(itemCap) + recipeType.getMaxOutputs(fluidCap);
-        int rows = Math.max(1, (Math.max(inCount, outCount) + 2) / 3);
-        int gridWidth = 62;
-        int gridHeight = rows * 18 + 8;
-        WidgetGroup root = new WidgetGroup(0, 0, gridWidth * 2 + 40, gridHeight);
-        addDefaultSlots(root, false, steam, highPressure, 4, 4);
-        addDefaultSlots(root, true, steam, highPressure, gridWidth + 44, 4);
+        Size input = getInventoryGroupSize(IO.IN);
+        Size output = getInventoryGroupSize(IO.OUT);
+        int groupWidth = Math.max(input.width, output.width);
+        int groupHeight = Math.max(input.height, output.height);
+        WidgetGroup root = new WidgetGroup(0, 0, groupWidth * 2 + 40, groupHeight);
+        addDefaultSlots(root, false, steam, highPressure, (groupWidth - input.width) / 2, (groupHeight - input.height) / 2);
+        addDefaultSlots(root, true, steam, highPressure,
+                groupWidth + 40 + (groupWidth - output.width) / 2, (groupHeight - output.height) / 2);
         ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                gridWidth + 10, gridHeight / 2 - 10, 20, 20, progressBar);
+                groupWidth + 10, groupHeight / 2 - 10, 20, 20, progressBar);
         progress.setId("progress");
         root.addWidget(progress);
         return root;
     }
 
-    private void addDefaultSlots(WidgetGroup root, boolean output, boolean steam, boolean highPressure, int startX,
-                                 int startY) {
-        var itemCap = com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP;
-        var fluidCap = com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP;
+    private void addDefaultSlots(WidgetGroup root, boolean output, boolean steam, boolean highPressure, int offsetX,
+                                 int offsetY) {
+        IO io = output ? IO.OUT : IO.IN;
+        var itemCap = ItemRecipeCapability.CAP;
+        var fluidCap = FluidRecipeCapability.CAP;
         int itemCount = output ? recipeType.getMaxOutputs(itemCap) : recipeType.getMaxInputs(itemCap);
         int fluidCount = output ? recipeType.getMaxOutputs(fluidCap) : recipeType.getMaxInputs(fluidCap);
-        int index = 0;
         for (int i = 0; i < itemCount; i++) {
+            Position pos = getSlotPosition(io, itemCap, i);
             SlotWidget slot = new SlotWidget();
             slot.initTemplate();
-            slot.setSelfPosition(new Position(startX + (index % 3) * 18, startY + (index / 3) * 18));
+            slot.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
             slot.setBackground(steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT);
-            slot.setId(itemCap.slotName(output ? IO.OUT : IO.IN, i));
+            slot.setId(itemCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
             root.addWidget(slot);
-            index++;
         }
         for (int i = 0; i < fluidCount; i++) {
+            Position pos = getSlotPosition(io, fluidCap, i);
             TankWidget tank = new TankWidget();
             tank.initTemplate();
             tank.setFillDirection(ProgressTexture.FillDirection.ALWAYS_FULL);
-            tank.setSelfPosition(new Position(startX + (index % 3) * 18, startY + (index / 3) * 18));
+            tank.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
             tank.setBackground(GuiTextures.FLUID_SLOT);
-            tank.setId(fluidCap.slotName(output ? IO.OUT : IO.IN, i));
+            tank.setId(fluidCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
             root.addWidget(tank);
-            index++;
         }
     }
 
     /** Size of the legacy 7.0.2 recipe viewer layout. Each capability owns a
      * separate three-column block, matching the machine recipe UI slot ordering. */
     public Size getRecipeViewerSize() {
+        WidgetGroup template = createEditableUITemplate(false, false).createDefault();
+        Size original = template.getSize();
+        int propertyHeight = (3 + recipeType.getDataInfos().size()) * 10 + 5;
+        return new Size(Math.max(original.width, 150), original.height + propertyHeight);
+    }
+
+    public int getOutputStartX() {
+        if (hasCustomUI()) return 0;
         Size input = getInventoryGroupSize(IO.IN);
         Size output = getInventoryGroupSize(IO.OUT);
-        int groupWidth = Math.max(input.width, output.width);
-        return new Size(groupWidth * 2 + 40, Math.max(input.height, output.height));
+        return Math.max(input.width, output.width) + 40;
+    }
+
+    public int getPropertyHeightShift() {
+        return (3 + recipeType.getDataInfos().size()) * 10;
     }
 
     private Size getInventoryGroupSize(IO io) {
