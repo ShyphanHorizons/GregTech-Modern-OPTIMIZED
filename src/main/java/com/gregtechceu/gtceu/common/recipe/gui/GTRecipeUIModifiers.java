@@ -18,7 +18,9 @@ import java.util.List;
 public class GTRecipeUIModifiers {
 
     private static void addLine(WidgetGroup widget, String text) {
-        widget.addWidget(new LabelWidget(0, widget.getSize().height, text));
+        int y = widget.getSize().height;
+        widget.addWidget(new LabelWidget(0, y, text));
+        widget.setSize(new com.lowdragmc.lowdraglib.utils.Size(widget.getSize().width, y + 10));
     }
 
     public static final RecipeUIModifier TEMP_COIL_INFO = (recipe, widget) -> {
