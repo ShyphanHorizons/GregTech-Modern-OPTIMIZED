@@ -36,12 +36,12 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     private static final int ICON_SIZE = 16;
 
     public OreVeinRecipeWidget(BedrockFluidDefinition fluid) {
-        super(0, 0, WIDTH, 104 + iconRows(getDimensionMarkers(fluid.dimensionFilter()).length) * ICON_STEP);
+        super(0, 0, WIDTH, 104 + iconRows(getDimensionMarkers(fluid.getDimensionFilter()).length) * ICON_STEP);
         int y = addLine(4, "Bedrock fluid: " + getFluidName(fluid));
         y = addLine(y, "Weight: " + fluid.getWeight());
         y = addLine(y, "Yield: " + veinYield(fluid));
         y = addLine(y, "Depleted: " + depletion(fluid));
-        addDimensionIcons(y, fluid.dimensionFilter());
+        addDimensionIcons(y, fluid.getDimensionFilter());
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
