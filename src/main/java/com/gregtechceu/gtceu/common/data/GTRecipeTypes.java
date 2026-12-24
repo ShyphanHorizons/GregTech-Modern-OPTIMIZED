@@ -97,6 +97,8 @@ public class GTRecipeTypes {
     public static final GTRecipeTypeEntry ALLOY_SMELTER_RECIPES = REGISTRATE.recipeType("alloy_smelter", ELECTRIC)
             .setMaxIOSize(2, 1, 0, 0).setEUIO(IO.IN)
             .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_ARROW)
+                    .setSteamProgressBar(GuiTextures.PROGRESS_BAR_ARROW_STEAM,
+                            com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.FURNACE_OVERLAY_1))
             .setIconSupplier(() -> GTMachines.ALLOY_SMELTER[GTValues.LV].asStack())
             .setSound(GTSoundEntries.FURNACE)
