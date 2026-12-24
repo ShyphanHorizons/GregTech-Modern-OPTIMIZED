@@ -33,6 +33,7 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     private final int previewWidth;
     private final int previewHeight;
     private SceneWidget scene;
+    private WidgetGroup controls;
     private Map<BlockPos, BlockInfo> structure;
     private List<Integer> layers;
     private List<BlockInfo> candidates = List.of();
@@ -54,23 +55,24 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         this.multiblockSchemaInfo = schemaInfo == null ? MultiblockSchemaInfo.getOrCreate(definition) : schemaInfo;
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = Direction.UP;
+        this.controls = new WidgetGroup(0, 0, width, height);
 
-        addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
-        addWidget(new LabelWidget(4, 20, () -> selectedBlockName));
+        controls.addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
+        controls.addWidget(new LabelWidget(4, 20, () -> selectedBlockName));
 
-        addWidget(new ButtonWidget(4, height - 36, 58, 14,
+        controls.addWidget(new ButtonWidget(4, height - 36, 58, 14,
                 new TextTexture("Front: N").setSupplier(this::getFrontLabel).setWidth(58),
                 clickData -> cycleFrontFacing()));
-        addWidget(new ButtonWidget(66, height - 36, 58, 14,
+        controls.addWidget(new ButtonWidget(66, height - 36, 58, 14,
                 new TextTexture("Up: Up").setSupplier(this::getUpLabel).setWidth(58),
                 clickData -> cycleUpFacing()));
-        addWidget(new ButtonWidget(128, height - 36, 64, 14,
+        controls.addWidget(new ButtonWidget(128, height - 36, 64, 14,
                 new TextTexture("Flip: Off").setSupplier(this::getFlipLabel).setWidth(64),
                 clickData -> setFlipped(!this.flipped)));
-        addWidget(new ButtonWidget(4, height - 18, width / 2 - 6, 14,
+        controls.addWidget(new ButtonWidget(4, height - 18, width / 2 - 6, 14,
                 new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width / 2 - 6),
                 clickData -> cycleLayer()));
-        addWidget(new ButtonWidget(width / 2 + 2, height - 18, width / 2 - 6, 14,
+        controls.addWidget(new ButtonWidget(width / 2 + 2, height - 18, width / 2 - 6, 14,
                 new TextTexture("Alt: -").setSupplier(this::getCandidateLabel).setWidth(width / 2 - 6),
                 clickData -> cycleCandidate()));
 
@@ -172,7 +174,9 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         scene.useOrtho(true).setOrthoRange(previewRange).setScalable(true).setDraggable(true)
                 .setRenderFacing(true).setRenderSelect(true)
                 .setOnSelected(this::onBlockSelected);
+        removeWidget(controls);
         addWidget(scene);
+        addWidget(controls);
         renderSelectedLayer();
     }
 
