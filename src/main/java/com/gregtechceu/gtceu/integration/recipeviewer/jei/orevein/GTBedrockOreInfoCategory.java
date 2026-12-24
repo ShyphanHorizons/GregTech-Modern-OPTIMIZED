@@ -25,6 +25,9 @@ import java.util.Objects;
 
 public class GTBedrockOreInfoCategory extends GTJeiSimpleCategory<BedrockOreDefinition> {
 
+    private static final int COLUMNS = 8;
+    private static final int SLOT_SIZE = 18;
+
     public static final RecipeType<BedrockOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("bedrock_ore_diagram"), BedrockOreDefinition.class);
 
@@ -35,7 +38,8 @@ public class GTBedrockOreInfoCategory extends GTJeiSimpleCategory<BedrockOreDefi
 
     public static void registerRecipes(IRecipeRegistration registry) {
         registry.addRecipes(RECIPE_TYPE, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess()
-                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).stream().toList());
+                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).stream()
+                .filter(BedrockOreDefinition::canGenerate).toList());
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
@@ -46,9 +50,15 @@ public class GTBedrockOreInfoCategory extends GTJeiSimpleCategory<BedrockOreDefi
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter))
-                .forEach(marker -> builder.addSlot(RecipeIngredientRole.INPUT)
+                .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
-        OreVeinRecipeWidget.getRawMaterialList(ore).forEach(stack -> builder.addSlot(RecipeIngredientRole.OUTPUT)
-                .addIngredient(VanillaTypes.ITEM_STACK, stack));
+        var outputs = OreVeinRecipeWidget.getRawMaterialList(ore).stream()
+                .filter(stack -> !stack.isEmpty()).toList();
+        for (int index = 0; index < outputs.size(); index++) {
+            int x = 4 + (index % COLUMNS) * SLOT_SIZE;
+            int y = 4 + (index / COLUMNS) * SLOT_SIZE;
+            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
+                    .addIngredient(VanillaTypes.ITEM_STACK, outputs.get(index));
+        }
     }
 }
