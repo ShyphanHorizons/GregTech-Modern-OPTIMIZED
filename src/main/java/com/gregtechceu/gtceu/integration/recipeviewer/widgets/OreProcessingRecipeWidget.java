@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList;
 
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -29,9 +30,9 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         setRecipe(recipe);
     }
 
-    private static List<ItemStack> flattenItems(GTOreByProduct recipe) {
+    private static List<ItemStack> flattenItems(List<ItemEntryList> itemInputs) {
         List<ItemStack> result = new ArrayList<>();
-        recipe.getItemInputs().forEach(list -> {
+        itemInputs.forEach(list -> {
             if (list != null && !list.isEmpty()) {
                 for (ItemStack stack : list.getStacks()) {
                     if (stack != null && !stack.isEmpty()) result.add(stack);
