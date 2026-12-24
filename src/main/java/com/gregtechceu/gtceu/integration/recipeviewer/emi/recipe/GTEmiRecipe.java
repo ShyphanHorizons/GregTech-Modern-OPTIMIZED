@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 
 import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -42,10 +43,14 @@ public class GTEmiRecipe implements EmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         var layout = recipe.recipeType.getUiLayout();
-        var itemInputs = recipe.getInputContents(ItemRecipeCapability.CAP);
-        var fluidInputs = recipe.getInputContents(FluidRecipeCapability.CAP);
-        var itemOutputs = recipe.getOutputContents(ItemRecipeCapability.CAP);
-        var fluidOutputs = recipe.getOutputContents(FluidRecipeCapability.CAP);
+        var itemInputs = all(recipe.getInputContents(ItemRecipeCapability.CAP),
+                recipe.getTickInputContents(ItemRecipeCapability.CAP));
+        var fluidInputs = all(recipe.getInputContents(FluidRecipeCapability.CAP),
+                recipe.getTickInputContents(FluidRecipeCapability.CAP));
+        var itemOutputs = all(recipe.getOutputContents(ItemRecipeCapability.CAP),
+                recipe.getTickOutputContents(ItemRecipeCapability.CAP));
+        var fluidOutputs = all(recipe.getOutputContents(FluidRecipeCapability.CAP),
+                recipe.getTickOutputContents(FluidRecipeCapability.CAP));
         for (int i = 0; i < itemInputs.size(); i++) {
             var content = itemInputs.get(i);
             var stacks = ItemRecipeCapability.CAP.of(content.content()).getItems();
@@ -90,6 +95,13 @@ public class GTEmiRecipe implements EmiRecipe {
         widgets.addFillingArrow(layout.getOutputStartX() - 30, layout.getRecipeViewerProgressY(), recipe.duration);
     }
 
+    private static List<Content> all(List<Content> normal, List<Content> tick) {
+        List<Content> result = new ObjectArrayList<>(normal.size() + tick.size());
+        result.addAll(normal);
+        result.addAll(tick);
+        return result;
+    }
+
     @Override
     public EmiRecipeCategory getCategory() {
         return category;
@@ -99,17 +111,19 @@ public class GTEmiRecipe implements EmiRecipe {
     public List<EmiIngredient> getInputs() {
         List<EmiIngredient> ingredients = new ObjectArrayList<>();
 
-        var items = recipe.getInputContents(ItemRecipeCapability.CAP);
-        var fluids = recipe.getInputContents(FluidRecipeCapability.CAP);
+        var items = all(recipe.getInputContents(ItemRecipeCapability.CAP),
+                recipe.getTickInputContents(ItemRecipeCapability.CAP));
+        var fluids = all(recipe.getInputContents(FluidRecipeCapability.CAP),
+                recipe.getTickInputContents(FluidRecipeCapability.CAP));
 
         for (var itemContent : items) {
             float chance = (float) itemContent.chance() / itemContent.maxChance();
 
             var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            for (var stack : mapped) {
-                ingredients.add(EmiIngredient.of(List.of(EmiStack.of(stack).setChance(chance))));
-            }
+            var alternatives = mapped.stream()
+                    .map(stack -> EmiStack.of(stack).setChance(chance)).toList();
+            ingredients.add(EmiIngredient.of(alternatives));
         }
 
         for (var fluidContent : fluids) {
@@ -129,8 +143,10 @@ public class GTEmiRecipe implements EmiRecipe {
     public List<EmiStack> getOutputs() {
         List<EmiStack> outputs = new ObjectArrayList<>();
 
-        var items = recipe.getOutputContents(ItemRecipeCapability.CAP);
-        var fluids = recipe.getOutputContents(FluidRecipeCapability.CAP);
+        var items = all(recipe.getOutputContents(ItemRecipeCapability.CAP),
+                recipe.getTickOutputContents(ItemRecipeCapability.CAP));
+        var fluids = all(recipe.getOutputContents(FluidRecipeCapability.CAP),
+                recipe.getTickOutputContents(FluidRecipeCapability.CAP));
 
         for (var itemContent : items) {
             float chance = (float) itemContent.chance() / itemContent.maxChance();
