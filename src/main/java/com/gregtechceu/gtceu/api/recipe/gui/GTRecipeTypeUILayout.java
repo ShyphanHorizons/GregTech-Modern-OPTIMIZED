@@ -235,6 +235,10 @@ public final class GTRecipeTypeUILayout {
         return new Size(Math.max(original.width, 150), original.height + propertyHeight);
     }
 
+    public int getRecipeViewerProgressY() {
+        return createEditableUITemplate(false, false).createDefault().getSize().height / 2 - 10;
+    }
+
     public int getOutputStartX() {
         Size input = getInventoryGroupSize(IO.IN);
         Size output = getInventoryGroupSize(IO.OUT);
