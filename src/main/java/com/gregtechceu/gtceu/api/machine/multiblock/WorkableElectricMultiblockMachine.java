@@ -86,10 +86,14 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 180, 44);
-        group.addWidget(new LabelWidget(4, 4, () -> "Energy tier: " + getTier()));
-        group.addWidget(new LabelWidget(4, 18, () -> "Maximum EU/t: " + getMaxVoltage()));
+        WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
         group.addWidget(super.createUIWidget());
+        group.addWidget(new LabelWidget(104, 4, () -> "Structure: " + (isFormed() ? "Formed" : "Incomplete")));
+        group.addWidget(new LabelWidget(104, 18, () -> "Recipe: " + getRecipeLogic().getStatus().name()));
+        group.addWidget(new LabelWidget(104, 32,
+                () -> "Progress: " + getProgress() + "/" + getMaxProgress()));
+        group.addWidget(new LabelWidget(104, 46, () -> "Energy tier: " + getTier()));
+        group.addWidget(new LabelWidget(104, 60, () -> "Maximum EU/t: " + getMaxVoltage()));
         return group;
     }
 
