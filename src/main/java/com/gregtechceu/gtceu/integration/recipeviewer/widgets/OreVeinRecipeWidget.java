@@ -45,7 +45,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
-        super(0, 0, WIDTH, oreHeight(oreDefinition));
+        super(0, 0, WIDTH, getOreHeight(oreDefinition));
         int y = addLine(4, "Ore vein: " + getOreName(oreDefinition));
         y = addLine(y, "Weight: " + oreDefinition.weight());
         y = addLine(y, "Height: " + range(oreDefinition));
@@ -56,7 +56,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
-        super(0, 0, WIDTH, bedrockOreHeight(bedrockOre));
+        super(0, 0, WIDTH, getBedrockOreHeight(bedrockOre));
         int y = addLine(4, "Bedrock ore: " + getBedrockOreName(bedrockOre));
         y = addLine(y, "Weight: " + bedrockOre.weight());
         y = addLine(y, "Yield: " + veinYield(bedrockOre));
@@ -68,12 +68,12 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         addDimensionIcons(y + 2, bedrockOre.dimensionFilter());
     }
 
-    private static int oreHeight(GTOreDefinition definition) {
+    public static int getOreHeight(GTOreDefinition definition) {
         return 68 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
                 iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
     }
 
-    private static int bedrockOreHeight(BedrockOreDefinition definition) {
+    public static int getBedrockOreHeight(BedrockOreDefinition definition) {
         return 80 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
                 iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
     }
@@ -92,22 +92,23 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private int addItemIcons(int y, List<ItemStack> stacks, List<Integer> chances) {
-        int index = 0;
-        for (ItemStack stack : stacks) {
-            if (stack.isEmpty()) continue;
-            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
-            int rowY = y + (index / ICON_COLUMNS) * ICON_STEP;
+        int visibleIndex = 0;
+        for (int sourceIndex = 0; sourceIndex < stacks.size(); sourceIndex++) {
+            ItemStack stack = stacks.get(sourceIndex);
+            if (stack == null || stack.isEmpty()) continue;
+            int x = 4 + (visibleIndex % ICON_COLUMNS) * ICON_STEP;
+            int rowY = y + (visibleIndex / ICON_COLUMNS) * ICON_STEP;
             ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE, new ItemStackTexture(stack));
-            if (index < chances.size()) {
+            if (sourceIndex < chances.size()) {
                 icon.setHoverTooltips(Component.translatable(
-                        "recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(index)));
+                        "recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(sourceIndex)));
             } else {
                 icon.setHoverTooltips(stack.getHoverName());
             }
             addWidget(icon);
-            index++;
+            visibleIndex++;
         }
-        return y + iconRows(index) * ICON_STEP;
+        return y + iconRows(visibleIndex) * ICON_STEP;
     }
 
     private void addDimensionIcons(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
