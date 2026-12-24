@@ -5,8 +5,8 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -20,10 +20,10 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import java.util.List;
 
 public class EquipmentFoundryJeiCategory
-        extends GTJeiSimpleCategory<RecipeHolder<EquipmentFoundryRecipe>> {
+        extends GTJeiSimpleCategory<EquipmentFoundryRecipe> {
 
-    public static final RecipeType<RecipeHolder<EquipmentFoundryRecipe>> RECIPE_TYPE =
-            new RecipeType<>(GTCEu.id("equipment_foundry"), (Class) RecipeHolder.class);
+    public static final RecipeType<EquipmentFoundryRecipe> RECIPE_TYPE =
+            new RecipeType<>(GTCEu.id("equipment_foundry"), EquipmentFoundryRecipe.class);
 
     private static final int SLOT_SIZE = 18;
     private static final int MODULE_COLUMNS = 7;
@@ -34,8 +34,9 @@ public class EquipmentFoundryJeiCategory
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(RECIPE_TYPE, registration.getRecipeManager()
-                .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get()));
+        registration.addRecipes(RECIPE_TYPE, Minecraft.getInstance().level.getRecipeManager()
+                .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get()).stream()
+                .map(holder -> holder.value()).toList());
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
@@ -43,9 +44,7 @@ public class EquipmentFoundryJeiCategory
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<EquipmentFoundryRecipe> holder,
-                          IFocusGroup focuses) {
-        EquipmentFoundryRecipe recipe = holder.value();
+    public void setRecipe(IRecipeLayoutBuilder builder, EquipmentFoundryRecipe recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, 4, 4)
                 .addIngredients(recipe.getEquipment());
         builder.addSlot(RecipeIngredientRole.OUTPUT, 4, 40)
