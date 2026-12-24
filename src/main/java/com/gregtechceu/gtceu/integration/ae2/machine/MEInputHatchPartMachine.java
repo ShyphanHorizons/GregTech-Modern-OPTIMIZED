@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.ae2.machine;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
@@ -115,9 +116,22 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
-        group.addWidget(new LabelWidget(6, 8, () -> "ME network: " + (isOnline() ? "online" : "offline")));
-        group.addWidget(new LabelWidget(6, 24, "Input configuration can also be copied with a data stick."));
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        group.addWidget(new LabelWidget(6, 4, () -> "ME network: " + (isOnline() ? "online" : "offline")));
+        group.addWidget(new LabelWidget(6, 18, "Configured fluid imports / available stock"));
+        for (int i = 0; i < aeFluidHandler.getTanks(); i++) {
+            int x = 4 + (i % 8) * 18;
+            int y = 34 + (i / 8) * 18;
+            group.addWidget(new TankWidget(aeFluidHandler, i, x, y, false, true));
+        }
+        group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
+        if (circuitSlot.isEnabled()) {
+            group.addWidget(new LabelWidget(112, 82, "Circuit"));
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(
+                    circuitSlot.storage, 0, 148, 78, true, true)
+                    .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                            com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT)));
+        }
         return group;
     }
 
