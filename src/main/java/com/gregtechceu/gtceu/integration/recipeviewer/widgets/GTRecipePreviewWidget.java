@@ -26,6 +26,7 @@ import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.utils.Position;
 import com.lowdragmc.lowdraglib.utils.Size;
 import org.lwjgl.glfw.GLFW;
@@ -215,6 +216,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             slot.setHandlerSlot(handler, 0)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
+                    .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
+                    .setRecipeViewerIngredients(stacks)
                     .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
         }
     }
@@ -225,9 +228,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int index = WidgetUtils.widgetIdIndex(widget);
             if (index < 0 || index >= contents.size()) continue;
             var fluids = FluidRecipeCapability.CAP.of(contents.get(index).content()).getFluids();
-            if (fluids.length > 0 && !fluids[0].isEmpty()) {
-                tank.setFluid(fluids[0].copy());
-            }
+            tank.setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
+                    .setRecipeViewerFluids(fluids);
         }
     }
 }
