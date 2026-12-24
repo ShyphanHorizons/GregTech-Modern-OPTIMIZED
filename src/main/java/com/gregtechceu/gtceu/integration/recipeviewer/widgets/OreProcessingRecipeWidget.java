@@ -16,7 +16,8 @@ import java.util.List;
 public class OreProcessingRecipeWidget extends WidgetGroup {
 
     private static final int WIDTH = 176;
-    private static final int COLUMNS = 3;
+    private static final int INPUT_COLUMNS = 2;
+    private static final int OUTPUT_COLUMNS = 3;
     private static final int STEP = 24;
 
     public OreProcessingRecipeWidget(Material material) {
@@ -41,15 +42,16 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
     }
 
     private static int calculateHeight(GTOreByProduct recipe) {
-        int inputRows = rows(flattenItems(recipe).size());
-        int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size());
+        int inputRows = rows(flattenItems(recipe).size(), INPUT_COLUMNS);
+        int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size(),
+                OUTPUT_COLUMNS);
         int fluidRows = rows(recipe.getFluidInputs().stream()
-                .mapToInt(list -> list == null || list.isEmpty() ? 0 : list.getStacks().size()).sum());
+                .mapToInt(list -> list == null || list.isEmpty() ? 0 : list.getStacks().size()).sum(), 1);
         return Math.max(100, 38 + Math.max(Math.max(inputRows, outputRows), fluidRows) * STEP);
     }
 
-    private static int rows(int count) {
-        return Math.max(1, (count + COLUMNS - 1) / COLUMNS);
+    private static int rows(int count, int columns) {
+        return Math.max(1, (count + columns - 1) / columns);
     }
 
     public void setRecipe(GTOreByProduct recipe) {
@@ -59,8 +61,8 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
 
         addWidget(new LabelWidget(4, 20, "Item inputs"));
         for (int index = 0; index < inputs.size(); index++) {
-            int x = 4 + (index % COLUMNS) * STEP;
-            int y = 34 + (index / COLUMNS) * STEP;
+            int x = 4 + (index % INPUT_COLUMNS) * STEP;
+            int y = 34 + (index / INPUT_COLUMNS) * STEP;
             addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(inputs.get(index))));
         }
 
@@ -80,8 +82,8 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
 
         addWidget(new LabelWidget(112, 20, "Outputs"));
         for (int index = 0; index < outputs.size(); index++) {
-            int x = 112 + (index % COLUMNS) * STEP;
-            int y = 34 + (index / COLUMNS) * STEP;
+            int x = 112 + (index % OUTPUT_COLUMNS) * STEP;
+            int y = 34 + (index / OUTPUT_COLUMNS) * STEP;
             addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(outputs.get(index))));
         }
     }
