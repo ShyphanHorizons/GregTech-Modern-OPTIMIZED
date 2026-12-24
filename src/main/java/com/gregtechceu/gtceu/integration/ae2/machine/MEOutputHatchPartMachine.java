@@ -86,7 +86,9 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
     public Widget createUIWidget() {
         WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
         group.addWidget(new LabelWidget(6, 8, () -> "ME network: " + (isOnline() ? "online" : "offline")));
-        group.addWidget(new LabelWidget(6, 24, "Buffered contents are automatically sent to ME storage."));
+        group.addWidget(new LabelWidget(6, 24,
+                () -> "Buffered fluid types: " + internalBuffer.storage.size()));
+        group.addWidget(new LabelWidget(6, 38, "Contents are exported automatically when connected."));
         return group;
     }
 
