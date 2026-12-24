@@ -176,7 +176,19 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         ConfiguratorParser.createConfigurators(father, new HashMap<>(), getClass(), this);
     }
 
+    private List<ItemStack> recipeViewerIngredients;
+
+    /** Supplies every alternative ingredient to JEI instead of the animated preview stack. */
+    public SlotWidget setRecipeViewerIngredients(List<ItemStack> ingredients) {
+        this.recipeViewerIngredients = ingredients.stream().filter(stack -> !stack.isEmpty())
+                .map(ItemStack::copy).toList();
+        return this;
+    }
+
     private Object convertIngredient(ItemStack itemStack) {
+        if (recipeViewerIngredients != null && GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
+            return JEICallWrapper.getJEIStackClickable(itemStack, getPosition(), getSize());
+        }
         if (GTCEu.Mods.isEMILoaded()) {
             return EMICallWrapper.getEMIIngredient(itemStack, getXEIChance());
         } else if (GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
@@ -199,6 +211,14 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
 
     @Override
     public List<Object> getXEIIngredients() {
+        if (recipeViewerIngredients != null && GTCEu.Mods.isJEILoaded()) {
+            List<Object> ingredients = new java.util.ArrayList<>();
+            for (ItemStack stack : recipeViewerIngredients) {
+                Object ingredient = JEICallWrapper.getJEIStackClickable(stack, getPosition(), getSize());
+                if (ingredient != null) ingredients.add(ingredient);
+            }
+            return ingredients;
+        }
         if (slotReference == null || slotReference.getItem().isEmpty()) return Collections.emptyList();
         var handler = getHandler();
         if (handler == null) return Collections.emptyList();
