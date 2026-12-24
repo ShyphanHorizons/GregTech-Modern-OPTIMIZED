@@ -100,6 +100,7 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
     protected float XEIChance = 1f;
     protected FluidStack lastFluidInTank;
     protected int lastTankCapacity;
+    private List<FluidStack> recipeViewerFluids;
     @Setter
     protected Runnable changeListener;
     @Setter
@@ -202,7 +203,19 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
         return this;
     }
 
+    /** Sets the displayed recipe fluid and retains all alternatives for JEI slot registration. */
+    public TankWidget setRecipeViewerFluids(FluidStack[] fluids) {
+        this.recipeViewerFluids = java.util.Arrays.stream(fluids)
+                .filter(fluid -> !fluid.isEmpty()).map(FluidStack::copy).toList();
+        this.lastFluidInTank = recipeViewerFluids.isEmpty() ? FluidStack.EMPTY : recipeViewerFluids.get(0).copy();
+        this.lastTankCapacity = this.lastFluidInTank.getAmount();
+        return this;
+    }
+
     private Object convertIngredient(FluidStack fluidStack) {
+        if (recipeViewerFluids != null && GTCEu.Mods.isJEILoaded() && !fluidStack.isEmpty()) {
+            return JEICallWrapper.getJEIFluidClickable(fluidStack, getPosition(), getSize());
+        }
         if (GTCEu.Mods.isEMILoaded()) {
             return EMICallWrapper.getEMIIngredient(fluidStack, getXEIChance());
         } else if (GTCEu.Mods.isJEILoaded() && !fluidStack.isEmpty()) {
@@ -224,6 +237,14 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
 
     @Override
     public List<Object> getXEIIngredients() {
+        if (recipeViewerFluids != null && GTCEu.Mods.isJEILoaded()) {
+            List<Object> ingredients = new ArrayList<>();
+            for (FluidStack fluid : recipeViewerFluids) {
+                Object ingredient = JEICallWrapper.getJEIFluidClickable(fluid, getPosition(), getSize());
+                if (ingredient != null) ingredients.add(ingredient);
+            }
+            return ingredients;
+        }
         if (lastFluidInTank == null || lastFluidInTank.isEmpty()) return Collections.emptyList();
 
         return List.of(convertIngredient(lastFluidInTank));
