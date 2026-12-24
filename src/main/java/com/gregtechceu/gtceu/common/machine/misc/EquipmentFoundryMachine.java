@@ -18,6 +18,13 @@ import org.jetbrains.annotations.Nullable;
 
 public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMachine {
 
+    private static final int UI_WIDTH = 176;
+    private static final int UI_HEIGHT = 132;
+    private static final int MODULE_COLUMNS = 5;
+    private static final int MODULE_SLOT_X = 38;
+    private static final int MODULE_SLOT_Y = 24;
+    private static final int MODULE_SLOT_STEP = 26;
+
     @SaveField
     private final CustomItemStackHandler equipmentSlot;
     @SaveField
@@ -39,8 +46,7 @@ public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMach
             }
         };
 
-        this.equipmentSlot.setFilter(
-                stack -> GTCapabilityHelper.getModularItem(stack) != null);
+        this.equipmentSlot.setFilter(stack -> GTCapabilityHelper.getModularItem(stack) != null);
 
         this.moduleSlots = new CustomItemStackHandler(IModularItem.MAX_MODULE_SLOTS) {
 
@@ -64,24 +70,32 @@ public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMach
     }
 
     public boolean isModuleValid(int slot, ItemStack stack) {
-        if (this.getLevel() == null) {
+        if (this.getLevel() == null || stack.isEmpty()) {
+            return false;
+        }
+
+        ItemStack equipment = equipmentSlot.getStackInSlot(0);
+        if (equipment.isEmpty()) {
             return false;
         }
 
         return getLevel().getRecipeManager()
                 .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())
-                .stream().anyMatch(recipe -> recipe.value().matches(equipmentSlot.getStackInSlot(0), stack, slot));
+                .stream().anyMatch(recipe -> recipe.value().matches(equipment, stack, slot));
     }
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 92);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Equipment foundry"));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, UI_WIDTH, UI_HEIGHT);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Equipment Foundry"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 20, "Equipment"));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(equipmentSlot, 0, 4, 38)
                 .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(38, 4, "Module slots"));
         for (int i = 0; i < moduleSlots.getSlots(); i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(moduleSlots, i,
-                    36 + (i % 5) * 26, 18 + (i / 5) * 26)
+            int x = MODULE_SLOT_X + (i % MODULE_COLUMNS) * MODULE_SLOT_STEP;
+            int y = MODULE_SLOT_Y + (i / MODULE_COLUMNS) * MODULE_SLOT_STEP;
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(moduleSlots, i, x, y)
                     .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
         }
         return group;
