@@ -13,8 +13,8 @@ import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -194,6 +194,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             if (index < 0 || index >= contents.size()) continue;
             var stacks = ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems();
             ItemStackHandler handler = new ItemStackHandler(1) {
+
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
                     if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
