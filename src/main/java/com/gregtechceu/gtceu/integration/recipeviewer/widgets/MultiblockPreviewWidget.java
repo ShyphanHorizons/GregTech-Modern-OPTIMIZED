@@ -47,8 +47,8 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         float previewRange = structureExtent * 0.6f;
 
         SceneWidget scene = new SceneWidget(0, 20, width, Math.max(40, height - 20), world);
-        scene.useOrtho(true).setOrthoRange(previewRange).setScalable(false).setDraggable(false)
-                .setRenderFacing(false).setRenderSelect(false);
+        scene.useOrtho(true).setOrthoRange(previewRange).setScalable(true).setDraggable(true)
+                .setRenderFacing(false).setRenderSelect(true);
         addWidget(scene);
         scene.setRenderedCore(structure.isEmpty() ? List.of(BlockPos.ZERO) : List.copyOf(structure.keySet()), null);
     }
