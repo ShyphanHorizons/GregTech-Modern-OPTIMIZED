@@ -108,14 +108,35 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
         }
 
         Widget progress = findWidget(recipeWidget, "progress");
-        int progressX = progress == null ? layout.getOutputStartX() - 30 : progress.getPosition().x;
-        int progressY = progress == null ? layout.getRecipeViewerProgressY() : progress.getPosition().y;
+        Position progressPosition = progress == null ? null : absolutePosition(recipeWidget, progress);
+        int progressX = progressPosition == null ? layout.getOutputStartX() - 30 : progressPosition.x;
+        int progressY = progressPosition == null ? layout.getRecipeViewerProgressY() : progressPosition.y;
         widgets.addFillingArrow(progressX, progressY, recipe.duration);
     }
 
+    /**
+     * EMI positions ingredient overlays in recipe-root coordinates. LDLib stores each
+     * widget's position relative to its immediate parent, so nested recipe slots must
+     * accumulate every ancestor offset before being passed to EMI.
+     */
     private static Position slotPosition(WidgetGroup root, String id, Position fallback) {
         Widget widget = findWidget(root, id);
-        return widget == null ? fallback : widget.getPosition();
+        return widget == null ? fallback : absolutePosition(root, widget);
+    }
+
+    private static Position absolutePosition(WidgetGroup root, Widget widget) {
+        int x = 0;
+        int y = 0;
+        Widget current = widget;
+        while (current != null && current != root) {
+            Position position = current.getPosition();
+            x += position.x;
+            y += position.y;
+            current = current.getParent();
+        }
+        // A widget not attached to this recipe tree should never happen; preserve its
+        // own position rather than silently placing it at (0, 0).
+        return current == root ? new Position(x, y) : widget.getPosition();
     }
 
     private static Widget findWidget(WidgetGroup root, String id) {
