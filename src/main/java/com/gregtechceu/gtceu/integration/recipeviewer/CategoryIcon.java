@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Either;
 import dev.emi.emi.api.render.EmiRenderable;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiStack;
+import mezz.jei.api.gui.drawable.IDrawable;
 import org.jetbrains.annotations.Nullable;
 
 // Generic recipe viewer category icon
