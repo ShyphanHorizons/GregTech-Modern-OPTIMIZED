@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWidget;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWidget;
 
 import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import com.lowdragmc.lowdraglib.emi.ModularForegroundRenderWidget;
