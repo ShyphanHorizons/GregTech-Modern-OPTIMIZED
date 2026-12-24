@@ -4,11 +4,13 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.EquipmentFoundryRecipeWidget;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -17,7 +19,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GTModuleEMIRecipe extends GTEmiSimpleRecipe {
+public class GTModuleEMIRecipe extends ModularEmiRecipe<EquipmentFoundryRecipeWidget> {
 
     public static final EmiRecipeCategory CATEGORY = new EmiRecipeCategory(
             GTCEu.id("equipment_foundry"), EmiStack.of(GTMachines.EQUIPMENT_FOUNDRY.asStack()));
@@ -26,6 +28,7 @@ public class GTModuleEMIRecipe extends GTEmiSimpleRecipe {
     private final EquipmentFoundryRecipe recipe;
 
     public GTModuleEMIRecipe(RecipeHolder<EquipmentFoundryRecipe> holder) {
+        super(() -> new EquipmentFoundryRecipeWidget(holder.value()));
         this.holder = holder;
         this.recipe = holder.value();
     }
@@ -61,12 +64,12 @@ public class GTModuleEMIRecipe extends GTEmiSimpleRecipe {
 
     @Override
     public int getDisplayWidth() {
-        return 176;
+        return 180;
     }
 
     @Override
     public int getDisplayHeight() {
-        return 180;
+        return 220;
     }
 
     public static void addRecipes(EmiRegistry registry) {
