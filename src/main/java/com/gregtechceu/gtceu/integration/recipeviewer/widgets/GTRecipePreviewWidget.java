@@ -49,10 +49,17 @@ public class GTRecipePreviewWidget extends WidgetGroup {
     private LabelWidget tierLabel;
 
     public GTRecipePreviewWidget(GTRecipe recipe) {
-        this(recipe, recipe.recipeType.getUiLayout());
+        this(recipe, true);
     }
 
-    private GTRecipePreviewWidget(GTRecipe recipe, GTRecipeTypeUILayout layout) {
+    /**
+     * @param bindIngredients false when EMI supplies its own ingredient overlay widgets.
+     */
+    public GTRecipePreviewWidget(GTRecipe recipe, boolean bindIngredients) {
+        this(recipe, recipe.recipeType.getUiLayout(), bindIngredients);
+    }
+
+    private GTRecipePreviewWidget(GTRecipe recipe, GTRecipeTypeUILayout layout, boolean bindIngredients) {
         super(0, 0, layout.getRecipeViewerSize().width, layout.getRecipeViewerSize().height);
         this.recipe = recipe;
         this.minTier = RecipeHelper.getRecipeEUtTier(recipe);
