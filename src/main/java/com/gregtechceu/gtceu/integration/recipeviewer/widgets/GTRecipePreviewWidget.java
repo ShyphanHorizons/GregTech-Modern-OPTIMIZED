@@ -114,11 +114,11 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int tierX = Math.max(4, getSize().width - 26);
             int tierY = Math.max(4, getSize().height - 10);
             tierLabel = new LabelWidget(tierX, tierY, GTValues.VNF[tier]).setTextColor(-1);
-            addWidget(tierLabel);
             addWidget(new ButtonWidget(tierX, tierY, tierLabel.getSizeWidth(), tierLabel.getSizeHeight(),
                     click -> changeTier(click.button, click.isShiftClick))
                     .setHoverTooltips(Component.literal(
                             "Left click: higher tier; right click: lower tier; middle click: reset. Shift: perfect overclock.")));
+            addWidget(tierLabel);
         }
     }
 
