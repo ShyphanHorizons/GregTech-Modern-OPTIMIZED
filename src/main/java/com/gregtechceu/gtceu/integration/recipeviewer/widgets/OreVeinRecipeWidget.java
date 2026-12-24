@@ -12,11 +12,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
@@ -85,22 +87,35 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         }
     }
 
-    @SuppressWarnings("all")
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
-        int minHeight = 0, maxHeight = 0;
+        var level = Minecraft.getInstance().level;
+        if (level == null) return "Unavailable";
+
+        WorldGenerationContext context = new WorldGenerationContext(
+                level.getChunkSource().getGenerator(), level);
         if (height instanceof UniformHeight uniform) {
-            minHeight = uniform.minInclusive.resolveY(null);
-            maxHeight = uniform.maxInclusive.resolveY(null);
+            int minHeight = uniform.minInclusive.resolveY(context);
+            int maxHeight = uniform.maxInclusive.resolveY(context);
+            return String.format("%d - %d", minHeight, maxHeight);
         }
-        return String.format("%d - %d", minHeight, maxHeight);
+
+        RandomSource random = RandomSource.create(0x47544345554cL);
+        int minHeight = Integer.MAX_VALUE;
+        int maxHeight = Integer.MIN_VALUE;
+        for (int sample = 0; sample < 1024; sample++) {
+            int value = height.sample(random, context);
+            minHeight = Math.min(minHeight, value);
+            maxHeight = Math.max(maxHeight, value);
+        }
+        return String.format("~%d - %d", minHeight, maxHeight);
     }
 
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {
         return oreDefinition.veinGenerator().getAllEntries().stream()
                 .flatMap(entry -> entry.map(state -> Stream.of(state.getBlock().asItem().getDefaultInstance()),
                         material -> {
-                            Set<ItemStack> ores = new HashSet<>();
+                            Set<ItemStack> ores = new LinkedHashSet<>();
                             ores.add(ChemicalHelper.get(TagPrefix.rawOre, material));
                             for (TagPrefix prefix : TagPrefix.ORES.keySet()) {
                                 ores.add(ChemicalHelper.get(prefix, material));
