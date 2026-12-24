@@ -69,7 +69,7 @@ public class GTRecipeTypes {
     //////////////////////////////////////
     public static final GTRecipeTypeEntry STEAM_BOILER_RECIPES = REGISTRATE.recipeType("steam_boiler", STEAM)
             .setMaxIOSize(1, 0, 1, 1)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(false)))
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(true), com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP))
             .onRecipeBuild((builder, provider) -> {
                 // all LBB recipes' duration is 1/4 the small boiler recipe's duration
                 int duration = builder.duration / 4;
@@ -388,7 +388,7 @@ public class GTRecipeTypes {
     public static final GTRecipeTypeEntry FORGE_HAMMER_RECIPES = REGISTRATE.recipeType("forge_hammer", ELECTRIC)
             .setMaxIOSize(1, 1, 0, 0)
             .setEUIO(IO.IN)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_HAMMER)
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_HAMMER, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.UP_TO_DOWN)
                     .setItemSlotOverlay(IO.IN, 0, GuiTextures.HAMMER_OVERLAY))
             .setIconSupplier(() -> GTMachines.FORGE_HAMMER[GTValues.LV].asStack())
             .setSound(GTSoundEntries.FORGE_HAMMER)
@@ -459,7 +459,7 @@ public class GTRecipeTypes {
     public static final GTRecipeTypeEntry SIFTER_RECIPES = REGISTRATE.recipeType("sifter", ELECTRIC)
             .setMaxIOSize(1, 6, 0, 0)
             .setEUIO(IO.IN)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_SIFT))
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_SIFT, com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.UP_TO_DOWN))
             .setSound(new ExistingSoundEntry(SoundEvents.SAND_PLACE, SoundSource.BLOCKS))
             .register();
 
