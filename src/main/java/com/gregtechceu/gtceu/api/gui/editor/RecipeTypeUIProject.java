@@ -116,9 +116,9 @@ public class RecipeTypeUIProject extends UIProject {
                 menu.remove("ldlib.gui.editor.menu.save");
                 menu.leaf(Icons.SAVE, "ldlib.gui.editor.menu.save", () -> {
                     var path = new File(LDLib.getLDLibDir(),
-                            "assets/%s/ui/recipe_type".formatted(recipeType.registryName.getNamespace()));
+                            "assets/%s/ui/recipe_type".formatted(recipeType.id.getNamespace()));
                     path.mkdirs();
-                    saveProject(Path.of(recipeType.registryName.getPath(), ".", this.getRegisterUI().name()));
+                    saveProject(Path.of(recipeType.id.getPath(), ".", this.getRegisterUI().name()));
                     recipeType.getUiLayout().reloadCustomUI();
                 });
             }
@@ -140,13 +140,13 @@ public class RecipeTypeUIProject extends UIProject {
                     }
                     m.leaf(icon, recipeType.getTranslationKey(), () -> {
                         root.clearAllWidgets();
-                        if (recipeType.getRecipeUI().hasCustomUI()) {
-                            var nbt = recipeType.getRecipeUI().getCustomUI();
+                        if (recipeType.getUiLayout().hasCustomUI()) {
+                            var nbt = recipeType.getUiLayout().getCustomUI();
                             IConfigurableWidget.deserializeNBT(root, nbt.getCompound("root"),
                                     Resources.fromNBT(nbt.getCompound("resources")), false,
                                     RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
                         } else {
-                            var widget = recipeType.getRecipeUI().createEditableUITemplate(false, false)
+                            var widget = recipeType.getUiLayout().createEditableUITemplate(false, false)
                                     .createDefault();
                             root.setSize(widget.getSize());
                             for (Widget children : widget.widgets) {
