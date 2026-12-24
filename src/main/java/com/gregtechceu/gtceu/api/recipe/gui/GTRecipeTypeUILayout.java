@@ -9,12 +9,12 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 
+import java.io.DataInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.io.DataInputStream;
-import java.io.InputStream;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -89,7 +89,7 @@ public final class GTRecipeTypeUILayout {
                 customUICache = new CompoundTag();
             } else {
                 try (InputStream input = resource.open();
-                     DataInputStream data = new DataInputStream(input)) {
+                        DataInputStream data = new DataInputStream(input)) {
                     customUICache = NbtIo.read(data, NbtAccounter.unlimitedHeap());
                 }
             }

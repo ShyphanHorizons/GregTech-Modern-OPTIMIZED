@@ -72,10 +72,10 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
 
     @Override
     public int getHeight() {
-        int inputs = category.getRecipeType().getMaxInputs(ItemRecipeCapability.CAP)
-                + category.getRecipeType().getMaxInputs(FluidRecipeCapability.CAP);
-        int outputs = category.getRecipeType().getMaxOutputs(ItemRecipeCapability.CAP)
-                + category.getRecipeType().getMaxOutputs(FluidRecipeCapability.CAP);
+        int inputs = category.getRecipeType().getMaxInputs(ItemRecipeCapability.CAP) +
+                category.getRecipeType().getMaxInputs(FluidRecipeCapability.CAP);
+        int outputs = category.getRecipeType().getMaxOutputs(ItemRecipeCapability.CAP) +
+                category.getRecipeType().getMaxOutputs(FluidRecipeCapability.CAP);
         int rows = Math.max(1, (Math.max(inputs, outputs) + GRID_COLUMNS - 1) / GRID_COLUMNS);
         return rows * SLOT_SIZE + SLOT_PADDING * 2;
     }
