@@ -27,6 +27,7 @@ import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.Position;
+import com.lowdragmc.lowdraglib.utils.Size;
 
 import java.io.DataInputStream;
 import java.io.InputStream;
@@ -186,6 +187,46 @@ public final class GTRecipeTypeUILayout {
             root.addWidget(tank);
             index++;
         }
+    }
+
+    /** Size of the legacy 7.0.2 recipe viewer layout. Each capability owns a
+     * separate three-column block, matching the machine recipe UI slot ordering. */
+    public Size getRecipeViewerSize() {
+        Size input = getInventoryGroupSize(IO.IN);
+        Size output = getInventoryGroupSize(IO.OUT);
+        int groupWidth = Math.max(input.width, output.width);
+        return new Size(groupWidth * 2 + 40, Math.max(input.height, output.height));
+    }
+
+    private Size getInventoryGroupSize(IO io) {
+        var slots = io == IO.IN ? recipeType.maxInputs : recipeType.maxOutputs;
+        int maxColumns = 0;
+        int totalRows = 0;
+        for (var entry : slots.object2IntEntrySet()) {
+            if (!entry.getKey().doRenderSlot) continue;
+            int count = entry.getIntValue();
+            maxColumns = Math.max(maxColumns, Math.min(count, 3));
+            totalRows += (count + 2) / 3;
+        }
+        return new Size(maxColumns * 18 + 8, totalRows * 18 + 8);
+    }
+
+    /** Position for a capability's indexed slot in the 7.0.2 three-column layout. */
+    public Position getSlotPosition(IO io, RecipeCapability<?> capability, int slotIndex) {
+        var slots = io == IO.IN ? recipeType.maxInputs : recipeType.maxOutputs;
+        int index = 0;
+        for (var entry : slots.object2IntEntrySet()) {
+            RecipeCapability<?> current = entry.getKey();
+            if (!current.doRenderSlot) continue;
+            int count = entry.getIntValue();
+            if (current == capability) {
+                int absolute = index + slotIndex;
+                return new Position((absolute % 3) * 18 + 4, (absolute / 3) * 18 + 4);
+            }
+            index += count;
+            index += (3 - (index % 3)) % 3;
+        }
+        return new Position(4, 4);
     }
 
     public CapabilityUIInfo capabilityInfo(RecipeCapability<?> capability) {
