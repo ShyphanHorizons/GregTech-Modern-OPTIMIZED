@@ -188,10 +188,14 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int index = WidgetUtils.widgetIdIndex(widget);
             if (index < 0 || index >= contents.size()) continue;
             var stacks = ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems();
-            ItemStackHandler handler = new ItemStackHandler(1);
-            if (stacks.length > 0 && !stacks[0].isEmpty()) {
-                handler.setStackInSlot(0, stacks[0].copy());
-            }
+            ItemStackHandler handler = new ItemStackHandler(1) {
+                @Override
+                public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
+                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                    return stacks[cycleIndex].copy();
+                }
+            };
             slot.setHandlerSlot(handler, 0)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
