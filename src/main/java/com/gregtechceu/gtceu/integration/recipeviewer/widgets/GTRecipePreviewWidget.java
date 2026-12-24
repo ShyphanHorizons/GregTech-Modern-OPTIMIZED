@@ -74,14 +74,16 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 progress -> progress.setProgressSupplier(ProgressWidget.JEIProgress));
         addWidget(recipeGroup);
 
-        bindItemSlots(recipeGroup, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
-                recipe.getTickInputContents(ItemRecipeCapability.CAP)));
-        bindItemSlots(recipeGroup, "item_out_", all(recipe.getOutputContents(ItemRecipeCapability.CAP),
-                recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
-        bindFluidSlots(recipeGroup, "fluid_in_", all(recipe.getInputContents(FluidRecipeCapability.CAP),
-                recipe.getTickInputContents(FluidRecipeCapability.CAP)));
-        bindFluidSlots(recipeGroup, "fluid_out_", all(recipe.getOutputContents(FluidRecipeCapability.CAP),
-                recipe.getTickOutputContents(FluidRecipeCapability.CAP)));
+        if (bindIngredients) {
+            bindItemSlots(recipeGroup, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
+                    recipe.getTickInputContents(ItemRecipeCapability.CAP)));
+            bindItemSlots(recipeGroup, "item_out_", all(recipe.getOutputContents(ItemRecipeCapability.CAP),
+                    recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
+            bindFluidSlots(recipeGroup, "fluid_in_", all(recipe.getInputContents(FluidRecipeCapability.CAP),
+                    recipe.getTickInputContents(FluidRecipeCapability.CAP)));
+            bindFluidSlots(recipeGroup, "fluid_out_", all(recipe.getOutputContents(FluidRecipeCapability.CAP),
+                    recipe.getTickOutputContents(FluidRecipeCapability.CAP)));
+        }
 
         int infoY = recipeGroup.getSize().height + 5;
         if (!recipe.data.getBoolean("hide_duration")) {
