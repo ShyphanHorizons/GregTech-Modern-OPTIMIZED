@@ -29,30 +29,44 @@ public class GTEmiRecipe implements EmiRecipe {
         return recipe.getId();
     }
 
+    // GregTech CEu 7.0.2 used two independently-sized slot groups with a central
+    // progress area. Keep that arrangement instead of stacking every output vertically.
+    private static final int SLOT_SIZE = 18;
+    private static final int SLOT_PADDING = 4;
+    private static final int GRID_COLUMNS = 3;
+    private static final int GRID_WIDTH = GRID_COLUMNS * SLOT_SIZE + SLOT_PADDING * 2;
+    private static final int CENTER_GAP = 40;
+
     @Override
     public int getDisplayWidth() {
-        return 176;
+        return GRID_WIDTH * 2 + CENTER_GAP;
     }
 
     @Override
     public int getDisplayHeight() {
-        return 166;
+        int rows = Math.max(rows(getInputs().size()), rows(getOutputs().size()));
+        return Math.max(26, rows * SLOT_SIZE + SLOT_PADDING * 2);
+    }
+
+    private static int rows(int slots) {
+        return Math.max(1, (slots + GRID_COLUMNS - 1) / GRID_COLUMNS);
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
         int inputIndex = 0;
         for (EmiIngredient ingredient : getInputs()) {
-            int x = 4 + (inputIndex % 3) * 18;
-            int y = 4 + (inputIndex / 3) * 18;
+            int x = SLOT_PADDING + (inputIndex % GRID_COLUMNS) * SLOT_SIZE;
+            int y = SLOT_PADDING + (inputIndex / GRID_COLUMNS) * SLOT_SIZE;
             widgets.addSlot(ingredient, x, y).drawBack(true);
             inputIndex++;
         }
 
         int outputIndex = 0;
+        int outputStartX = GRID_WIDTH + CENTER_GAP + SLOT_PADDING;
         for (EmiStack output : getOutputs()) {
-            int x = 154;
-            int y = 4 + outputIndex * 18;
+            int x = outputStartX + (outputIndex % GRID_COLUMNS) * SLOT_SIZE;
+            int y = SLOT_PADDING + (outputIndex / GRID_COLUMNS) * SLOT_SIZE;
             widgets.addSlot(EmiIngredient.of(List.of(output)), x, y).drawBack(true);
             outputIndex++;
         }
