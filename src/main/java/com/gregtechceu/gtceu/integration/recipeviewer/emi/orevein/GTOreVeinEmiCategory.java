@@ -4,14 +4,15 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -46,22 +47,33 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.ore_veins");
     }
 
-    public static class GTEmiOreVein extends GTEmiSimpleRecipe {
+    public static class GTEmiOreVein extends ModularEmiRecipe<OreVeinRecipeWidget> {
 
         private final Holder<GTOreDefinition> oreDefinition;
 
         public GTEmiOreVein(Holder<GTOreDefinition> oreDefinition) {
+            super(() -> new OreVeinRecipeWidget(oreDefinition.value()));
             this.oreDefinition = oreDefinition;
         }
 
         @Override
-        public net.minecraft.resources.ResourceLocation getId() {
+        public ResourceLocation getId() {
             return Objects.requireNonNull(oreDefinition.getKey()).location().withPrefix("/ore_vein_diagram/");
         }
 
         @Override
         public EmiRecipeCategory getCategory() {
             return CATEGORY;
+        }
+
+        @Override
+        public int getDisplayWidth() {
+            return OreVeinRecipeWidget.WIDTH;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 220;
         }
 
         @Override
