@@ -131,9 +131,9 @@ public class GTEmiRecipe implements EmiRecipe {
 
             var mapped = FluidRecipeCapability.CAP.of(fluidContent.content()).getFluids();
 
-            for (var stack : mapped) {
-                ingredients.add(EmiIngredient.of(List.of(NeoForgeEmiStack.of(stack).setChance(chance))));
-            }
+            var alternatives = java.util.Arrays.stream(mapped)
+                    .map(stack -> NeoForgeEmiStack.of(stack).setChance(chance)).toList();
+            ingredients.add(EmiIngredient.of(alternatives));
         }
 
         return ingredients;
