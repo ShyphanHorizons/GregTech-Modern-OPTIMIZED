@@ -134,12 +134,17 @@ public final class GTRecipeTypeUILayout {
         return new IEditableUI.Normal<>(() -> {
             if (!isSteam && hasCustomUI()) {
                 CompoundTag tag = getCustomUI();
-                WidgetGroup group = new WidgetGroup();
-                IConfigurableWidget.deserializeNBT(group, tag.getCompound("root"),
-                        Resources.fromNBT(tag.getCompound("resources")), false,
-                        RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-                group.setSelfPosition(new Position(0, 0));
-                return group;
+                try {
+                    WidgetGroup group = new WidgetGroup();
+                    IConfigurableWidget.deserializeNBT(group, tag.getCompound("root"),
+                            Resources.fromNBT(tag.getCompound("resources")), false,
+                            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                    group.setSelfPosition(new Position(0, 0));
+                    return group;
+                } catch (RuntimeException exception) {
+                    GTCEu.LOGGER.error("Failed to load legacy recipe UI for {}; using generated layout",
+                            recipeType.id, exception);
+                }
             }
             return createDefaultTemplate(isSteam, isHighPressure);
         }, (template, ignored) -> {});
