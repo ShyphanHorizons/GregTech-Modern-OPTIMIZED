@@ -39,7 +39,10 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
         this.category = category;
         var size = category.getRecipeType().getUiLayout().getRecipeViewerSize();
         this.background = helpers.getGuiHelper().createBlankDrawable(size.width, size.height);
-        this.icon = category.getIcon().getJeiDrawable(helpers);
+        this.icon = category.getIcon().getTexture().map(
+                location -> helpers.getGuiHelper().drawableBuilder(location, 0, 0, 16, 16)
+                        .setTextureSize(16, 16).build(),
+                helpers.getGuiHelper()::createDrawableItemStack);
     }
 
     @Override
