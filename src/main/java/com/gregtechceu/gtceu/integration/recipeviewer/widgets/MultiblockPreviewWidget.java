@@ -21,8 +21,10 @@ import java.util.Map;
 /**
  * Interactive multiblock structure preview shared by JEI and EMI.
  *
- * <p>The layer control filters the rendered core without rebuilding the dummy world,
- * so switching slices is cheap and does not leak block entities or world instances.</p>
+ * <p>
+ * The layer control filters the rendered core without rebuilding the dummy world,
+ * so switching slices is cheap and does not leak block entities or world instances.
+ * </p>
  */
 public class MultiblockPreviewWidget extends WidgetGroup {
 
