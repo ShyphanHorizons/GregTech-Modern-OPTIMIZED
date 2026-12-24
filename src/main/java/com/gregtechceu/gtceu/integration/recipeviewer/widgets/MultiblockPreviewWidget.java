@@ -22,8 +22,10 @@ import java.util.Map;
 /**
  * Interactive multiblock structure preview shared by JEI and EMI.
  *
- * <p>Layer filtering and alternative-block selection are backed by the same
- * structure helper used by the multiblock pattern, not a display-only mock.</p>
+ * <p>
+ * Layer filtering and alternative-block selection are backed by the same
+ * structure helper used by the multiblock pattern, not a display-only mock.
+ * </p>
  */
 public class MultiblockPreviewWidget extends WidgetGroup {
 

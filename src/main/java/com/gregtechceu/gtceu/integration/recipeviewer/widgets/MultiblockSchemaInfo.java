@@ -10,8 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,9 +19,11 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 /**
  * Recipe-viewer schema data generated from the machine's real multiblock pattern.
  *
- * <p>The mutable schema object retains slice dimensions and block preferences so
+ * <p>
+ * The mutable schema object retains slice dimensions and block preferences so
  * the preview can refresh the rendered structure when the user changes a layer,
- * orientation, flip state, or an alternative block.</p>
+ * orientation, flip state, or an alternative block.
+ * </p>
  */
 public final class MultiblockSchemaInfo {
 
