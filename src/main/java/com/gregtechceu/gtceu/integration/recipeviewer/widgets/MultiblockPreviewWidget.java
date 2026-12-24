@@ -43,6 +43,7 @@ public class MultiblockPreviewWidget extends WidgetGroup {
     private int selectedLayer = -1;
     private int selectedCandidate;
     private BlockPos selectedPos;
+    private String selectedBlockName = "Select a block to inspect";
 
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo,
                                    int width, int height, boolean terminal) {
@@ -55,6 +56,17 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         this.upFacing = Direction.UP;
 
         addWidget(new LabelWidget(4, 4, definition.asStack().getHoverName().getString()));
+        addWidget(new LabelWidget(4, 20, () -> selectedBlockName));
+
+        addWidget(new ButtonWidget(4, height - 36, 58, 14,
+                new TextTexture("Front: N").setSupplier(this::getFrontLabel).setWidth(58),
+                clickData -> cycleFrontFacing()));
+        addWidget(new ButtonWidget(66, height - 36, 58, 14,
+                new TextTexture("Up: Up").setSupplier(this::getUpLabel).setWidth(58),
+                clickData -> cycleUpFacing()));
+        addWidget(new ButtonWidget(128, height - 36, 64, 14,
+                new TextTexture("Flip: Off").setSupplier(this::getFlipLabel).setWidth(64),
+                clickData -> setFlipped(!this.flipped)));
         addWidget(new ButtonWidget(4, height - 18, width / 2 - 6, 14,
                 new TextTexture("Layer: All").setSupplier(this::getLayerLabel).setWidth(width / 2 - 6),
                 clickData -> cycleLayer()));
@@ -71,6 +83,34 @@ public class MultiblockPreviewWidget extends WidgetGroup {
 
     private String getCandidateLabel() {
         return candidates.isEmpty() ? "Alt: -" : "Alt: " + (selectedCandidate + 1) + "/" + candidates.size();
+    }
+
+    private String getFrontLabel() {
+        return "Front: " + frontFacing.getName().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private String getUpLabel() {
+        return "Up: " + upFacing.getName().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private String getFlipLabel() {
+        return flipped ? "Flip: On" : "Flip: Off";
+    }
+
+    private void cycleFrontFacing() {
+        Direction[] horizontal = { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST };
+        int current = 0;
+        for (int i = 0; i < horizontal.length; i++) {
+            if (horizontal[i] == frontFacing) {
+                current = i;
+                break;
+            }
+        }
+        setFrontFacing(horizontal[(current + 1) % horizontal.length]);
+    }
+
+    private void cycleUpFacing() {
+        setUpFacing(upFacing == Direction.UP ? Direction.DOWN : Direction.UP);
     }
 
     private void cycleLayer() {
@@ -90,6 +130,9 @@ public class MultiblockPreviewWidget extends WidgetGroup {
 
     private void onBlockSelected(BlockPos pos, Direction facing) {
         selectedPos = pos.immutable();
+        BlockInfo selectedInfo = structure.get(pos);
+        selectedBlockName = selectedInfo == null ? "Selected: " + pos.toShortString() :
+                selectedInfo.getBlockState().getBlock().getName().getString();
         MultiPredicate predicate = multiblockSchemaInfo.getPredicate(pos, frontFacing, upFacing, flipped);
         if (predicate == null) {
             candidates = List.of();
@@ -124,8 +167,8 @@ public class MultiblockPreviewWidget extends WidgetGroup {
         float structureExtent = Math.max(1.0f,
                 Math.max(worldSize.x, Math.max(worldSize.y, worldSize.z)));
         float previewRange = structureExtent * 0.6f;
-        int sceneHeight = Math.max(32, previewHeight - 42);
-        scene = new SceneWidget(0, 20, previewWidth, sceneHeight, world);
+        int sceneHeight = Math.max(32, previewHeight - 80);
+        scene = new SceneWidget(0, 36, previewWidth, sceneHeight, world);
         scene.useOrtho(true).setOrthoRange(previewRange).setScalable(true).setDraggable(true)
                 .setRenderFacing(true).setRenderSelect(true)
                 .setOnSelected(this::onBlockSelected);
