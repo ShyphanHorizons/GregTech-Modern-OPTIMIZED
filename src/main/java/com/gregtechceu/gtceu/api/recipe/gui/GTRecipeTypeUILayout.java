@@ -25,6 +25,7 @@ import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.texture.SteamTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.TankWidget;
@@ -49,6 +50,8 @@ public final class GTRecipeTypeUILayout {
 
     private final GTRecipeType recipeType;
     private final ProgressTexture progressBar;
+    private final SteamTexture steamProgressBar;
+    private final ProgressTexture.FillDirection steamMoveType;
     private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities;
     private final List<RecipeUIModifier> modifiers;
     private final ProgressWidgetSupplier progressWidgetSupplier;
@@ -59,6 +62,8 @@ public final class GTRecipeTypeUILayout {
         this.recipeType = builder.recipeType;
         this.progressBar = builder.progressBar == null ? asProgressTexture(GuiTextures.PROGRESS_BAR_ARROW,
                 ProgressTexture.FillDirection.LEFT_TO_RIGHT) : builder.progressBar;
+        this.steamProgressBar = builder.steamProgressBar;
+        this.steamMoveType = builder.steamMoveType;
         this.capabilities = builder.capabilities;
         this.modifiers = List.copyOf(builder.modifiers);
         this.progressWidgetSupplier = builder.progressWidgetSupplier;
@@ -175,8 +180,10 @@ public final class GTRecipeTypeUILayout {
         addDefaultSlots(root, false, steam, highPressure, (groupWidth - input.width) / 2, (groupHeight - input.height) / 2);
         addDefaultSlots(root, true, steam, highPressure,
                 groupWidth + 40 + (groupWidth - output.width) / 2, (groupHeight - output.height) / 2);
+        ProgressTexture activeProgressBar = steam && steamProgressBar != null ?
+                asProgressTexture(steamProgressBar.get(highPressure), steamMoveType) : progressBar;
         ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
-                groupWidth + 10, groupHeight / 2 - 10, 20, 20, progressBar);
+                groupWidth + 10, groupHeight / 2 - 10, 20, 20, activeProgressBar);
         progress.setId("progress");
         root.addWidget(progress);
         return root;
@@ -302,6 +309,8 @@ public final class GTRecipeTypeUILayout {
 
         private final GTRecipeType recipeType;
         private ProgressTexture progressBar;
+        private SteamTexture steamProgressBar;
+        private ProgressTexture.FillDirection steamMoveType = ProgressTexture.FillDirection.LEFT_TO_RIGHT;
         private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities = new java.util.HashMap<>();
         private final List<RecipeUIModifier> modifiers = new ArrayList<>();
         private ProgressWidgetSupplier progressWidgetSupplier;
@@ -321,6 +330,12 @@ public final class GTRecipeTypeUILayout {
 
         public Builder setProgressBar(IGuiTexture texture, ProgressTexture.FillDirection direction) {
             this.progressBar = asProgressTexture(texture, direction);
+            return this;
+        }
+
+        public Builder setSteamProgressBar(SteamTexture texture, ProgressTexture.FillDirection direction) {
+            this.steamProgressBar = texture;
+            this.steamMoveType = direction;
             return this;
         }
 
