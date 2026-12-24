@@ -11,14 +11,18 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 public class ProgrammedCircuitRecipeWidget extends WidgetGroup {
 
+    private static final int CIRCUT_COUNT = 33;
+    private static final int COLUMNS = 9;
+    private static final int SLOT_SIZE = 18;
+
     public ProgrammedCircuitRecipeWidget() {
-        super(0, 0, 150, 80);
-        ItemStackHandler circuits = new ItemStackHandler(32);
-        for (int i = 0; i < 32; i++) {
-            circuits.setStackInSlot(i, IntCircuitBehaviour.stack(i + 1));
-            int x = 4 + (i % 8) * 18;
-            int y = 4 + (i / 8) * 18;
-            addWidget(new SlotWidget(circuits, i, x, y, true, false)
+        super(0, 0, 4 + COLUMNS * SLOT_SIZE, 4 + 4 * SLOT_SIZE);
+        ItemStackHandler circuits = new ItemStackHandler(CIRCUT_COUNT);
+        for (int circuit = 0; circuit < CIRCUT_COUNT; circuit++) {
+            circuits.setStackInSlot(circuit, IntCircuitBehaviour.stack(circuit));
+            int x = 4 + (circuit % COLUMNS) * SLOT_SIZE;
+            int y = 4 + (circuit / COLUMNS) * SLOT_SIZE;
+            addWidget(new SlotWidget(circuits, circuit, x, y, true, false)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
     }
