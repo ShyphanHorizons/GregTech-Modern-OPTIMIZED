@@ -7,13 +7,14 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.integration.recipeviewer.jei.GTJeiSimpleCategory;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -26,7 +27,7 @@ import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.Arrays;
 
-public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> {
+public class GTOreVeinInfoCategory extends ModularUIRecipeCategory<GTOreDefinition> {
 
     private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
     private static final int HEIGHT = 220;
@@ -38,9 +39,9 @@ public class GTOreVeinInfoCategory extends GTJeiSimpleCategory<GTOreDefinition> 
     private final IDrawable background;
 
     public GTOreVeinInfoCategory(IJeiHelpers helpers) {
-        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.ore_veins"),
-                ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron), WIDTH, HEIGHT);
-        this.icon = helpers.getGuiHelper().createDrawableItemStack(ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron));
+        super(ore -> new ModularWrapper<>(new OreVeinRecipeWidget(ore)));
+        this.icon = helpers.getGuiHelper().createDrawableItemStack(
+                ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron));
         this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
 
