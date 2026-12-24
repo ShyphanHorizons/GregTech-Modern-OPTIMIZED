@@ -18,18 +18,19 @@ import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.List;
 
-public class EquipmentFoundryJeiCategory
-                                         extends GTJeiSimpleCategory<EquipmentFoundryRecipe> {
+public class EquipmentFoundryJeiCategory extends GTJeiSimpleCategory<EquipmentFoundryRecipe> {
 
-    public static final RecipeType<EquipmentFoundryRecipe> RECIPE_TYPE = new RecipeType<>(GTCEu.id("equipment_foundry"),
-            EquipmentFoundryRecipe.class);
+    public static final RecipeType<EquipmentFoundryRecipe> RECIPE_TYPE = new RecipeType<>(
+            GTCEu.id("equipment_foundry"), EquipmentFoundryRecipe.class);
 
     private static final int SLOT_SIZE = 18;
     private static final int MODULE_COLUMNS = 7;
 
     public EquipmentFoundryJeiCategory(IJeiHelpers helpers) {
+        // The module list is a real slot grid. A taller category prevents the
+        // second and subsequent module rows from being clipped by JEI.
         super(helpers, RECIPE_TYPE, Component.translatable("machine.gtceu.equipment_foundry"),
-                GTMachines.EQUIPMENT_FOUNDRY.asStack(), 180, 112);
+                GTMachines.EQUIPMENT_FOUNDRY.asStack(), 180, 220);
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
