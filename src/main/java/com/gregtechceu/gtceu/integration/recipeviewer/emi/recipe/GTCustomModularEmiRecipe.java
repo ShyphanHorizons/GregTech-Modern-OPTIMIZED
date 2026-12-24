@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
 import com.lowdragmc.lowdraglib.emi.ModularWrapperWidget;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
-
 import dev.emi.emi.api.widget.Widget;
 
 import java.util.List;
