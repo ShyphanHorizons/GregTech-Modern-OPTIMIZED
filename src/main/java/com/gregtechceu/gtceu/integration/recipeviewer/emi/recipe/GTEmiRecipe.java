@@ -163,8 +163,8 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
 
         if (realEUt.isInput()) {
             int requiredTier = RecipeHelper.getRecipeEUtTier(recipe);
-            root.addWidget(new LabelWidget(4, infoY, Component.translatable(
-                    "gtceu.recipe.required_tier", GTValues.VNF[requiredTier]).getString()));
+            root.addWidget(new LabelWidget(Math.max(4, root.getSize().width - 26), infoY,
+                    GTValues.VNF[requiredTier]));
             infoY += 10;
         }
 
