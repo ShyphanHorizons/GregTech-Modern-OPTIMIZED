@@ -6,14 +6,14 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreProcessingRecipeWidget;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
-import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -64,12 +64,13 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.ore_processing");
     }
 
-    public static class GTEmiOreProcessingWrapper extends GTEmiSimpleRecipe {
+    public static class GTEmiOreProcessingWrapper extends ModularEmiRecipe<OreProcessingRecipeWidget> {
 
-        final Material material;
-        final GTOreByProduct byProduct;
+        private final Material material;
+        private final GTOreByProduct byProduct;
 
         public GTEmiOreProcessingWrapper(Material material) {
+            super(() -> new OreProcessingRecipeWidget(material));
             this.material = material;
             this.byProduct = new GTOreByProduct(material);
         }
@@ -85,16 +86,27 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
+        public int getDisplayWidth() {
+            return 176;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 166;
+        }
+
+        @Override
         public List<EmiIngredient> getInputs() {
             List<EmiIngredient> ingredients = new ArrayList<>();
             for (var entry : byProduct.getItemInputs()) {
-                if (!entry.isEmpty() && !entry.getStacks().isEmpty()) {
-                    ingredients.add(EmiIngredient.of(List.of(EmiStack.of(entry.getStacks().getFirst()))));
+                if (entry != null && !entry.isEmpty() && !entry.getStacks().isEmpty()) {
+                    ingredients.add(EmiIngredient.of(entry.getStacks().stream().map(EmiStack::of).toList()));
                 }
             }
             for (var entry : byProduct.getFluidInputs()) {
-                if (!entry.isEmpty() && !entry.getStacks().isEmpty()) {
-                    ingredients.add(EmiIngredient.of(List.of(NeoForgeEmiStack.of(entry.getStacks().getFirst()))));
+                if (entry != null && !entry.isEmpty() && !entry.getStacks().isEmpty()) {
+                    ingredients.add(EmiIngredient.of(entry.getStacks().stream()
+                            .map(dev.emi.emi.api.neoforge.NeoForgeEmiStack::of).toList()));
                 }
             }
             return ingredients;
@@ -102,7 +114,7 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
 
         @Override
         public List<EmiStack> getOutputs() {
-            return byProduct.getItemOutputs().stream().map(EmiStack::of).toList();
+            return byProduct.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).map(EmiStack::of).toList();
         }
 
         @Override
