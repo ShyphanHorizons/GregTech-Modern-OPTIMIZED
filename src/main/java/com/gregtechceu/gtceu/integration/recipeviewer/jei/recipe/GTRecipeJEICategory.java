@@ -1,120 +1,71 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWidget;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import com.lowdragmc.lowdraglib.jei.IGui2IDrawable;
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
-import mezz.jei.api.neoforge.NeoForgeTypes;
-import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipeCategory<GTRecipe> {
+public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
 
     public static final Function<GTRecipeCategory, RecipeType<GTRecipe>> TYPES = Util
-            .memoize(c -> new RecipeType<>(c.id, GTRecipe.class));
+            .memoize(category -> new RecipeType<>(category.id, GTRecipe.class));
 
     private final GTRecipeCategory category;
-    private final IJeiHelpers helpers;
+    private final IDrawable background;
+    private final IDrawable icon;
 
     public GTRecipeJEICategory(IJeiHelpers helpers, GTRecipeCategory category) {
+        super(recipe -> new ModularWrapper<>(new GTRecipePreviewWidget(recipe)));
         this.category = category;
-        this.helpers = helpers;
+        var size = category.getRecipeType().getUiLayout().getRecipeViewerSize();
+        this.background = helpers.getGuiHelper().createBlankDrawable(size.width, size.height);
+        this.icon = IGui2IDrawable.toDrawable(category.getIcon().get(), 16, 16);
     }
 
     @Override
-    public RecipeType<GTRecipe> getRecipeType() {
+    public @NotNull RecipeType<GTRecipe> getRecipeType() {
         return TYPES.apply(category);
     }
 
     @Override
-    public Component getTitle() {
+    public @NotNull Component getTitle() {
         return Component.translatable(category.getLanguageKey());
     }
 
     @Override
-    public @Nullable IDrawable getIcon() {
-        return IGui2IDrawable.toDrawable(category.getIcon().get(), 16, 16);
-    }
-
-    @Override
-    public int getWidth() {
-        return category.getRecipeType().getUiLayout().getRecipeViewerSize().width;
-    }
-
-    @Override
-    public int getHeight() {
-        return category.getRecipeType().getUiLayout().getRecipeViewerSize().height;
-    }
-
-    @Override
     public IDrawable getBackground() {
-        return IGui2IDrawable.toDrawable(GuiTextures.BACKGROUND, getWidth(), getHeight());
+        return background;
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
-        var itemIn = recipe.getInputContents(ItemRecipeCapability.CAP);
-        var fluidIn = recipe.getInputContents(FluidRecipeCapability.CAP);
-        var itemOut = recipe.getOutputContents(ItemRecipeCapability.CAP);
-        var fluidOut = recipe.getOutputContents(FluidRecipeCapability.CAP);
-
-        var layout = category.getRecipeType().getUiLayout();
-        var size = layout.getRecipeViewerSize();
-        for (int i = 0; i < itemIn.size(); i++) {
-            var mapped = ItemRecipeCapability.CAP.of(itemIn.get(i).content()).getItems();
-            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
-                    ItemRecipeCapability.CAP, i);
-            builder.addSlot(RecipeIngredientRole.INPUT, pos.x, pos.y).addItemStacks(List.of(mapped));
-        }
-        for (int i = 0; i < fluidIn.size(); i++) {
-            var mapped = FluidRecipeCapability.CAP.of(fluidIn.get(i).content()).getFluids();
-            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.IN,
-                    FluidRecipeCapability.CAP, i);
-            builder.addSlot(RecipeIngredientRole.INPUT, pos.x, pos.y)
-                    .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
-        }
-        int outputStartX = size.width / 2 + 20;
-        for (int i = 0; i < itemOut.size(); i++) {
-            var mapped = ItemRecipeCapability.CAP.of(itemOut.get(i).content()).getItems();
-            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.OUT,
-                    ItemRecipeCapability.CAP, i);
-            builder.addSlot(RecipeIngredientRole.OUTPUT, outputStartX + pos.x, pos.y).addItemStacks(List.of(mapped));
-        }
-        for (int i = 0; i < fluidOut.size(); i++) {
-            var mapped = FluidRecipeCapability.CAP.of(fluidOut.get(i).content()).getFluids();
-            var pos = layout.getSlotPosition(com.gregtechceu.gtceu.api.capability.recipe.IO.OUT,
-                    FluidRecipeCapability.CAP, i);
-            builder.addSlot(RecipeIngredientRole.OUTPUT, outputStartX + pos.x, pos.y)
-                    .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(mapped));
-        }
+    public IDrawable getIcon() {
+        return icon;
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
         List<GTRecipeCategory> subCategories = new ArrayList<>();
-        // run main categories first
         for (GTRecipeCategory category : GTRegistries.RECIPE_CATEGORIES) {
             if (!category.shouldRegisterDisplays()) continue;
             var type = category.getRecipeType();
@@ -124,21 +75,19 @@ public class GTRecipeJEICategory implements mezz.jei.api.recipe.category.IRecipe
                 subCategories.add(category);
                 continue;
             }
-            var wrapped = List.copyOf(type.getRecipesInCategory(category));
-            registration.addRecipes(TYPES.apply(category), wrapped);
+            registration.addRecipes(TYPES.apply(category), List.copyOf(type.getRecipesInCategory(category)));
         }
-        // run subcategories
-        for (GTRecipeCategory subCategory : subCategories) {
-            if (!subCategory.shouldRegisterDisplays()) continue;
-            var type = subCategory.getRecipeType();
-            var wrapped = List.copyOf(type.getRecipesInCategory(subCategory));
-            registration.addRecipes(TYPES.apply(subCategory), wrapped);
+        for (GTRecipeCategory category : subCategories) {
+            if (category.shouldRegisterDisplays()) {
+                registration.addRecipes(TYPES.apply(category),
+                        List.copyOf(category.getRecipeType().getRecipesInCategory(category)));
+            }
         }
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         for (MachineDefinition machine : GTRegistries.MACHINES) {
-            for (GTRecipeType type : machine.getRecipeTypes()) {
+            for (var type : machine.getRecipeTypes()) {
                 for (GTRecipeCategory category : type.getCategories()) {
                     if (!category.isXEIVisible() && !GTCEu.isDev()) continue;
                     registration.addRecipeCatalyst(machine.asStack(), machineType(category));
