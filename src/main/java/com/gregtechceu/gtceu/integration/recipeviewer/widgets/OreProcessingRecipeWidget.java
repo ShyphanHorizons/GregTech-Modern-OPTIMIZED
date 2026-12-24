@@ -28,20 +28,20 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         setRecipe(recipe);
     }
 
-    private static List<ItemStack> flattenItems(List<? extends GTOreByProduct.ItemList> lists) {
+    private static List<ItemStack> flattenItems(GTOreByProduct recipe) {
         List<ItemStack> result = new ArrayList<>();
-        for (var list : lists) {
+        recipe.getItemInputs().forEach(list -> {
             if (list != null && !list.isEmpty()) {
                 for (ItemStack stack : list.getStacks()) {
                     if (stack != null && !stack.isEmpty()) result.add(stack);
                 }
             }
-        }
+        });
         return result;
     }
 
     private static int calculateHeight(GTOreByProduct recipe) {
-        int inputRows = rows(flattenItems(recipe.getItemInputs()).size());
+        int inputRows = rows(flattenItems(recipe).size());
         int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size());
         int fluidRows = rows(recipe.getFluidInputs().stream()
                 .mapToInt(list -> list == null || list.isEmpty() ? 0 : list.getStacks().size()).sum());
