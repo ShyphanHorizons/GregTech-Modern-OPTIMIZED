@@ -71,6 +71,7 @@ public class GTJEIPlugin implements IModPlugin {
             }
         }
         registry.addRecipeCategories(new ProgrammedCircuitJeiCategory(jeiHelpers));
+        registry.addRecipeCategories(new EquipmentFoundryJeiCategory(jeiHelpers));
     }
 
     @Override
@@ -94,6 +95,7 @@ public class GTJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(),
                 GTRecipeJEICategory.TYPES.apply(GTRecipeTypes.CHEMICAL_RECIPES.getCategory()));
         registration.addRecipeCatalyst(IntCircuitBehaviour.stack(0), ProgrammedCircuitJeiCategory.RECIPE_TYPE);
+        EquipmentFoundryJeiCategory.registerRecipeCatalysts(registration);
     }
 
     @Override
@@ -109,6 +111,7 @@ public class GTJEIPlugin implements IModPlugin {
             GTBedrockOreInfoCategory.registerRecipes(registration);
         registration.addRecipes(ProgrammedCircuitJeiCategory.RECIPE_TYPE,
                 List.of(new Object()));
+        EquipmentFoundryJeiCategory.registerRecipes(registration);
     }
 
     @Override
