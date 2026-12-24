@@ -2,8 +2,8 @@ package com.gregtechceu.gtceu.integration.ae2.machine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
+import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
@@ -126,9 +126,8 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
         }
         group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
         if (this instanceof MEStockingHatchPartMachine stockingHatch) {
-            group.addWidget(new LabelWidget(6, 98, () -> "Auto-pull: " + (stockingHatch.isAutoPull() ? "On" : "Off")
-                    + " | Minimum stock: " + stockingHatch.getMinStackSize()
-                    + " | Cycle: " + stockingHatch.getTicksPerCycle() + " ticks"));
+            group.addWidget(new LabelWidget(6, 98, () -> "Auto-pull: " + (stockingHatch.isAutoPull() ? "On" : "Off") +
+                    " | Minimum stock: " + stockingHatch.getMinStackSize() + " | Cycle: " + stockingHatch.getTicksPerCycle() + " ticks"));
         }
         if (circuitSlot.isEnabled()) {
             group.addWidget(new LabelWidget(112, 82, "Circuit"));
