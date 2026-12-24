@@ -3,6 +3,10 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 
@@ -10,6 +14,10 @@ import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import com.lowdragmc.lowdraglib.emi.ModularForegroundRenderWidget;
 import com.lowdragmc.lowdraglib.emi.ModularWrapperWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.utils.Size;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import com.lowdragmc.lowdraglib.utils.Position;
@@ -40,6 +48,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
         for (var modifier : layout.getRecipeUIModifiers()) {
             modifier.buildRecipeUI(recipe, root);
         }
+        addRecipeInformation(recipe, root);
         return root;
     }
 
@@ -119,6 +128,63 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
      * widget's position relative to its immediate parent, so nested recipe slots must
      * accumulate every ancestor offset before being passed to EMI.
      */
+
+    /**
+     * Keep EMI's recipe information panel in parity with the 7.0.2 recipe viewer:
+     * duration, total energy, EU/t and voltage tier, recipe conditions, data-driven
+     * requirements, and recipe-type-specific UI modifiers.
+     */
+    private static void addRecipeInformation(GTRecipe recipe, WidgetGroup root) {
+        int infoY = root.getSize().height + 5;
+        if (!recipe.data.getBoolean("hide_duration")) {
+            root.addWidget(new LabelWidget(4, infoY, Component.translatable(
+                    "gtceu.recipe.duration", FormattingUtil.formatNumbers(recipe.duration / 20.0f)).getString()));
+            infoY += 10;
+        }
+
+        var realEUt = RecipeHelper.getRealEUtWithIO(recipe);
+        if (!realEUt.isEmpty()) {
+            var displayEUt = realEUt.isInput() ? recipe.getInputEUt() : realEUt.stack();
+            if (!displayEUt.isEmpty()) {
+                root.addWidget(new LabelWidget(4, infoY, Component.translatable(
+                        "gtceu.recipe.total",
+                        FormattingUtil.formatNumbers(displayEUt.getTotalEU() * recipe.duration)).getString()));
+                infoY += 10;
+
+                int voltageTier = GTUtil.getTierByVoltage(displayEUt.voltage());
+                float amperage = (float) displayEUt.getTotalEU() / GTValues.V[voltageTier];
+                root.addWidget(new LabelWidget(4, infoY, Component.translatable(
+                        realEUt.isInput() ? "gtceu.recipe.eu" : "gtceu.recipe.eu_inverted",
+                        FormattingUtil.formatNumber2Places(amperage), GTValues.VN[voltageTier])
+                        .withStyle(ChatFormatting.UNDERLINE).getString()));
+                infoY += 10;
+            }
+        }
+
+        if (realEUt.isInput()) {
+            int requiredTier = RecipeHelper.getRecipeEUtTier(recipe);
+            root.addWidget(new LabelWidget(4, infoY, Component.translatable(
+                    "gtceu.recipe.required_tier", GTValues.VNF[requiredTier]).getString()));
+            infoY += 10;
+        }
+
+        for (var condition : recipe.conditions) {
+            Component tooltip = condition.getTooltips();
+            if (tooltip != null) {
+                root.addWidget(new LabelWidget(4, infoY, tooltip.getString()));
+                infoY += 10;
+            }
+        }
+        for (var dataInfo : recipe.recipeType.getDataInfos()) {
+            Component info = dataInfo.apply(recipe.data);
+            if (info != null) {
+                root.addWidget(new LabelWidget(4, infoY, info.getString()));
+                infoY += 10;
+            }
+        }
+        root.setSize(new Size(root.getSize().width, infoY + 4));
+    }
+
     private static Position slotPosition(WidgetGroup root, String id, Position fallback) {
         Widget widget = findWidget(root, id);
         return widget == null ? fallback : absolutePosition(root, widget);
