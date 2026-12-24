@@ -23,6 +23,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.gregtechceu.gtceu.api.gui.widget.DualProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.utils.Position;
