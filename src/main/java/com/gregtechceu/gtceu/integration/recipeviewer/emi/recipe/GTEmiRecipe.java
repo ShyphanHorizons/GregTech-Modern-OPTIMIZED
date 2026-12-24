@@ -121,7 +121,7 @@ public class GTEmiRecipe implements EmiRecipe {
 
             var mapped = ItemRecipeCapability.CAP.of(itemContent.content()).getItems();
 
-            var alternatives = mapped.stream()
+            var alternatives = java.util.Arrays.stream(mapped)
                     .map(stack -> EmiStack.of(stack).setChance(chance)).toList();
             ingredients.add(EmiIngredient.of(alternatives));
         }
