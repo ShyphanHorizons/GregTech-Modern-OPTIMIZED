@@ -117,7 +117,7 @@ public class MEInputBusPartMachine extends MEBusPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 128);
         group.addWidget(new LabelWidget(6, 4, () -> "ME network: " + (isOnline() ? "online" : "offline")));
         group.addWidget(new LabelWidget(6, 18, "Configured imports / available stock"));
         for (int i = 0; i < aeItemHandler.getSlots(); i++) {
@@ -127,6 +127,11 @@ public class MEInputBusPartMachine extends MEBusPartMachine
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
         group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
+        if (this instanceof MEStockingBusPartMachine stockingBus) {
+            group.addWidget(new LabelWidget(6, 98, () -> "Auto-pull: " + (stockingBus.isAutoPull() ? "On" : "Off")
+                    + " | Minimum stock: " + stockingBus.getMinStackSize()
+                    + " | Cycle: " + stockingBus.getTicksPerCycle() + " ticks"));
+        }
         if (circuitSlot.isEnabled()) {
             group.addWidget(new LabelWidget(112, 82, "Circuit"));
             group.addWidget(new SlotWidget(circuitSlot.storage, 0, 148, 78, true, true)
