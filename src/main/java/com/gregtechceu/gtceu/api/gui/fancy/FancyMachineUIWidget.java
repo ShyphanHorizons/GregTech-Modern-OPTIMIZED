@@ -183,7 +183,7 @@ public class FancyMachineUIWidget extends WidgetGroup {
 
         sideTabsWidget.selectTab(fancyUI);
         titleBar.updateState(
-                fancyUI,
+                currentHomePage,
                 !this.previousPages.isEmpty(),
                 this.allPages.size() > 1 && this.currentPage != this.pageSwitcher);
 
