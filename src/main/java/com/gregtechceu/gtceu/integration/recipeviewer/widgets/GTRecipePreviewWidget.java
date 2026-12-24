@@ -69,10 +69,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 infoY += 10;
             }
         }
+        setSize(new Size(Math.max(150, recipeGroup.getSize().width), infoY + 4));
         for (var modifier : layout.getRecipeUIModifiers()) {
             modifier.buildRecipeUI(recipe, this);
         }
-        setSize(new Size(Math.max(150, recipeGroup.getSize().width), Math.max(getSize().height, infoY + 4)));
     }
 
     private static List<Content> all(List<Content> normal, List<Content> tick) {
