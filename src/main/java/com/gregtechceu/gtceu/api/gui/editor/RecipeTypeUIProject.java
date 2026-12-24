@@ -1,9 +1,9 @@
 package com.gregtechceu.gtceu.api.gui.editor;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -75,7 +75,7 @@ public class RecipeTypeUIProject extends UIProject {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         var tag = super.serializeNBT(provider);
         if (recipeType != null) {
-            tag.putString("recipe_type", recipeType.registryName.toString());
+            tag.putString("recipe_type", recipeType.id.toString());
         }
         return tag;
     }
@@ -119,7 +119,7 @@ public class RecipeTypeUIProject extends UIProject {
                             "assets/%s/ui/recipe_type".formatted(recipeType.registryName.getNamespace()));
                     path.mkdirs();
                     saveProject(Path.of(recipeType.registryName.getPath(), ".", this.getRegisterUI().name()));
-                    recipeType.getRecipeUI().reloadCustomUI();
+                    recipeType.getUiLayout().reloadCustomUI();
                 });
             }
         } else if (name.equals("template_tab")) {
@@ -144,7 +144,7 @@ public class RecipeTypeUIProject extends UIProject {
                             var nbt = recipeType.getRecipeUI().getCustomUI();
                             IConfigurableWidget.deserializeNBT(root, nbt.getCompound("root"),
                                     Resources.fromNBT(nbt.getCompound("resources")), false,
-                                    GTRegistries.builtinRegistry());
+                                    RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
                         } else {
                             var widget = recipeType.getRecipeUI().createEditableUITemplate(false, false)
                                     .createDefault();
