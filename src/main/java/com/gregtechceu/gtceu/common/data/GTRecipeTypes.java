@@ -606,7 +606,8 @@ public class GTRecipeTypes {
     //////////////////////////////////////
     public static final GTRecipeTypeEntry LARGE_BOILER_RECIPES = REGISTRATE.recipeType("large_boiler", MULTIBLOCK)
             .setMaxIOSize(1, 0, 1, 1)
-            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(true), com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP))
+            .UI(builder -> builder.setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(true),
+                    com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP))
             .addCustomRecipeLogic(LargeBoilerLogic.INSTANCE)
             .setSound(GTSoundEntries.FURNACE)
             .register();
