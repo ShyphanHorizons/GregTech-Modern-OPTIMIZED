@@ -12,7 +12,6 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import com.lowdragmc.lowdraglib.jei.IGui2IDrawable;
 import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.RecipeTypes;
@@ -41,7 +40,9 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
         this.category = category;
         var size = category.getRecipeType().getUiLayout().getRecipeViewerSize();
         this.background = helpers.getGuiHelper().createBlankDrawable(size.width, size.height);
-        this.icon = IGui2IDrawable.toDrawable(category.getIcon().get(), 16, 16);
+        Object iconValue = category.getIcon().get();
+        this.icon = iconValue instanceof IDrawable drawable ? drawable :
+                helpers.getGuiHelper().createBlankDrawable(16, 16);
     }
 
     @Override
