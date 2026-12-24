@@ -1,91 +1,95 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import com.lowdragmc.lowdraglib.gui.texture.FluidStackTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class OreProcessingRecipeWidget extends WidgetGroup {
 
     private static final int WIDTH = 176;
-    private static final int INPUT_COLUMNS = 2;
-    private static final int OUTPUT_COLUMNS = 3;
-    private static final int STEP = 24;
+    private static final int HEIGHT = 166;
+
+    // These coordinates are the original GTCEu ore-processing flowchart positions.
+    private static final int[][] ITEM_INPUTS = {
+            {3, 3}, {23, 3}, {3, 24}, {23, 71}, {50, 80}, {24, 25}, {97, 71}, {70, 80},
+            {114, 48}, {133, 71}, {3, 123}, {41, 145}, {102, 145}, {24, 48}, {155, 71}, {101, 25}
+    };
+    private static final int[][] ITEM_OUTPUTS = {
+            {46, 3}, {3, 47}, {3, 65}, {23, 92}, {23, 110}, {50, 101}, {50, 119}, {64, 25},
+            {82, 25}, {97, 92}, {97, 110}, {70, 101}, {70, 119}, {137, 47}, {155, 47}, {133, 92},
+            {133, 110}, {3, 105}, {3, 145}, {23, 145}, {63, 145}, {84, 145}, {124, 145}, {64, 48},
+            {82, 48}, {155, 92}, {155, 110}, {155, 128}, {119, 3}, {137, 3}, {155, 3}, {119, 21},
+            {137, 21}, {155, 21}
+    };
+    private static final int[][] FLUID_INPUTS = {{42, 25}, {42, 48}};
+
+    private static final ResourceTexture BASE = new ResourceTexture("gtceu:textures/gui/arrows/oreby-base.png");
+    private static final ResourceTexture SMELT = new ResourceTexture("gtceu:textures/gui/arrows/oreby-smelt.png");
+    private static final ResourceTexture CHEM = new ResourceTexture("gtceu:textures/gui/arrows/oreby-chem.png");
+    private static final ResourceTexture SEPARATOR = new ResourceTexture("gtceu:textures/gui/arrows/oreby-sep.png");
+    private static final ResourceTexture SIFTER = new ResourceTexture("gtceu:textures/gui/arrows/oreby-sift.png");
 
     public OreProcessingRecipeWidget(Material material) {
         this(new GTOreByProduct(material));
     }
 
     private OreProcessingRecipeWidget(GTOreByProduct recipe) {
-        super(0, 0, WIDTH, calculateHeight(recipe));
-        setRecipe(recipe);
-    }
+        super(0, 0, WIDTH, HEIGHT);
+        addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, BASE));
+        if (recipe.hasDirectSmelt()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SMELT));
+        if (recipe.hasChemBath()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, CHEM));
+        if (recipe.hasSeparator()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SEPARATOR));
+        if (recipe.hasSifter()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SIFTER));
 
-    private static List<ItemStack> flattenItems(List<ItemEntryList> itemInputs) {
-        List<ItemStack> result = new ArrayList<>();
-        itemInputs.forEach(list -> {
-            if (list != null && !list.isEmpty()) {
-                for (ItemStack stack : list.getStacks()) {
-                    if (stack != null && !stack.isEmpty()) result.add(stack);
-                }
-            }
-        });
-        return result;
-    }
-
-    private static int calculateHeight(GTOreByProduct recipe) {
-        int inputRows = rows(flattenItems(recipe.getItemInputs()).size(), INPUT_COLUMNS);
-        int outputRows = rows(recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList().size(),
-                OUTPUT_COLUMNS);
-        int fluidRows = rows(recipe.getFluidInputs().stream()
-                .mapToInt(list -> list == null || list.isEmpty() ? 0 : list.getStacks().size()).sum(), 1);
-        return Math.max(100, 38 + Math.max(Math.max(inputRows, outputRows), fluidRows) * STEP);
-    }
-
-    private static int rows(int count, int columns) {
-        return Math.max(1, (count + columns - 1) / columns);
-    }
-
-    public void setRecipe(GTOreByProduct recipe) {
-        addWidget(new LabelWidget(4, 4, "Ore processing chain"));
-        List<ItemStack> inputs = flattenItems(recipe.getItemInputs());
-        List<ItemStack> outputs = recipe.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).toList();
-
-        addWidget(new LabelWidget(4, 20, "Item inputs"));
-        for (int index = 0; index < inputs.size(); index++) {
-            int x = 4 + (index % INPUT_COLUMNS) * STEP;
-            int y = 34 + (index / INPUT_COLUMNS) * STEP;
-            addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(inputs.get(index))));
+        List<com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList> inputs = recipe.getItemInputs();
+        for (int i = 0; i < ITEM_INPUTS.length && i < inputs.size(); i++) {
+            var entry = inputs.get(i);
+            if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
+            ItemStack stack = entry.getStacks().getFirst();
+            if (!stack.isEmpty()) addItem(ITEM_INPUTS[i], stack, stack.getHoverName());
         }
 
-        addWidget(new LabelWidget(58, 20, "Fluid inputs"));
-        int fluidIndex = 0;
-        int fluidY = 34;
-        for (var entry : recipe.getFluidInputs()) {
-            if (entry == null || entry.isEmpty()) continue;
-            for (FluidStack stack : entry.getStacks()) {
-                if (stack == null || stack.isEmpty()) continue;
-                int x = 58;
-                int y = fluidY + fluidIndex * 12;
-                addWidget(new LabelWidget(x, y, stack.getHoverName().getString()));
-                fluidIndex++;
+        List<ItemStack> outputs = recipe.getItemOutputs();
+        for (int i = 0; i < ITEM_OUTPUTS.length && i < outputs.size(); i++) {
+            ItemStack stack = outputs.get(i);
+            if (stack == null || stack.isEmpty()) continue;
+            Content chance = recipe.getChance(i + inputs.size());
+            Component tooltip = stack.getHoverName();
+            if (chance != null && chance.maxChance() > 0) {
+                float percent = 100.0f * chance.chance() / chance.maxChance();
+                tooltip = Component.literal(stack.getHoverName().getString() + " (" + String.format(java.util.Locale.ROOT, "%.2f%%", percent) + ")");
+            }
+            addItem(ITEM_OUTPUTS[i], stack, tooltip);
+        }
+
+        List<com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidEntryList> fluids = recipe.getFluidInputs();
+        for (int i = 0; i < FLUID_INPUTS.length && i < fluids.size(); i++) {
+            var entry = fluids.get(i);
+            if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
+            FluidStack stack = entry.getStacks().getFirst();
+            if (!stack.isEmpty()) {
+                ImageWidget icon = new ImageWidget(FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], 18, 18,
+                        new FluidStackTexture(stack));
+                icon.setHoverTooltips(stack.getHoverName());
+                addWidget(icon);
             }
         }
+    }
 
-        addWidget(new LabelWidget(112, 20, "Outputs"));
-        for (int index = 0; index < outputs.size(); index++) {
-            int x = 112 + (index % OUTPUT_COLUMNS) * STEP;
-            int y = 34 + (index / OUTPUT_COLUMNS) * STEP;
-            addWidget(new ImageWidget(x, y, 16, 16, new ItemStackTexture(outputs.get(index))));
-        }
+    private void addItem(int[] position, ItemStack stack, Component tooltip) {
+        ImageWidget icon = new ImageWidget(position[0], position[1], 18, 18, new ItemStackTexture(stack));
+        icon.setHoverTooltips(tooltip);
+        addWidget(icon);
     }
 }
