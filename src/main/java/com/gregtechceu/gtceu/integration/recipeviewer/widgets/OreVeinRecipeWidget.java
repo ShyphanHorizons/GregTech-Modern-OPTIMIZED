@@ -50,7 +50,8 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         y = addLine(y, "Weight: " + oreDefinition.weight());
         y = addLine(y, "Height: " + range(oreDefinition));
         y = addLine(y, "Ore blocks and materials:");
-        y = addItemIcons(y, getRawMaterialList(oreDefinition));
+        List<Integer> chances = oreDefinition.veinGenerator().getAllChances();
+        y = addItemIcons(y, getRawMaterialList(oreDefinition), chances);
         addDimensionIcons(y + 2, oreDefinition.dimensionFilter());
     }
 
@@ -61,7 +62,9 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         y = addLine(y, "Yield: " + veinYield(bedrockOre));
         y = addLine(y, "Depleted: " + depletion(bedrockOre));
         y = addLine(y, "Ore materials:");
-        y = addItemIcons(y, getRawMaterialList(bedrockOre));
+        List<Integer> chances = new ArrayList<>();
+        for (int chance : bedrockOre.getAllChances()) chances.add(chance);
+        y = addItemIcons(y, getRawMaterialList(bedrockOre), chances);
         addDimensionIcons(y + 2, bedrockOre.dimensionFilter());
     }
 
@@ -85,12 +88,23 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private int addItemIcons(int y, List<ItemStack> stacks) {
+        return addItemIcons(y, stacks, List.of());
+    }
+
+    private int addItemIcons(int y, List<ItemStack> stacks, List<Integer> chances) {
         int index = 0;
         for (ItemStack stack : stacks) {
             if (stack.isEmpty()) continue;
             int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
             int rowY = y + (index / ICON_COLUMNS) * ICON_STEP;
-            addWidget(new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE, new ItemStackTexture(stack)));
+            ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE, new ItemStackTexture(stack));
+            if (index < chances.size()) {
+                icon.setHoverTooltips(Component.translatable(
+                        "recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(index)));
+            } else {
+                icon.setHoverTooltips(stack.getHoverName());
+            }
+            addWidget(icon);
             index++;
         }
         return y + iconRows(index) * ICON_STEP;
@@ -106,8 +120,13 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         for (int index = 0; index < markers.length; index++) {
             int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
             int rowY = y + 12 + (index / ICON_COLUMNS) * ICON_STEP;
-            addWidget(new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE,
-                    new ItemStackTexture(markers[index].getIcon())));
+            ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE,
+                    new ItemStackTexture(markers[index].getIcon()));
+            Component markerName = markers[index].getOverrideName();
+            icon.setHoverTooltips(markerName == null
+                    ? Component.literal("Tier " + (markers[index].tier >= DimensionMarker.MAX_TIER ? "?" : markers[index].tier))
+                    : markerName);
+            addWidget(icon);
         }
     }
 
