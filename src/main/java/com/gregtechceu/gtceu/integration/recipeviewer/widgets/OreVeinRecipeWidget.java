@@ -61,7 +61,8 @@ public class OreVeinRecipeWidget extends WidgetGroup {
         y = addLine(y, "Weight: " + fluid.getWeight());
         y = addLine(y, "Yield: " + veinYield(fluid));
         y = addLine(y, "Depleted: " + depletion(fluid));
-        addDimensionIcons(y + 2, fluid.getDimensionFilter());
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, fluid.getDimensionFilter());
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
@@ -91,16 +92,16 @@ public class OreVeinRecipeWidget extends WidgetGroup {
 
     public static int getOreHeight(GTOreDefinition definition) {
         return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
-                34 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
+                44 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
     }
 
     public static int getBedrockOreHeight(BedrockOreDefinition definition) {
         return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
-                46 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
+                56 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
     }
 
     public static int getBedrockFluidHeight(BedrockFluidDefinition definition) {
-        return Math.max(140, 18 + 22 + 46 +
+        return Math.max(140, 18 + 22 + 56 +
                 iconRows(getDimensionMarkers(definition.getDimensionFilter()).length) * ICON_STEP);
     }
 
