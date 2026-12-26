@@ -50,6 +50,8 @@ public class PatternPreviewWidget extends WidgetGroup {
 
     private static final int WIDTH = 160;
     private static final int HEIGHT = 160;
+    private static final int MAX_VARIANTS_PER_PATTERN = 64;
+    private static final int MAX_TOTAL_VARIANTS = 512;
 
     private final MultiblockMachineDefinition definition;
     private final List<PreviewVariant> variants;
@@ -111,29 +113,54 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private static List<PreviewVariant> createVariants(MultiblockMachineDefinition definition) {
-        List<PreviewVariant> result = new ArrayList<>();
+        List<List<PreviewVariant>> variantsByPattern = new ArrayList<>();
         definition.getStructurePatterns().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> {
                     IBlockPattern pattern = entry.getValue().get();
+                    if (pattern == null) return;
+
+                    List<PreviewVariant> patternVariants = new ArrayList<>();
                     if (pattern instanceof BlockPattern blockPattern) {
-                        addBlockPatternVariants(result, entry.getKey(), blockPattern.getSlices(), 0,
+                        addBlockPatternVariants(patternVariants, entry.getKey(), blockPattern.getSlices(), 0,
                                 new LinkedHashMap<>());
                     } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                        List<IntIntPair> constraints = Objects.requireNonNull(
-                                expandablePattern.getBoundsConstraints(),
-                                "Expandable pattern is missing preview bounds constraints").apply();
-                        addExpandableVariants(result, entry.getKey(), constraints, 0, new ArrayList<>());
+                        if (expandablePattern.getBoundsConstraints() == null) return;
+                        addExpandableVariants(patternVariants, entry.getKey(),
+                                expandablePattern.getBoundsConstraints().apply(), 0, new ArrayList<>());
                     } else {
-                        result.add(new PreviewVariant(entry.getKey(), Map.of(), List.of()));
+                        patternVariants.add(new PreviewVariant(entry.getKey(), Map.of(), List.of()));
                     }
+                    if (!patternVariants.isEmpty()) variantsByPattern.add(patternVariants);
                 });
+
+        List<PreviewVariant> result = new ArrayList<>();
+        for (List<PreviewVariant> patternVariants : variantsByPattern) {
+            if (result.size() >= MAX_TOTAL_VARIANTS) break;
+            result.add(patternVariants.getFirst());
+        }
+
+        for (int variantIndex = 1; result.size() < MAX_TOTAL_VARIANTS; variantIndex++) {
+            boolean addedVariant = false;
+            for (List<PreviewVariant> patternVariants : variantsByPattern) {
+                if (variantIndex >= patternVariants.size()) continue;
+                result.add(patternVariants.get(variantIndex));
+                addedVariant = true;
+                if (result.size() >= MAX_TOTAL_VARIANTS) break;
+            }
+            if (!addedVariant) break;
+        }
+
+        if (result.isEmpty()) {
+            result.add(new PreviewVariant(DEFAULT_STRUCTURE, Map.of(), List.of()));
+        }
         return List.copyOf(result);
     }
 
     private static void addBlockPatternVariants(List<PreviewVariant> variants, String structureName,
                                                 PatternSlice[] slices, int sliceIndex,
                                                 Map<Integer, Integer> repeats) {
+        if (variants.size() >= MAX_VARIANTS_PER_PATTERN) return;
         if (sliceIndex == slices.length) {
             variants.add(new PreviewVariant(structureName, Map.copyOf(repeats), List.of()));
             return;
@@ -143,7 +170,7 @@ public class PatternPreviewWidget extends WidgetGroup {
         for (int repeat = slice.getMinRepeats(); repeat <= slice.getMaxRepeats(); repeat++) {
             repeats.put(sliceIndex, repeat);
             addBlockPatternVariants(variants, structureName, slices, sliceIndex + 1, repeats);
-            if (repeat == Integer.MAX_VALUE) break;
+            if (variants.size() >= MAX_VARIANTS_PER_PATTERN || repeat == Integer.MAX_VALUE) break;
         }
         repeats.remove(sliceIndex);
     }
@@ -151,6 +178,7 @@ public class PatternPreviewWidget extends WidgetGroup {
     private static void addExpandableVariants(List<PreviewVariant> variants, String structureName,
                                               List<IntIntPair> constraints, int dimensionIndex,
                                               List<Integer> dimensions) {
+        if (variants.size() >= MAX_VARIANTS_PER_PATTERN) return;
         if (dimensionIndex == constraints.size()) {
             variants.add(new PreviewVariant(structureName, Map.of(), List.copyOf(dimensions)));
             return;
@@ -163,7 +191,7 @@ public class PatternPreviewWidget extends WidgetGroup {
             dimensions.add(dimension);
             addExpandableVariants(variants, structureName, constraints, dimensionIndex + 1, dimensions);
             dimensions.remove(dimensions.size() - 1);
-            if (dimension == Integer.MAX_VALUE) break;
+            if (variants.size() >= MAX_VARIANTS_PER_PATTERN || dimension == Integer.MAX_VALUE) break;
         }
     }
 
@@ -205,9 +233,16 @@ public class PatternPreviewWidget extends WidgetGroup {
     private void rebuildPreview() {
         PreviewVariant variant = selectedVariant();
         schema = new MultiblockSchemaInfo(definition);
-        variant.sliceRepeats().forEach((slice, repeats) -> schema.getUserSliceRepeats().put(slice, repeats));
-        schema.getUserDimensions().addAll(variant.dimensions());
-        schema.refreshSchema(definition, variant.structureName(), frontFacing, upFacing, false, null);
+        var patternSupplier = definition.getStructurePatterns().get(variant.structureName());
+        IBlockPattern pattern = patternSupplier == null ? null : patternSupplier.get();
+        boolean canBuildSchema = pattern != null &&
+                (!(pattern instanceof ExpandablePattern expandablePattern) ||
+                        expandablePattern.getBoundsConstraints() != null);
+        if (canBuildSchema) {
+            variant.sliceRepeats().forEach((slice, repeats) -> schema.getUserSliceRepeats().put(slice, repeats));
+            schema.getUserDimensions().addAll(variant.dimensions());
+            schema.refreshSchema(definition, variant.structureName(), frontFacing, upFacing, false, null);
+        }
         structure = new LinkedHashMap<>(schema.getStructureBlocks());
         layers = structure.keySet().stream().map(BlockPos::getY).distinct()
                 .sorted(Comparator.naturalOrder()).toList();
