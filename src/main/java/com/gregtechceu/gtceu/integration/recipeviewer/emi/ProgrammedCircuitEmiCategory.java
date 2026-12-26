@@ -73,7 +73,7 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
             for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
                 int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
                 int y = (circuit / COLUMNS) * SLOT_SIZE;
-                widgets.addSlot(EmiIngredient.of(List.of(EmiStack.of(IntCircuitBehaviour.stack(circuit)))), x, y).drawBack(true);
+                widgets.addSlot(EmiIngredient.of(List.of(EmiStack.of(IntCircuitBehaviour.stack(circuit + 1)))), x, y).drawBack(true);
             }
         }
 
