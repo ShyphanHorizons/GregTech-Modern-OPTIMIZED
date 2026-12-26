@@ -50,6 +50,19 @@ public final class RecipeMachineUIBuilder {
     private RecipeMachineUIBuilder() {}
 
     public static ModularUI create(IRecipeLogicMachine machine, Player player) {
+        WidgetGroup root = createWidget(machine, player);
+        return new ModularUI(root.getSize().width, root.getSize().height, machine, player).widget(root);
+    }
+
+    /**
+     * Creates the recipe-machine page used by the 7.0.2 fancy machine UI.
+     * Player inventory is supplied by FancyMachineUIWidget in that path.
+     */
+    public static WidgetGroup createWidget(IRecipeLogicMachine machine) {
+        return createWidget(machine, null);
+    }
+
+    private static WidgetGroup createWidget(IRecipeLogicMachine machine, Player player) {
         GTRecipeType recipeType = machine.getRecipeType();
         GTRecipeTypeUILayout layout = recipeType.getUiLayout();
 
@@ -69,7 +82,8 @@ public final class RecipeMachineUIBuilder {
         int infoTop = gridTop + gridHeight + INFO_TOP_GAP;
         int controlsTop = infoTop + INFO_LINE_HEIGHT * 3 + CONTROL_ROW_GAP;
         int inventoryTop = controlsTop + CONTROL_ROW_HEIGHT + INVENTORY_TOP_GAP;
-        int height = Math.max(166, inventoryTop + 72 + BOTTOM_PADDING);
+        int height = player == null ? Math.max(100, controlsTop + CONTROL_ROW_HEIGHT + BOTTOM_PADDING) :
+                Math.max(166, inventoryTop + 72 + BOTTOM_PADDING);
 
         WidgetGroup root = new WidgetGroup(0, 0, width, height);
         root.setBackground(GuiTextures.BACKGROUND);
@@ -100,11 +114,13 @@ public final class RecipeMachineUIBuilder {
 
         addMachineControls(root, machine, width, controlsTop);
 
-        PlayerInventoryWidget inventory = new PlayerInventoryWidget();
-        inventory.setPlayer(player);
-        inventory.setSelfPosition(new Position(2, inventoryTop));
-        root.addWidget(inventory);
-        return new ModularUI(width, height, machine, player).widget(root);
+        if (player != null) {
+            PlayerInventoryWidget inventory = new PlayerInventoryWidget();
+            inventory.setPlayer(player);
+            inventory.setSelfPosition(new Position(2, inventoryTop));
+            root.addWidget(inventory);
+        }
+        return root;
     }
 
     /**
