@@ -229,6 +229,13 @@ public class BlockBreakerMachine extends TieredEnergyMachine
         int rows = (cache.getSize() + columns - 1) / columns;
         WidgetGroup group = new WidgetGroup(0, 0, 176, 44 + rows * 18);
         group.addWidget(new LabelWidget(4, 4, () -> "Breaking progress: " + blockBreakProgress + "%"));
+        group.addWidget(new LabelWidget(28, 4, () -> energyContainer.getEnergyStored() + " / " +
+                energyContainer.getEnergyCapacity() + " EU"));
+        var battery = getTraitHolder().getTrait(BatterySlotTrait.class);
+        if (battery != null) {
+            group.addWidget(new SlotWidget(battery.getStorage(), 0, 150, 2)
+                    .setBackground(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY));
+        }
         for (int i = 0; i < cache.getSize(); i++) {
             group.addWidget(new SlotWidget(cache.storage, i,
                     4 + (i % columns) * 18, 24 + (i / columns) * 18)
