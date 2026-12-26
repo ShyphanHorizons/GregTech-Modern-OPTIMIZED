@@ -1,8 +1,11 @@
 package com.gregtechceu.gtceu.api.machine.feature;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.gui.editor.EditableMachineUI;
 import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -10,16 +13,50 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.custom.PlayerInventoryWidget;
+import com.lowdragmc.lowdraglib.utils.Position;
 
 /**
- * A machine that has a machine-specific GUI which can be opened via right click.
+ * A machine that has a GUI which can be opened via right click.
  *
- * <p>Concrete machines must provide their own {@link IUIHolder#createUI(Player)}.
- * A generic fallback here silently replaces every machine's legacy 7.0.2 layout
- * with the same inventory screen, which is not compatible with GTCEu's per-machine
- * controls, slot layouts, progress widgets, and configurators.</p>
+ * <p>Machine definitions with an {@link EditableMachineUI} use that machine's
+ * registered 7.x layout and binder. Recipe machines without a custom definition
+ * retain the generated recipe-machine fallback.</p>
  */
 public interface IUIMachine extends IUIHolder, IMachineFeature {
+
+    @Override
+    default ModularUI createUI(Player player) {
+        EditableMachineUI editableUI = self().getDefinition().getEditableUI();
+        if (editableUI != null) {
+            WidgetGroup root = null;
+            if (GTCEu.isClientSide() && Minecraft.getInstance().level != null) {
+                root = editableUI.createCustomUI();
+            }
+            if (root == null) {
+                root = editableUI.createDefault();
+            }
+            editableUI.setupUI(root, self());
+            return new ModularUI(root.getSize().width, root.getSize().height, self(), player).widget(root);
+        }
+
+        if (this instanceof IRecipeLogicMachine recipeMachine) {
+            return RecipeMachineUIBuilder.create(recipeMachine, player);
+        }
+
+        WidgetGroup root = new WidgetGroup(0, 0, 176, 166);
+        root.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND);
+        root.addWidget(new LabelWidget(8, 6,
+                () -> self().getDefinition().asStack().getHoverName().getString()));
+        PlayerInventoryWidget inventory = new PlayerInventoryWidget();
+        inventory.setPlayer(player);
+        inventory.setSelfPosition(new Position(2, 80));
+        root.addWidget(inventory);
+        return new ModularUI(176, 166, self(), player).widget(root);
+    }
 
     default boolean shouldOpenUI(Player player, InteractionHand hand, BlockHitResult hit) {
         return true;
