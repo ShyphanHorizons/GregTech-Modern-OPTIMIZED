@@ -8,6 +8,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
+import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 
@@ -40,6 +42,8 @@ public final class RecipeMachineUIBuilder {
     private static final int INVENTORY_TOP_GAP = 22;
     private static final int INFO_TOP_GAP = 7;
     private static final int INFO_LINE_HEIGHT = 10;
+    private static final int CONTROL_ROW_GAP = 12;
+    private static final int CONTROL_ROW_HEIGHT = 22;
     private static final int BOTTOM_PADDING = 8;
 
     private RecipeMachineUIBuilder() {}
@@ -62,7 +66,8 @@ public final class RecipeMachineUIBuilder {
         int gridY = gridTop + (gridHeight - inputSize.height()) / 2;
 
         int infoTop = gridTop + gridHeight + INFO_TOP_GAP;
-        int inventoryTop = infoTop + INFO_LINE_HEIGHT * 3 + INVENTORY_TOP_GAP;
+        int controlsTop = infoTop + INFO_LINE_HEIGHT * 3 + CONTROL_ROW_GAP;
+        int inventoryTop = controlsTop + CONTROL_ROW_HEIGHT + INVENTORY_TOP_GAP;
         int height = Math.max(166, inventoryTop + 72 + BOTTOM_PADDING);
 
         WidgetGroup root = new WidgetGroup(0, 0, width, height);
@@ -94,11 +99,39 @@ public final class RecipeMachineUIBuilder {
         root.addWidget(new LabelWidget(8, infoTop + INFO_LINE_HEIGHT * 2,
                 () -> voltageInfo(machine)));
 
+        addMachineControls(root, machine, width, controlsTop);
+
         PlayerInventoryWidget inventory = new PlayerInventoryWidget();
         inventory.setPlayer(player);
         inventory.setSelfPosition(new Position(2, inventoryTop));
         root.addWidget(inventory);
         return new ModularUI(width, height, machine, player).widget(root);
+    }
+
+    private static void addMachineControls(WidgetGroup root, IRecipeLogicMachine machine,
+                                           int width, int y) {
+        var traitHolder = machine.self().getTraitHolder();
+        BatterySlotTrait battery = traitHolder.getTrait(BatterySlotTrait.class);
+        ProgrammableCircuitSlotTrait circuit = traitHolder.getTrait(ProgrammableCircuitSlotTrait.class);
+        int controlCount = (battery == null ? 0 : 1) +
+                (circuit == null || !circuit.isEnabled() ? 0 : 1);
+        if (controlCount == 0) return;
+
+        int startX = (width - controlCount * 22 + 4) / 2;
+        if (battery != null) {
+            root.addWidget(new SlotWidget(battery.getStorage(), 0, startX, y, true, true)
+                    .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                            GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
+            startX += 22;
+        }
+        if (circuit != null && circuit.isEnabled()) {
+            GhostCircuitSlotWidget circuitWidget = new GhostCircuitSlotWidget();
+            circuitWidget.setCircuitInventory(circuit.storage);
+            circuitWidget.setSelfPosition(startX, y);
+            circuitWidget.setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                    GuiTextures.SLOT, GuiTextures.INT_CIRCUIT_OVERLAY));
+            root.addWidget(circuitWidget);
+        }
     }
 
     private static String recipeInfo(GTRecipe recipe) {
