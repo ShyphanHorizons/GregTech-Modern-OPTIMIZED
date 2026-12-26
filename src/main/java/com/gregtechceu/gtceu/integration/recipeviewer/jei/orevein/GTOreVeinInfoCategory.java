@@ -29,7 +29,7 @@ import java.util.Arrays;
 public class GTOreVeinInfoCategory extends ModularUIRecipeCategory<GTOreDefinition> {
 
     private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
-    private static final int HEIGHT = 300;
+    private static final int HEIGHT = 180;
 
     public static final RecipeType<GTOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("ore_vein_diagram"), GTOreDefinition.class);
