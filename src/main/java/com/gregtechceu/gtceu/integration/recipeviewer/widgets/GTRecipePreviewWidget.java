@@ -235,7 +235,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setXEIChance(chance);
             if (slot instanceof SlotWidget gtSlot) {
                 // Pass the SizedIngredient alternatives as the flat ItemStack list expected by JEI.
-                gtSlot.setRecipeViewerIngredients(stacks);
+                gtSlot.setRecipeViewerIngredients(java.util.Arrays.asList(stacks));
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
             }
         }
