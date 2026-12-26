@@ -20,7 +20,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -38,14 +37,12 @@ import java.util.stream.Stream;
  */
 public final class GTKubeJSLiveMultiblocks {
     private static final Path DIRECTORY = FMLPaths.CONFIGDIR.get().resolve("gtceu/live_multiblocks");
-    private static final String DEFAULT_FILE = "augmentation_controller.json";
 
     private GTKubeJSLiveMultiblocks() {}
 
     public static void register(GTRegistrate registrate) {
         try {
             Files.createDirectories(DIRECTORY);
-            copyDefaultDefinition();
             try (Stream<Path> paths = Files.list(DIRECTORY)) {
                 for (Path path : paths.filter(p -> p.getFileName().toString().endsWith(".json"))
                         .sorted().toList()) {
@@ -64,15 +61,6 @@ public final class GTKubeJSLiveMultiblocks {
             }
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to load GTCEu multiblocks from " + DIRECTORY, exception);
-        }
-    }
-
-    private static void copyDefaultDefinition() throws IOException {
-        Path target = DIRECTORY.resolve(DEFAULT_FILE);
-        if (Files.exists(target)) return;
-        try (InputStream input = GTKubeJSLiveMultiblocks.class.getResourceAsStream(
-                "/config/gtceu/live_multiblocks/" + DEFAULT_FILE)) {
-            if (input != null) Files.copy(input, target);
         }
     }
 
