@@ -17,22 +17,22 @@ public class ProgrammedCircuitJeiCategory extends GTJeiSimpleCategory<Object> {
 
     public static final RecipeType<Object> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("programmed_circuit"), Object.class);
-    private static final int CIRCUIT_COUNT = 33;
-    private static final int COLUMNS = 11;
+    private static final int CIRCUIT_COUNT = 32;
+    private static final int COLUMNS = 8;
     private static final int SLOT_SIZE = 18;
 
     public ProgrammedCircuitJeiCategory(IJeiHelpers helpers) {
         super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.programmed_circuit"),
-                GTItems.PROGRAMMED_CIRCUIT.asStack(), 4 + COLUMNS * SLOT_SIZE, 4 + 3 * SLOT_SIZE);
+                GTItems.PROGRAMMED_CIRCUIT.asStack(), 150, 80);
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, Object recipe, IFocusGroup focuses) {
         for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
-            int x = 4 + (circuit % COLUMNS) * SLOT_SIZE;
-            int y = 4 + (circuit / COLUMNS) * SLOT_SIZE;
+            int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
+            int y = (circuit / COLUMNS) * SLOT_SIZE;
             builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
-                    .addIngredient(VanillaTypes.ITEM_STACK, IntCircuitBehaviour.stack(circuit));
+                    .addIngredient(VanillaTypes.ITEM_STACK, IntCircuitBehaviour.stack(circuit + 1));
         }
     }
 }
