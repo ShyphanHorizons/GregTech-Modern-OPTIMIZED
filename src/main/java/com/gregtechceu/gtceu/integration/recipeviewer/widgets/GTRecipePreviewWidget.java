@@ -130,6 +130,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int tierX = Math.max(4, getSize().width - 26);
             int tierY = Math.max(4, getSize().height - 10);
             tierLabel = new LabelWidget(tierX, tierY, GTValues.VNF[tier]).setTextColor(-1);
+            tierLabel.setHoverTooltips(Component.translatable("gui.gtceu.recipe.required_tier", GTValues.VNF[minTier]));
             addWidget(new ButtonWidget(tierX, tierY, tierLabel.getSizeWidth(), tierLabel.getSizeHeight(),
                     click -> changeTier(click.button, click.isShiftClick))
                     .setHoverTooltips(Component.literal(
@@ -186,7 +187,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int voltageTier = GTUtil.getTierByVoltage(displayEUt.voltage());
             float amperage = (float) displayEUt.getTotalEU() / GTValues.V[voltageTier];
             voltageLabel.setComponent(Component.translatable(
-                    realEUt.isInput() ? "gui.gtceu.recipe.eu_usage" : "gui.gtceu.recipe.eu_generation",
+                    realEUt.isInput() ? "gui.gtceu.recipe.eu" : "gui.gtceu.recipe.eu_inverted",
                     FormattingUtil.formatNumber2Places(amperage), GTValues.VN[voltageTier])
                     .withStyle(ChatFormatting.UNDERLINE));
             voltageLabel.setHoverTooltips(Component.translatable("gui.gtceu.recipe.total_eu",
