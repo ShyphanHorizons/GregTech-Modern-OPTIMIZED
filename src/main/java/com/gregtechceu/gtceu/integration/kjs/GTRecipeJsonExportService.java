@@ -536,8 +536,8 @@ public final class GTRecipeJsonExportService {
         if (!json.has(key) || !json.get(key).isJsonPrimitive() || !json.getAsJsonPrimitive(key).isNumber())
             throw new IOException(path.getFileName() + ": missing or invalid integer field " + key);
         try {
-            return json.get(key).getAsInt();
-        } catch (NumberFormatException exception) {
+            return json.get(key).getAsBigDecimal().intValueExact();
+        } catch (NumberFormatException | ArithmeticException exception) {
             throw new IOException(path.getFileName() + ": invalid integer field " + key, exception);
         }
     }
@@ -571,16 +571,24 @@ public final class GTRecipeJsonExportService {
 
     private static String js(String value) {
         return "'" + value.replace("\\", "\\\\").replace("'", "\\'")
-                .replace("\r", "\\r").replace("\n", "\n") + "'";
+                .replace("\r", "\\r").replace("\n", "\\n") + "'";
     }
-
     private static void writeAtomically(Path target, String content) throws IOException {
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
-        Files.writeString(temporary, content, StandardCharsets.UTF_8);
         try {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
-            Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            Files.writeString(temporary, content, StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException failure) {
+            try {
+                Files.deleteIfExists(temporary);
+            } catch (IOException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
         }
     }
 
