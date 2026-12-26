@@ -213,13 +213,16 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
     }
 
     private Object convertIngredient(FluidStack fluidStack) {
-        if (recipeViewerFluids != null && GTCEu.Mods.isJEILoaded() && !fluidStack.isEmpty()) {
+        if (fluidStack == null || fluidStack.isEmpty()) return null;
+
+        // JEI and EMI can be installed together. The recipe-viewer overlay must
+        // match the active JEI integration; returning an EMI stack to JEI drops
+        // the clickable ingredient and its fluid tooltip.
+        if (GTCEu.Mods.isJEILoaded()) {
             return JEICallWrapper.getJEIFluidClickable(fluidStack, getPosition(), getSize());
         }
         if (GTCEu.Mods.isEMILoaded()) {
             return EMICallWrapper.getEMIIngredient(fluidStack, getXEIChance());
-        } else if (GTCEu.Mods.isJEILoaded() && !fluidStack.isEmpty()) {
-            return JEICallWrapper.getJEIFluidClickable(fluidStack, getPosition(), getSize());
         }
         return fluidStack;
     }
