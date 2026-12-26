@@ -2,13 +2,15 @@ package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
-import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import java.util.List;
@@ -55,7 +57,7 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
             var entry = inputs.get(i);
             if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
             ItemStack stack = entry.getStacks().getFirst();
-            if (!stack.isEmpty()) addItem(ITEM_INPUTS[i], stack, stack.getHoverName());
+            if (!stack.isEmpty()) addItem(ITEM_INPUTS[i], entry.getStacks(), stack.getHoverName(), IngredientIO.INPUT);
         }
 
         List<ItemStack> outputs = recipe.getItemOutputs();
@@ -69,7 +71,7 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
                 tooltip = Component
                         .literal(stack.getHoverName().getString() + " (" + String.format(java.util.Locale.ROOT, "%.2f%%", percent) + ")");
             }
-            addItem(ITEM_OUTPUTS[i], stack, tooltip);
+            addItem(ITEM_OUTPUTS[i], List.of(stack), tooltip, IngredientIO.OUTPUT);
         }
 
         List<com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidEntryList> fluids = recipe.getFluidInputs();
@@ -87,9 +89,19 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         }
     }
 
-    private void addItem(int[] position, ItemStack stack, Component tooltip) {
-        ImageWidget icon = new ImageWidget(position[0], position[1], 18, 18, new ItemStackTexture(stack));
-        icon.setHoverTooltips(tooltip);
-        addWidget(icon);
+    private void addItem(int[] position, List<ItemStack> alternatives, Component tooltip, IngredientIO role) {
+        List<ItemStack> visible = alternatives.stream()
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toList();
+        if (visible.isEmpty()) return;
+
+        ItemStackHandler handler = new ItemStackHandler(1);
+        handler.setStackInSlot(0, visible.getFirst());
+        SlotWidget slot = new SlotWidget(handler, 0, position[0], position[1], false, false)
+                .setIngredientIO(role)
+                .setRecipeViewerIngredients(visible)
+                .setHoverTooltips(tooltip);
+        addWidget(slot);
     }
 }
