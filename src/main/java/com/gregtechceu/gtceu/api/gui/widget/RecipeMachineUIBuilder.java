@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -103,12 +105,12 @@ public final class RecipeMachineUIBuilder {
                 progressX, progressY, 20, 20, layout.getProgressBar()));
 
         root.addWidget(new LabelWidget(8, infoTop,
-                () -> Component.translatable("gtceu.gui.recipe.status",
-                        Component.translatable("gtceu.recipe.status." +
-                                machine.getRecipeLogic().getStatus().name().toLowerCase()).getString())
+                () -> Component.translatable("gui.gtceu.recipe.status",
+                        Component.translatable("gui.gtceu.recipe.status." +
+                                machine.getRecipeLogic().getStatus().getSerializedName()).getString())
                         .getString()));
         root.addWidget(new LabelWidget(8, infoTop + INFO_LINE_HEIGHT,
-                () -> recipeInfo(machine.getRecipeLogic().getLastRecipe())));
+                () -> recipeInfo(machine)));
         root.addWidget(new LabelWidget(8, infoTop + INFO_LINE_HEIGHT * 2,
                 () -> voltageInfo(machine)));
 
@@ -191,22 +193,35 @@ public final class RecipeMachineUIBuilder {
         }
     }
 
-    private static String recipeInfo(GTRecipe recipe) {
-        if (recipe == null) return Component.translatable("gtceu.gui.recipe.no_recipe").getString();
-        return "Processing: " + String.format(java.util.Locale.ROOT, "%.2f s", recipe.duration / 20.0) +
-                " (" + recipe.duration + " ticks)";
+    private static String recipeInfo(IRecipeLogicMachine machine) {
+        GTRecipe recipe = machine.getRecipeLogic().getLastRecipe();
+        if (recipe == null) return Component.translatable("gui.gtceu.recipe.no_recipe").getString();
+        int maximum = Math.max(0, machine.getMaxProgress());
+        int progress = Math.max(0, Math.min(machine.getProgress(), maximum));
+        return Component.translatable("gui.gtceu.recipe.processing_time",
+                String.format(java.util.Locale.ROOT, "%.2f", progress / 20.0),
+                String.format(java.util.Locale.ROOT, "%.2f", maximum / 20.0),
+                String.format(java.util.Locale.ROOT, "%.2f", recipe.duration / 20.0)).getString();
     }
 
     private static String voltageInfo(IRecipeLogicMachine machine) {
         GTRecipe recipe = machine.getRecipeLogic().getLastRecipe();
+        long machineVoltage = machine.getDisplayRecipeVoltage();
         if (recipe == null) {
-            long displayVoltage = machine.getDisplayRecipeVoltage();
-            return displayVoltage > 0 ? "Voltage: " + displayVoltage + " EU/t" : "";
+            if (machineVoltage <= 0) return "";
+            int machineTier = GTUtil.getTierByVoltage(machineVoltage);
+            return Component.translatable("gui.gtceu.recipe.machine_tier", GTValues.VNF[machineTier],
+                    machineVoltage).getString();
         }
         var eut = recipe.getInputEUt();
-        long machineVoltage = machine.getDisplayRecipeVoltage();
-        String machineLimit = machineVoltage > 0 ? " | machine limit: " + machineVoltage + " EU/t" : "";
-        return "EU/t: " + eut.voltage() + " (" + eut.amperage() + "A)" + machineLimit;
+        int requiredTier = GTUtil.getTierByVoltage(eut.voltage());
+        String usage = Component.translatable("gui.gtceu.recipe.eu", eut.amperage(),
+                GTValues.VNF[requiredTier]).getString();
+        String required = Component.translatable("gui.gtceu.recipe.required_tier",
+                GTValues.VNF[requiredTier]).getString();
+        String machineLimit = machineVoltage > 0 ? Component.translatable("gui.gtceu.recipe.machine_limit",
+                machineVoltage).getString() : "";
+        return usage + " | " + required + (machineLimit.isEmpty() ? "" : " | " + machineLimit);
     }
 
     private static GridSize gridSize(GTRecipeTypeUILayout layout, GTRecipeType recipeType, IO io) {
