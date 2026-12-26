@@ -169,21 +169,21 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         }
 
         if (durationLabel != null) {
-            durationLabel.setComponent(Component.translatable("gtceu.recipe.duration",
+            durationLabel.setComponent(Component.translatable("gui.gtceu.recipe.duration",
                     FormattingUtil.formatNumbers(duration / 20.0f)));
         }
         if (totalEnergyLabel != null && !displayEUt.isEmpty()) {
-            totalEnergyLabel.setComponent(Component.translatable("gtceu.recipe.total",
+            totalEnergyLabel.setComponent(Component.translatable("gui.gtceu.recipe.total",
                     FormattingUtil.formatNumbers(displayEUt.getTotalEU() * duration)));
         }
         if (voltageLabel != null && !displayEUt.isEmpty()) {
             int voltageTier = GTUtil.getTierByVoltage(displayEUt.voltage());
             float amperage = (float) displayEUt.getTotalEU() / GTValues.V[voltageTier];
             voltageLabel.setComponent(Component.translatable(
-                    realEUt.isInput() ? "gtceu.recipe.eu" : "gtceu.recipe.eu_inverted",
+                    realEUt.isInput() ? "gui.gtceu.recipe.eu_usage" : "gui.gtceu.recipe.eu_generation",
                     FormattingUtil.formatNumber2Places(amperage), GTValues.VN[voltageTier])
                     .withStyle(ChatFormatting.UNDERLINE));
-            voltageLabel.setHoverTooltips(Component.translatable("gtceu.recipe.eu.total",
+            voltageLabel.setHoverTooltips(Component.translatable("gui.gtceu.recipe.total_eu",
                     FormattingUtil.formatNumbers(displayEUt.getTotalEU())).withStyle(ChatFormatting.UNDERLINE));
         }
         if (tierLabel != null) {
