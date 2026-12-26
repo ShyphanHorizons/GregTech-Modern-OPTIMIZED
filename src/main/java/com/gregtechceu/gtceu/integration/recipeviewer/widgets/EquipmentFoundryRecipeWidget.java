@@ -22,12 +22,12 @@ public class EquipmentFoundryRecipeWidget extends WidgetGroup {
 
     public EquipmentFoundryRecipeWidget(EquipmentFoundryRecipe recipe) {
         super(0, 0, WIDTH, HEIGHT);
-        addIngredient(recipe.getEquipment(), 4, 4, IngredientIO.RENDER_ONLY);
-        addIngredient(recipe.getEquipment(), 4, 40, IngredientIO.RENDER_ONLY);
+        addIngredient(recipe.getEquipment(), 4, 4, IngredientIO.INPUT);
+        addIngredient(recipe.getEquipment(), 4, 40, IngredientIO.OUTPUT);
         for (int index = 0; index < recipe.getEntries().size(); index++) {
             int x = 40 + (index % MODULE_COLUMNS) * SLOT_SIZE;
             int y = 4 + (index / MODULE_COLUMNS) * SLOT_SIZE;
-            addIngredient(recipe.getEntries().get(index).ingredient(), x, y, IngredientIO.RENDER_ONLY);
+            addIngredient(recipe.getEntries().get(index).ingredient(), x, y, IngredientIO.INPUT);
         }
     }
 
