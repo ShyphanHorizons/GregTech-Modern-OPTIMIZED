@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.DimensionMarker;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
@@ -19,11 +20,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
-import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
-import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import org.jetbrains.annotations.Nullable;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -92,23 +95,34 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private int addItemIcons(int y, List<ItemStack> stacks, List<Integer> chances) {
-        int visibleIndex = 0;
-        for (int sourceIndex = 0; sourceIndex < stacks.size(); sourceIndex++) {
-            ItemStack stack = stacks.get(sourceIndex);
-            if (stack == null || stack.isEmpty()) continue;
-            int x = 4 + (visibleIndex % ICON_COLUMNS) * ICON_STEP;
-            int rowY = y + (visibleIndex / ICON_COLUMNS) * ICON_STEP;
-            ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE, new ItemStackTexture(stack));
-            if (sourceIndex < chances.size()) {
-                icon.setHoverTooltips(Component.translatable(
-                        "recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(sourceIndex)));
-            } else {
-                icon.setHoverTooltips(stack.getHoverName());
-            }
-            addWidget(icon);
-            visibleIndex++;
+        List<ItemStack> visibleStacks = stacks.stream()
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toList();
+        if (visibleStacks.isEmpty()) return y + ICON_STEP;
+
+        ItemStackHandler handler = new ItemStackHandler(visibleStacks.size());
+        for (int index = 0; index < visibleStacks.size(); index++) {
+            handler.setStackInSlot(index, visibleStacks.get(index));
         }
-        return y + iconRows(visibleIndex) * ICON_STEP;
+
+        for (int index = 0; index < visibleStacks.size(); index++) {
+            ItemStack stack = visibleStacks.get(index);
+            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
+            int rowY = y + (index / ICON_COLUMNS) * ICON_STEP;
+            SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setRecipeViewerIngredients(List.of(stack));
+            if (index < chances.size()) {
+                int chance = chances.get(index);
+                slot.setOnAddedTooltips((widget, tooltips) -> tooltips.add(
+                        Component.translatable("recipeviewer.gtceu.ore_vein_diagram.chance", chance)));
+            } else {
+                slot.setHoverTooltips(stack.getHoverName());
+            }
+            addWidget(slot);
+        }
+        return y + iconRows(visibleStacks.size()) * ICON_STEP;
     }
 
     private void addDimensionIcons(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
@@ -118,16 +132,27 @@ public class OreVeinRecipeWidget extends WidgetGroup {
             return;
         }
         DimensionMarker[] markers = getDimensionMarkers(dimensions);
+        ItemStackHandler handler = new ItemStackHandler(markers.length);
+        for (int index = 0; index < markers.length; index++) {
+            handler.setStackInSlot(index, markers[index].getIcon());
+        }
         for (int index = 0; index < markers.length; index++) {
             int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
             int rowY = y + 12 + (index / ICON_COLUMNS) * ICON_STEP;
-            ImageWidget icon = new ImageWidget(x, rowY, ICON_SIZE, ICON_SIZE,
-                    new ItemStackTexture(markers[index].getIcon()));
-            Component markerName = markers[index].getOverrideName();
-            icon.setHoverTooltips(markerName == null ?
-                    Component.literal("Tier " + (markers[index].tier >= DimensionMarker.MAX_TIER ? "?" : markers[index].tier)) :
+            DimensionMarker marker = markers[index];
+            SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setRecipeViewerIngredients(List.of(marker.getIcon()));
+            Component markerName = marker.getOverrideName();
+            slot.setHoverTooltips(markerName == null ?
+                    Component.literal("Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier)) :
                     markerName);
-            addWidget(icon);
+            if (com.gregtechceu.gtceu.config.ConfigHolder.INSTANCE.compat.showDimensionTier) {
+                slot.setOverlay(new TextTexture("T" +
+                        (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier))
+                        .scale(0.75F).transform(-3F, 5F));
+            }
+            addWidget(slot);
         }
     }
 
