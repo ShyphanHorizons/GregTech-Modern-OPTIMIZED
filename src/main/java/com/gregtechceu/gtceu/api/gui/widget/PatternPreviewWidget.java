@@ -4,7 +4,10 @@ import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
@@ -29,7 +32,11 @@ import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.utils.ItemStackKey;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 
+import it.unimi.dsi.fastutil.ints.IntIntPair;
+
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,13 +45,8 @@ import java.util.Objects;
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 /**
- * LDLib 1.x port of the 7.0.2 multiblock pattern preview.
- *
- * <p>
- * The preview is generated from the active multiblock pattern and its
- * structure helper. It keeps the original scene, layer selector, horizontal
- * required-block list, and predicate candidate inspection workflow.
- * </p>
+ * LDLib 1.x implementation of the GTCEu 7.5.3 multiblock pattern preview,
+ * adapted to the 1.21.1 multiblock pattern and schema APIs.
  */
 public class PatternPreviewWidget extends WidgetGroup {
 
@@ -52,13 +54,13 @@ public class PatternPreviewWidget extends WidgetGroup {
     private static final int HEIGHT = 160;
 
     private final MultiblockMachineDefinition definition;
-    private MultiblockSchemaInfo schema;
-    private final List<String> structureNames;
-    private int selectedStructureIndex;
+    private final List<PreviewVariant> variants;
+    private int selectedVariantIndex;
     private final Direction frontFacing;
     private final Direction upFacing = Direction.UP;
     private final DraggableScrollableWidgetGroup requiredBlocks;
     private final DraggableScrollableWidgetGroup candidates;
+    private MultiblockSchemaInfo schema;
     private SceneWidget scene;
     private TrackedDummyWorld previewWorld;
     private Map<BlockPos, BlockInfo> structure = Map.of();
@@ -75,9 +77,8 @@ public class PatternPreviewWidget extends WidgetGroup {
         setClientSideWidget();
         this.definition = Objects.requireNonNull(definition);
         this.frontFacing = definition.getRotationState().defaultDirection;
-        this.structureNames = definition.getStructurePatterns().keySet().stream().sorted().toList();
-        this.selectedStructureIndex = Math.max(0, structureNames.indexOf(DEFAULT_STRUCTURE));
-        this.schema = new MultiblockSchemaInfo(definition);
+        this.variants = createVariants(definition);
+        this.selectedVariantIndex = findDefaultVariant(variants);
 
         this.requiredBlocks = new DraggableScrollableWidgetGroup(3, 132, 154, 22)
                 .setXScrollBarHeight(4)
@@ -91,6 +92,7 @@ public class PatternPreviewWidget extends WidgetGroup {
                 .setScrollable(true)
                 .setDraggable(true)
                 .setScrollWheelDirection(DraggableScrollableWidgetGroup.ScrollWheelDirection.HORIZONTAL);
+
         rebuildPreview();
 
         addWidget(requiredBlocks);
@@ -102,24 +104,90 @@ public class PatternPreviewWidget extends WidgetGroup {
                         .setDropShadow(true)));
         addWidget(new ButtonWidget(138, 30, 18, 18,
                 new GuiTextureGroup(new ColorRectTexture(0xFF555555),
-                        new TextTexture("L").setSupplier(this::getLayerLabel)),
-                click -> cycleLayer()).setHoverBorderTexture(1, -1));
+                        new TextTexture("P").setSupplier(this::getPatternLabel)),
+                click -> cyclePattern()).setHoverBorderTexture(1, -1));
         addWidget(new ButtonWidget(138, 52, 18, 18,
                 new GuiTextureGroup(new ColorRectTexture(0xFF555555),
-                        new TextTexture("S").setSupplier(this::getStructureLabel)),
-                click -> cycleStructure()).setHoverBorderTexture(1, -1));
+                        new TextTexture("L").setSupplier(this::getLayerLabel)),
+                click -> cycleLayer()).setHoverBorderTexture(1, -1));
     }
 
-    private String getStructureLabel() {
-        if (structureNames.isEmpty()) return "-";
-        String name = structureNames.get(selectedStructureIndex);
-        return name.length() > 2 ? name.substring(0, 2).toUpperCase(java.util.Locale.ROOT) : name.toUpperCase(java.util.Locale.ROOT);
+    private static List<PreviewVariant> createVariants(MultiblockMachineDefinition definition) {
+        List<PreviewVariant> result = new ArrayList<>();
+        definition.getStructurePatterns().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    IBlockPattern pattern = entry.getValue().get();
+                    if (pattern instanceof BlockPattern blockPattern) {
+                        addBlockPatternVariants(result, entry.getKey(), blockPattern.getSlices(), 0,
+                                new LinkedHashMap<>());
+                    } else if (pattern instanceof ExpandablePattern expandablePattern) {
+                        List<IntIntPair> constraints = Objects.requireNonNull(
+                                expandablePattern.getBoundsConstraints(),
+                                "Expandable pattern is missing preview bounds constraints").apply();
+                        addExpandableVariants(result, entry.getKey(), constraints, 0, new ArrayList<>());
+                    } else {
+                        result.add(new PreviewVariant(entry.getKey(), Map.of(), List.of()));
+                    }
+                });
+        return List.copyOf(result);
     }
 
-    private void cycleStructure() {
-        if (structureNames.size() < 2) return;
-        selectedStructureIndex = (selectedStructureIndex + 1) % structureNames.size();
-        schema = new MultiblockSchemaInfo(definition);
+    private static void addBlockPatternVariants(List<PreviewVariant> variants, String structureName,
+                                                PatternSlice[] slices, int sliceIndex,
+                                                Map<Integer, Integer> repeats) {
+        if (sliceIndex == slices.length) {
+            variants.add(new PreviewVariant(structureName, Map.copyOf(repeats), List.of()));
+            return;
+        }
+
+        PatternSlice slice = slices[sliceIndex];
+        for (int repeat = slice.getMinRepeats(); repeat <= slice.getMaxRepeats(); repeat++) {
+            repeats.put(sliceIndex, repeat);
+            addBlockPatternVariants(variants, structureName, slices, sliceIndex + 1, repeats);
+            if (repeat == Integer.MAX_VALUE) break;
+        }
+        repeats.remove(sliceIndex);
+    }
+
+    private static void addExpandableVariants(List<PreviewVariant> variants, String structureName,
+                                              List<IntIntPair> constraints, int dimensionIndex,
+                                              List<Integer> dimensions) {
+        if (dimensionIndex == constraints.size()) {
+            variants.add(new PreviewVariant(structureName, Map.of(), List.copyOf(dimensions)));
+            return;
+        }
+
+        IntIntPair constraint = constraints.get(dimensionIndex);
+        int minimum = constraint.left();
+        int maximum = constraint.right();
+        for (int dimension = minimum; dimension <= maximum; dimension++) {
+            dimensions.add(dimension);
+            addExpandableVariants(variants, structureName, constraints, dimensionIndex + 1, dimensions);
+            dimensions.remove(dimensions.size() - 1);
+            if (dimension == Integer.MAX_VALUE) break;
+        }
+    }
+
+    private static int findDefaultVariant(List<PreviewVariant> variants) {
+        for (int i = 0; i < variants.size(); i++) {
+            PreviewVariant variant = variants.get(i);
+            if (DEFAULT_STRUCTURE.equals(variant.structureName())) return i;
+        }
+        return 0;
+    }
+
+    private PreviewVariant selectedVariant() {
+        return variants.get(selectedVariantIndex);
+    }
+
+    private String getPatternLabel() {
+        return "P:" + (selectedVariantIndex + 1);
+    }
+
+    private void cyclePattern() {
+        if (variants.size() < 2) return;
+        selectedVariantIndex = (selectedVariantIndex + 1) % variants.size();
         selectedLayer = -1;
         clearCandidates();
         rebuildPreview();
@@ -137,8 +205,11 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private void rebuildPreview() {
-        String structureName = structureNames.isEmpty() ? DEFAULT_STRUCTURE : structureNames.get(selectedStructureIndex);
-        schema.refreshSchema(definition, structureName, frontFacing, upFacing, false, null);
+        PreviewVariant variant = selectedVariant();
+        schema = new MultiblockSchemaInfo(definition);
+        variant.sliceRepeats().forEach((slice, repeats) -> schema.getUserSliceRepeats().put(slice, repeats));
+        schema.getUserDimensions().addAll(variant.dimensions());
+        schema.refreshSchema(definition, variant.structureName(), frontFacing, upFacing, false, null);
         structure = new LinkedHashMap<>(schema.getStructureBlocks());
         layers = structure.keySet().stream().map(BlockPos::getY).distinct()
                 .sorted(Comparator.naturalOrder()).toList();
@@ -232,14 +303,15 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private void onPositionSelected(BlockPos pos, Direction facing) {
-        String structureName = structureNames.isEmpty() ? DEFAULT_STRUCTURE : structureNames.get(selectedStructureIndex);
-        var patternSupplier = definition.getStructurePatterns().get(structureName);
+        PreviewVariant variant = selectedVariant();
+        var patternSupplier = definition.getStructurePatterns().get(variant.structureName());
         IBlockPattern pattern = patternSupplier == null ? null : patternSupplier.get();
         AbstractStructureHelper helper = schema.getStructureHelper();
         if (helper == null || pattern == null) {
             clearCandidates();
             return;
         }
+
         MultiPredicate predicate = helper.getPredicateFromPos(pattern, pos, frontFacing, upFacing, false);
         if (predicate == null) {
             clearCandidates();
@@ -281,4 +353,7 @@ public class PatternPreviewWidget extends WidgetGroup {
         selectedPredicateTooltips = List.of();
         candidates.clearAllWidgets();
     }
+
+    private record PreviewVariant(String structureName, Map<Integer, Integer> sliceRepeats,
+                                  List<Integer> dimensions) {}
 }
