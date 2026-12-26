@@ -11,8 +11,8 @@ import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
-import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -237,8 +237,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 // Pass the alternatives themselves; wrapping the list with List.of creates
                 // a nested list and prevents JEI from receiving the actual item ingredients.
                 gtSlot.setRecipeViewerIngredients(stacks);
-                gtSlot.setOnAddedTooltips((ignored, tooltip) ->
-                        tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
+                gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
             }
         }
     }
