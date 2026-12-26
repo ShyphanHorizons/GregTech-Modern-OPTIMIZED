@@ -118,7 +118,7 @@ public final class GTKubeJSMaterialDefinitions {
                         builder -> configure(builder, id, definition, definitions, entries)));
             }
         } catch (IOException exception) {
-            throw new IllegalStateException("Unable to load GT Augmentation materials from " + DIRECTORY, exception);
+            throw new IllegalStateException("Unable to load GTCEu materials from " + DIRECTORY, exception);
         }
     }
 
