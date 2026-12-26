@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
@@ -235,7 +236,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             int index = WidgetUtils.widgetIdIndex(widget);
             if (index < 0 || index >= contents.size()) continue;
             // Recipe capability alternatives are stored as a NonNullList.
-            var stacks = ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems();
+            List<ItemStack> stacks = asItemStackList(
+                    ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems());
             ItemStackHandler handler = new ItemStackHandler(1) {
 
                 @Override
@@ -268,9 +270,9 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
-                    return stacks[cycleIndex].copy();
+                    if (slotIndex != 0 || stacks.isEmpty()) return ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
+                    return stacks.get(cycleIndex).copy();
                 }
             };
             // getPosition() is already in window/root coordinates and includes
@@ -289,6 +291,24 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             visibleSlot.setId("gtce_visible_item_" + idPrefix + index);
             overlayLayer.addWidget(visibleSlot);
         }
+    }
+
+    /**
+     * Normalize recipe capability output across GTCEu/NeoForge API variants.
+     * Some versions expose ItemStack[], others expose a NonNullList<ItemStack>.
+     */
+    private static List<ItemStack> asItemStackList(Object rawStacks) {
+        List<ItemStack> result = new ArrayList<>();
+        if (rawStacks instanceof ItemStack[] array) {
+            for (ItemStack stack : array) {
+                if (stack != null && !stack.isEmpty()) result.add(stack);
+            }
+        } else if (rawStacks instanceof List<?> list) {
+            for (Object value : list) {
+                if (value instanceof ItemStack stack && !stack.isEmpty()) result.add(stack);
+            }
+        }
+        return List.copyOf(result);
     }
 
     private static void bindFluidSlots(WidgetGroup group, String idPrefix, List<Content> contents) {
