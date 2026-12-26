@@ -249,23 +249,19 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             };
             var content = contents.get(index);
             float chance = content.maxChance() > 0 ? (float) content.chance() / content.maxChance() : 1.0f;
-            slot.setHandlerSlot(handler, 0)
+            // The template slot supplies the legacy .rtui slot background and position only.
+            // Keep it empty and RENDER_ONLY: ModularUIRecipeCategory enumerates every
+            // IRecipeIngredientSlot in the widget tree, so populating this slot as well
+            // as the overlay creates two JEI ingredient slots for one recipe ingredient.
+            slot.setHandlerSlot(new ItemStackHandler(1), 0)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
-                    .setDrawHoverTips(true)
-                    .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
-                    .setXEIChance(chance);
-            if (slot instanceof SlotWidget gtSlot) {
-                // Keep the original widget registered for JEI's ingredient hit-testing.
-                gtSlot.setRecipeViewerIngredients(stacks);
-                gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
-            }
+                    .setDrawHoverTips(false)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY);
 
-            // Always draw the actual ingredient through a GTCEu slot in a root-level
-            // overlay. The .rtui template can contain image widgets above its slots,
-            // and even GTCEu slot subclasses inside that template can consequently be
-            // hidden. This independent slot is appended after the complete template
-            // and all recipe modifiers, while the original slot remains the hit target.
+            // Render and register the ingredient exactly once, in the final root-level
+            // layer. Its coordinates are copied from the original slot after the
+            // recipe group has been centered, so the 7.5.3 .rtui layout remains intact.
             ItemStackHandler visibleHandler = new ItemStackHandler(1) {
 
                 @Override
