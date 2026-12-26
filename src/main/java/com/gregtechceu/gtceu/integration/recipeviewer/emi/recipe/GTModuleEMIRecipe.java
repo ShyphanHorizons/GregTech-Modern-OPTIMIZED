@@ -54,7 +54,10 @@ public class GTModuleEMIRecipe extends ModularEmiRecipe<EquipmentFoundryRecipeWi
 
     @Override
     public List<EmiStack> getOutputs() {
-        return List.of();
+        return java.util.Arrays.stream(recipe.getEquipment().getItems())
+                .filter(stack -> !stack.isEmpty())
+                .map(EmiStack::of)
+                .toList();
     }
 
     @Override
