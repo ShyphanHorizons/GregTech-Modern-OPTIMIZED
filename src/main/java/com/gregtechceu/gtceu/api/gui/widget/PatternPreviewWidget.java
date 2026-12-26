@@ -117,6 +117,7 @@ public class PatternPreviewWidget extends WidgetGroup {
         definition.getStructurePatterns().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> {
+                    if (variantsByPattern.size() >= MAX_TOTAL_VARIANTS) return;
                     IBlockPattern pattern = entry.getValue().get();
                     if (pattern == null) return;
 
@@ -126,8 +127,9 @@ public class PatternPreviewWidget extends WidgetGroup {
                                 new LinkedHashMap<>());
                     } else if (pattern instanceof ExpandablePattern expandablePattern) {
                         if (expandablePattern.getBoundsConstraints() == null) return;
-                        addExpandableVariants(patternVariants, entry.getKey(),
-                                expandablePattern.getBoundsConstraints().apply(), 0, new ArrayList<>());
+                        List<IntIntPair> constraints = expandablePattern.getBoundsConstraints().apply();
+                        if (constraints == null) return;
+                        addExpandableVariants(patternVariants, entry.getKey(), constraints, 0, new ArrayList<>());
                     } else {
                         patternVariants.add(new PreviewVariant(entry.getKey(), Map.of(), List.of()));
                     }
