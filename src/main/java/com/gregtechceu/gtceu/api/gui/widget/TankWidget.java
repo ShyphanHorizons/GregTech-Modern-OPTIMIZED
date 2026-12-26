@@ -240,10 +240,10 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
 
     @Override
     public List<Object> getXEIIngredients() {
-        if (recipeViewerFluids != null && GTCEu.Mods.isJEILoaded()) {
+        if (recipeViewerFluids != null) {
             List<Object> ingredients = new ArrayList<>();
             for (FluidStack fluid : recipeViewerFluids) {
-                Object ingredient = JEICallWrapper.getJEIFluidClickable(fluid, getPosition(), getSize());
+                Object ingredient = convertIngredient(fluid);
                 if (ingredient != null) ingredients.add(ingredient);
             }
             return ingredients;
