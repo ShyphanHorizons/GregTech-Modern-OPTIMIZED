@@ -250,6 +250,13 @@ public class FisherMachine extends TieredEnergyMachine
         group.addWidget(new ToggleButtonWidget(4, 26, 20, 20, GuiTextures.TOGGLE_BUTTON_BACK,
                 this::isJunkEnabled, this::setJunkEnabled));
         group.addWidget(new LabelWidget(28, 30, () -> "Discard junk: " + (isJunkEnabled() ? "yes" : "no")));
+        group.addWidget(new LabelWidget(52, 48, () -> energyContainer.getEnergyStored() + " / " +
+                energyContainer.getEnergyCapacity() + " EU"));
+        var battery = getTraitHolder().getTrait(BatterySlotTrait.class);
+        if (battery != null) {
+            group.addWidget(new SlotWidget(battery.getStorage(), 0, 150, 26)
+                    .setBackground(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY));
+        }
         group.addWidget(new SlotWidget(baitHandler.storage, 0, 4, 52)
                 .setBackground(GuiTextures.SLOT, GuiTextures.STRING_SLOT_OVERLAY));
         for (int i = 0; i < cache.getSize(); i++) {
