@@ -75,11 +75,11 @@ public final class RecipeMachineUIBuilder {
         root.addWidget(new LabelWidget(8, 5,
                 () -> machine.self().getDefinition().asStack().getHoverName().getString()));
 
-        addItemSlots(root, machine, IO.IN, layout, inputX, gridY);
-        addFluidSlots(root, machine, IO.IN, layout, inputX, gridY);
-        addItemSlots(root, machine, IO.OUT, layout, outputX, gridTop
+        addItemSlots(root, machine, recipeType, IO.IN, layout, inputX, gridY);
+        addFluidSlots(root, machine, recipeType, IO.IN, layout, inputX, gridY);
+        addItemSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop
                 + (gridHeight - outputSize.height()) / 2);
-        addFluidSlots(root, machine, IO.OUT, layout, outputX, gridTop
+        addFluidSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop
                 + (gridHeight - outputSize.height()) / 2);
 
         int progressX = gridLeft + sideWidth + 10;
@@ -136,7 +136,8 @@ public final class RecipeMachineUIBuilder {
 
     private static String recipeInfo(GTRecipe recipe) {
         if (recipe == null) return Component.translatable("gtceu.gui.recipe.no_recipe").getString();
-        return Component.translatable("gtceu.gui.recipe.duration", recipe.duration).getString();
+        return "Processing: " + String.format(java.util.Locale.ROOT, "%.2f s", recipe.duration / 20.0) +
+                " (" + recipe.duration + " ticks)";
     }
 
     private static String voltageInfo(IRecipeLogicMachine machine) {
@@ -146,7 +147,9 @@ public final class RecipeMachineUIBuilder {
             return displayVoltage > 0 ? "Voltage: " + displayVoltage + " EU/t" : "";
         }
         var eut = recipe.getInputEUt();
-        return "EU/t: " + eut.voltage() + " (" + eut.amperage() + "A)";
+        long machineVoltage = machine.getDisplayRecipeVoltage();
+        String machineLimit = machineVoltage > 0 ? " | machine limit: " + machineVoltage + " EU/t" : "";
+        return "EU/t: " + eut.voltage() + " (" + eut.amperage() + "A)" + machineLimit;
     }
 
     private static GridSize gridSize(GTRecipeTypeUILayout layout, GTRecipeType recipeType, IO io) {
@@ -165,31 +168,35 @@ public final class RecipeMachineUIBuilder {
         return new GridSize(Math.max(0, maxX), Math.max(0, maxY));
     }
 
-    private static void addItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder, IO io,
-                                     GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
+    private static void addItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder, GTRecipeType recipeType,
+                                     IO io, GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
         List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, ItemRecipeCapability.CAP);
         int index = 0;
+        int maximum = recipeType.getMaxSlots(ItemRecipeCapability.CAP, io);
         for (IRecipeHandler<?> recipeHandler : handlers) {
             if (!(recipeHandler instanceof IItemHandlerModifiable itemHandler)) continue;
-            for (int slot = 0; slot < itemHandler.getSlots(); slot++) {
+            for (int slot = 0; slot < itemHandler.getSlots() && index < maximum; slot++) {
                 Position position = layout.getSlotPosition(io, ItemRecipeCapability.CAP, index++);
                 root.addWidget(new SlotWidget(itemHandler, slot,
                         offsetX + position.x, offsetY + position.y, true, io == IO.IN));
             }
+            if (index >= maximum) break;
         }
     }
 
-    private static void addFluidSlots(WidgetGroup root, IRecipeCapabilityHolder holder, IO io,
-                                      GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
+    private static void addFluidSlots(WidgetGroup root, IRecipeCapabilityHolder holder, GTRecipeType recipeType,
+                                      IO io, GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
         List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, FluidRecipeCapability.CAP);
         int index = 0;
+        int maximum = recipeType.getMaxSlots(FluidRecipeCapability.CAP, io);
         for (IRecipeHandler<?> recipeHandler : handlers) {
             if (!(recipeHandler instanceof IFluidHandler fluidHandler)) continue;
-            for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
+            for (int tank = 0; tank < fluidHandler.getTanks() && index < maximum; tank++) {
                 Position position = layout.getSlotPosition(io, FluidRecipeCapability.CAP, index++);
                 root.addWidget(new TankWidget(fluidHandler, tank,
                         offsetX + position.x, offsetY + position.y, io == IO.IN, io == IO.OUT));
             }
+            if (index >= maximum) break;
         }
     }
 
