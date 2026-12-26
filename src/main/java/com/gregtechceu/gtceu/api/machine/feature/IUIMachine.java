@@ -33,6 +33,10 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
     @Override
     default ModularUI createUI(Player player) {
         EditableMachineUI editableUI = self().getDefinition().getEditableUI();
+        if (this instanceof IRecipeLogicMachine recipeMachine &&
+                (editableUI == null || editableUI.getUiPath().equals(GTCEu.id("general_machine")))) {
+            return RecipeMachineUIBuilder.create(recipeMachine, player);
+        }
         if (editableUI != null) {
             WidgetGroup root = null;
             if (GTCEu.isClientSide() && Minecraft.getInstance().level != null) {
