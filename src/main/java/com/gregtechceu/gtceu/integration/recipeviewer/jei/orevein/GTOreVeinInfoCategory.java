@@ -41,7 +41,7 @@ public class GTOreVeinInfoCategory extends ModularUIRecipeCategory<GTOreDefiniti
         super(ore -> new ModularWrapper<>(new OreVeinRecipeWidget(ore)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(
                 ChemicalHelper.get(TagPrefix.rawOre, GTMaterials.Iron));
-        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, getMaxHeight());
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
@@ -85,7 +85,18 @@ public class GTOreVeinInfoCategory extends ModularUIRecipeCategory<GTOreDefiniti
 
     @Override
     public int getHeight() {
-        return HEIGHT;
+        return getMaxHeight();
+    }
+
+    private static int getMaxHeight() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return HEIGHT;
+        return Math.max(HEIGHT, level.registryAccess().registryOrThrow(GTRegistries.Keys.ORE_VEIN)
+                .stream()
+                .filter(GTOreDefinition::canGenerate)
+                .mapToInt(OreVeinRecipeWidget::getOreHeight)
+                .max()
+                .orElse(HEIGHT));
     }
 
     @Override
