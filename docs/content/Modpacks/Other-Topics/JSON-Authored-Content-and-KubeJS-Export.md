@@ -74,7 +74,7 @@ Create recipe files in `config/gtceu/recipes/`. The exporter validates each file
 
 The schema supports item/fluid inputs and outputs, tags, non-consumable ingredients, chanced ingredients and outputs with chance logic, per-tick ingredients, ranged item/fluid ingredients, recipe conditions, scanner and research-station requirements, cleanroom, EU/CWU, scalar recipe data, SNBT data, and additional typed GTCEu recipe-builder properties. FTB Quests and Heracles conditions require their respective mods.
 
-Run `/gtceu export` as an operator after editing the files. It writes the generated KubeJS server script and validates/copies portable multiblock blueprints from `config/gtceu/multiblocks/` to `config/gtceu/exports/multiblocks/`. The exporter replaces its generated script atomically. Edit the JSON source files, not the generated script. KubeJS must be installed for the generated script to execute.
+Run `/gtceu export` as an operator after editing the files. It writes the generated KubeJS server script and validates/copies portable multiblock blueprints from `config/gtceu/multiblocks/` to `config/gtceu/exports/multiblocks/`. The same exporter is exposed to KubeJS as `GTRecipeJsonExportService.export()`. The exporter replaces its generated script atomically. Edit the JSON source files, not the generated script. KubeJS must be installed for the generated script to execute.
 
 GTCEu 8.x does not expose every recipe field through its KubeJS builder. The exporter rejects unsupported `hidden` and `keep_spoiling_progress` fields instead of silently discarding them.
 
