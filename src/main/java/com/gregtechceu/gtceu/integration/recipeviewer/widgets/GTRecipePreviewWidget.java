@@ -68,7 +68,13 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         setBackground(GuiTextures.BACKGROUND);
 
         WidgetGroup recipeGroup = layout.createEditableUITemplate(false, false).createDefault();
-        recipeGroup.setSelfPosition(new Position(0, 0));
+        // The 7.0.2 JEI layout reserves a minimum 150px recipe canvas and centers
+        // narrower recipe templates inside it. Keep the widget group and its JEI
+        // clickable-ingredient bounds in the same coordinate space; anchoring the
+        // group at x=0 shifts every item/fluid overlay to the left for narrow types.
+        int recipeCanvasWidth = Math.max(150, recipeGroup.getSize().width);
+        int recipeGroupOffsetX = Math.max(0, (recipeCanvasWidth - recipeGroup.getSize().width) / 2);
+        recipeGroup.setSelfPosition(new Position(recipeGroupOffsetX, 0));
         WidgetUtils.widgetByIdForEach(recipeGroup, "^progress$", ProgressWidget.class,
                 progress -> progress.setProgressSupplier(ProgressWidget.JEIProgress));
         WidgetUtils.widgetByIdForEach(recipeGroup, "^progress$", DualProgressWidget.class,
