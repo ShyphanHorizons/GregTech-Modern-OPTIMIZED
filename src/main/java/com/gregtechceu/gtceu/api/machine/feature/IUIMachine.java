@@ -10,11 +10,32 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.custom.PlayerInventoryWidget;
+import com.lowdragmc.lowdraglib.utils.Position;
 
 /**
  * A machine that has a gui that can be opened via right click.
  */
 public interface IUIMachine extends IUIHolder, IMachineFeature {
+
+    /**
+     * Default functional shell for machines which do not provide a specialized UI.
+     * Recipe machines can override this to add their recipe slots and controls.
+     */
+    @Override
+    default ModularUI createUI(Player player) {
+        WidgetGroup root = new WidgetGroup(0, 0, 176, 166);
+        root.addWidget(new LabelWidget(8, 6,
+                () -> self().getDefinition().asStack().getHoverName().getString()));
+        PlayerInventoryWidget inventory = new PlayerInventoryWidget();
+        inventory.setPlayer(player);
+        inventory.setSelfPosition(new Position(2, 80));
+        root.addWidget(inventory);
+        return new ModularUI(176, 166, this, player).widget(root);
+    }
 
     default boolean shouldOpenUI(Player player, InteractionHand hand, BlockHitResult hit) {
         return true;
