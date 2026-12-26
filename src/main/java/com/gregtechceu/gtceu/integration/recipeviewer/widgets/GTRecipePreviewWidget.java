@@ -217,7 +217,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
-                    .setRecipeViewerIngredients(stacks)
+                    .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
                     .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
         }
     }
