@@ -4,15 +4,17 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.integration.recipeviewer.jei.GTJeiSimpleCategory;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -21,23 +23,26 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.Arrays;
-import java.util.Objects;
 
-public class GTBedrockOreInfoCategory extends GTJeiSimpleCategory<BedrockOreDefinition> {
+public class GTBedrockOreInfoCategory extends ModularUIRecipeCategory<BedrockOreDefinition> {
 
-    private static final int COLUMNS = 8;
-    private static final int SLOT_SIZE = 18;
+    private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
+    private static final int HEIGHT = 180;
 
     public static final RecipeType<BedrockOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("bedrock_ore_diagram"), BedrockOreDefinition.class);
 
+    private final IDrawable icon;
+    private final IDrawable background;
+
     public GTBedrockOreInfoCategory(IJeiHelpers helpers) {
-        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.bedrock_ores"),
-                Items.RAW_IRON.getDefaultInstance(), 180, 300);
+        super(ore -> new ModularWrapper<>(new OreVeinRecipeWidget(ore)));
+        this.icon = helpers.getGuiHelper().createDrawableItemStack(Items.RAW_IRON.getDefaultInstance());
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
-        registry.addRecipes(RECIPE_TYPE, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess()
+        registry.addRecipes(RECIPE_TYPE, Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).stream()
                 .filter(BedrockOreDefinition::canGenerate).toList());
     }
@@ -49,16 +54,42 @@ public class GTBedrockOreInfoCategory extends GTJeiSimpleCategory<BedrockOreDefi
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
-        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter))
+        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
                 .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
-        var outputs = OreVeinRecipeWidget.getRawMaterialList(ore).stream()
-                .filter(stack -> !stack.isEmpty()).toList();
-        for (int index = 0; index < outputs.size(); index++) {
-            int x = 4 + (index % COLUMNS) * SLOT_SIZE;
-            int y = 4 + (index / COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
-                    .addIngredient(VanillaTypes.ITEM_STACK, outputs.get(index));
-        }
+        OreVeinRecipeWidget.getRawMaterialList(ore).stream()
+                .filter(stack -> !stack.isEmpty())
+                .forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
+    }
+
+    @Override
+    public RecipeType<BedrockOreDefinition> getRecipeType() {
+        return RECIPE_TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("recipeviewer.gtceu.category.bedrock_ores");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
     }
 }
