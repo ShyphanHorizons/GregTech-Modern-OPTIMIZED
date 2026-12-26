@@ -259,8 +259,15 @@ public class ItemCollectorMachine extends TieredEnergyMachine
         int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(output.getSize()))));
         int rows = (output.getSize() + columns - 1) / columns;
         WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
-        group.addWidget(new LabelWidget(4, 4, "Collection range"));
+        var battery = getTraitHolder().getTrait(BatterySlotTrait.class);
+        if (battery != null) {
+            group.addWidget(new SlotWidget(battery.getStorage(), 0, 4, 2)
+                    .setBackground(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY));
+        }
+        group.addWidget(new LabelWidget(28, 4, "Collection range"));
         group.addWidget(new IntInputWidget(100, 2, 70, 20, this::getRange, this::setRange));
+        group.addWidget(new LabelWidget(28, 22, () -> energyContainer.getEnergyStored() + " / " +
+                energyContainer.getEnergyCapacity() + " EU"));
         group.addWidget(new SlotWidget(filterInventory, 0, 4, 32)
                 .setBackground(GuiTextures.SLOT, GuiTextures.FILTER_SLOT_OVERLAY));
         for (int i = 0; i < output.getSize(); i++) {
