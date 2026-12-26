@@ -90,16 +90,22 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 progress -> progress.setProgressSupplier(ProgressWidget.JEIProgress));
         addWidget(recipeGroup);
 
+        // Render item slots in a dedicated root-level layer. A layout template may
+        // contain image widgets whose draw order covers child slots; this layer is
+        // appended after the complete recipe template so item icons are always on top.
+        WidgetGroup itemOverlayLayer = new WidgetGroup(0, 0,
+                Math.max(150, recipeGroup.getSize().width), layout.getRecipeViewerSize().height);
         if (bindIngredients) {
-            bindItemSlots(recipeGroup, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
+            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
                     recipe.getTickInputContents(ItemRecipeCapability.CAP)));
-            bindItemSlots(recipeGroup, "item_out_", all(recipe.getOutputContents(ItemRecipeCapability.CAP),
+            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_out_", all(recipe.getOutputContents(ItemRecipeCapability.CAP),
                     recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
             bindFluidSlots(recipeGroup, "fluid_in_", all(recipe.getInputContents(FluidRecipeCapability.CAP),
                     recipe.getTickInputContents(FluidRecipeCapability.CAP)));
             bindFluidSlots(recipeGroup, "fluid_out_", all(recipe.getOutputContents(FluidRecipeCapability.CAP),
                     recipe.getTickOutputContents(FluidRecipeCapability.CAP)));
         }
+        addWidget(itemOverlayLayer);
 
         int infoY = recipeGroup.getSize().height + 5;
         if (!recipe.data.getBoolean("hide_duration")) {
@@ -215,7 +221,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         return result;
     }
 
-    private static void bindItemSlots(WidgetGroup group, String idPrefix, List<Content> contents) {
+    private static void bindItemSlots(WidgetGroup group, WidgetGroup overlayLayer, int groupOffsetX,
+                                      String idPrefix, List<Content> contents) {
         for (Widget widget : WidgetUtils.getWidgetsById(group, "^" + idPrefix + "[0-9]+$")) {
             // Legacy .rtui files can deserialize a vanilla LDLib slot instead of the
             // registered GTCEu subclass. Bind both forms; otherwise the slot remains
@@ -228,9 +235,9 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
-                    return stacks.get(cycleIndex).copy();
+                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                    return stacks[cycleIndex].copy();
                 }
             };
             var content = contents.get(index);
@@ -251,10 +258,17 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 // viewer rendering/tooltip bridge. Put a real GTCEu slot directly above
                 // each such slot so the item is visibly drawn by LDLib's normal slot
                 // renderer, while retaining the original slot as the layout hit target.
-                ItemStackHandler visibleHandler = new ItemStackHandler(1);
-                visibleHandler.setStackInSlot(0, stacks[0].copy());
+                ItemStackHandler visibleHandler = new ItemStackHandler(1) {
+                    @Override
+                    public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
+                        if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
+                        int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                        return stacks[cycleIndex].copy();
+                    }
+                };
                 Position position = widget.getPosition();
-                SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0, position.x, position.y, false, false)
+                SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0,
+                        groupOffsetX + position.x, position.y, false, false)
                         .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                         .setCanTakeItems(false)
                         .setCanPutItems(false)
@@ -263,7 +277,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                         .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
                         .setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
                 visibleSlot.setId("gtce_forced_item_" + idPrefix + index);
-                group.addWidget(visibleSlot);
+                overlayLayer.addWidget(visibleSlot);
             }
         }
     }
