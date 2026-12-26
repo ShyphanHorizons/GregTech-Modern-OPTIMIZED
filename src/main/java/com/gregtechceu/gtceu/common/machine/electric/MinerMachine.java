@@ -101,7 +101,10 @@ public class MinerMachine extends WorkableTieredMachine
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 88);
+        int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(exportItems.getSlots()))));
+        int rows = (exportItems.getSlots() + columns - 1) / columns;
+        int height = Math.max(88, 16 + rows * 18);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 128 + columns * 18, height);
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
                 () -> "Mining radius: " + getRecipeLogic().getCurrentRadius()));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 24,
@@ -112,6 +115,19 @@ public class MinerMachine extends WorkableTieredMachine
                 () -> Objects.requireNonNull(getRecipeLogic().getCustomProgressLine()).getString()));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 64,
                 () -> isWorkingEnabled() ? "Enabled" : "Paused"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 78,
+                () -> energyContainer.getEnergyStored() + " / " + energyContainer.getEnergyCapacity() + " EU"));
+        var battery = getTraitHolder().getTrait(BatterySlotTrait.class);
+        if (battery != null) {
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(battery.getStorage(), 0, 100, 4)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                            com.gregtechceu.gtceu.api.gui.GuiTextures.CHARGER_OVERLAY));
+        }
+        for (int i = 0; i < exportItems.getSlots(); i++) {
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(exportItems.storage, i,
+                    120 + (i % columns) * 18, 8 + (i / columns) * 18)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        }
         return group;
     }
 
