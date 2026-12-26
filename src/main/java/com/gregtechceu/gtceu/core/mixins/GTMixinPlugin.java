@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.core.mixins;
 import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 import com.gregtechceu.gtceu.core.config.Option;
 
-import net.neoforged.fml.ModList;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.UnknownNullability;
@@ -52,11 +50,6 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
         }
 
         String mixin = mixinClassName.substring(MIXIN_PACKAGE_ROOT.length());
-
-        if (mixin.equals("client.GuiGraphicsAvaritiaEffectsMixin")
-                && (!ModList.get().isLoaded("avaritia") || !ModList.get().isLoaded("kubejs"))) {
-            return false;
-        }
 
         if (!isOptionEnabled(mixin)) {
             return false;
