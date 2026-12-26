@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.feature;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 
@@ -32,6 +33,7 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
             return RecipeMachineUIBuilder.create(recipeMachine, player);
         }
         WidgetGroup root = new WidgetGroup(0, 0, 176, 166);
+        root.setBackground(GuiTextures.BACKGROUND);
         root.addWidget(new LabelWidget(8, 6,
                 () -> self().getDefinition().asStack().getHoverName().getString()));
         PlayerInventoryWidget inventory = new PlayerInventoryWidget();
