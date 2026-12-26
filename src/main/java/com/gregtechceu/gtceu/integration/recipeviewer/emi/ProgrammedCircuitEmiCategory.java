@@ -19,8 +19,8 @@ import java.util.stream.IntStream;
 public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
     public static final ProgrammedCircuitEmiCategory CATEGORY = new ProgrammedCircuitEmiCategory();
-    private static final int CIRCUIT_COUNT = 33;
-    private static final int COLUMNS = 11;
+    private static final int CIRCUIT_COUNT = 32;
+    private static final int COLUMNS = 8;
     private static final int SLOT_SIZE = 18;
 
     public ProgrammedCircuitEmiCategory() {
@@ -55,24 +55,24 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
         @Override
         public List<EmiStack> getOutputs() {
-            return IntStream.range(0, CIRCUIT_COUNT).mapToObj(IntCircuitBehaviour::stack).map(EmiStack::of).toList();
+            return IntStream.rangeClosed(1, CIRCUIT_COUNT).mapToObj(IntCircuitBehaviour::stack).map(EmiStack::of).toList();
         }
 
         @Override
         public int getDisplayWidth() {
-            return 4 + COLUMNS * SLOT_SIZE;
+            return 150;
         }
 
         @Override
         public int getDisplayHeight() {
-            return 4 + 3 * SLOT_SIZE;
+            return 80;
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
             for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
-                int x = 4 + (circuit % COLUMNS) * SLOT_SIZE;
-                int y = 4 + (circuit / COLUMNS) * SLOT_SIZE;
+                int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
+                int y = (circuit / COLUMNS) * SLOT_SIZE;
                 widgets.addSlot(EmiIngredient.of(List.of(EmiStack.of(IntCircuitBehaviour.stack(circuit)))), x, y).drawBack(true);
             }
         }
