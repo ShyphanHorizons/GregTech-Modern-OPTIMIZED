@@ -7,124 +7,158 @@ import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.custom.PlayerInventoryWidget;
 import com.lowdragmc.lowdraglib.utils.Position;
+import com.lowdragmc.lowdraglib.utils.Size;
 
 import java.util.List;
 
 /**
- * Builds the standard interactive recipe-machine UI from the machine's live capability handlers.
- * The widgets operate on the actual machine traits; they do not create client-side shadow inventories.
+ * Builds the 7.0.2-style machine recipe layout from the recipe type's shared slot map.
+ *
+ * <p>Input and output positions are taken from {@link GTRecipeTypeUILayout}, the same
+ * layout metadata used by recipe viewers. This prevents item and fluid widgets from
+ * being independently placed on top of each other and keeps the machine UI aligned
+ * with the recipe viewer when a recipe type has mixed capabilities.</p>
  */
 public final class RecipeMachineUIBuilder {
 
-    private static final int WIDTH = 176;
-    private static final int HEIGHT = 166;
-    private static final int MAX_VISIBLE_SLOTS_PER_IO = 6;
+    private static final int MIN_WIDTH = 176;
+    private static final int INVENTORY_TOP_GAP = 22;
+    private static final int INFO_TOP_GAP = 7;
+    private static final int INFO_LINE_HEIGHT = 10;
+    private static final int BOTTOM_PADDING = 8;
 
     private RecipeMachineUIBuilder() {}
 
     public static ModularUI create(IRecipeLogicMachine machine, Player player) {
-        WidgetGroup root = new WidgetGroup(0, 0, WIDTH, HEIGHT);
+        GTRecipeType recipeType = machine.getRecipeType();
+        GTRecipeTypeUILayout layout = recipeType.getUiLayout();
+
+        GridSize inputSize = gridSize(layout, recipeType, IO.IN);
+        GridSize outputSize = gridSize(layout, recipeType, IO.OUT);
+        int sideWidth = Math.max(inputSize.width(), outputSize.width());
+        int gridHeight = Math.max(inputSize.height(), outputSize.height());
+        int contentWidth = sideWidth * 2 + 40;
+        int width = Math.max(MIN_WIDTH, contentWidth + 16);
+
+        int gridTop = 18;
+        int gridLeft = (width - contentWidth) / 2;
+        int inputX = gridLeft + (sideWidth - inputSize.width()) / 2;
+        int outputX = gridLeft + sideWidth + 40 + (sideWidth - outputSize.width()) / 2;
+        int gridY = gridTop + (gridHeight - inputSize.height()) / 2;
+
+        int infoTop = gridTop + gridHeight + INFO_TOP_GAP;
+        int inventoryTop = infoTop + INFO_LINE_HEIGHT * 3 + INVENTORY_TOP_GAP;
+        int height = Math.max(166, inventoryTop + 72 + BOTTOM_PADDING);
+
+        WidgetGroup root = new WidgetGroup(0, 0, width, height);
         root.setBackground(GuiTextures.BACKGROUND);
         root.addWidget(new LabelWidget(8, 5,
                 () -> machine.self().getDefinition().asStack().getHoverName().getString()));
 
-        addItemSlots(root, machine, IO.IN, 8, true, true);
-        addFluidSlots(root, machine, IO.IN, 66, true);
-        addItemSlots(root, machine, IO.OUT, 122, true, false);
-        addFluidSlots(root, machine, IO.OUT, 66, false);
+        addItemSlots(root, machine, IO.IN, layout, inputX, gridY);
+        addFluidSlots(root, machine, IO.IN, layout, inputX, gridY);
+        addItemSlots(root, machine, IO.OUT, layout, outputX, gridTop
+                + (gridHeight - outputSize.height()) / 2);
+        addFluidSlots(root, machine, IO.OUT, layout, outputX, gridTop
+                + (gridHeight - outputSize.height()) / 2);
 
-        root.addWidget(new LabelWidget(8, 66, () -> "Recipe: " +
-                machine.getRecipeLogic().getStatus().name()));
-        root.addWidget(new LabelWidget(8, 76, () -> "Progress: " +
-                machine.getProgress() + "/" + machine.getMaxProgress()));
+        int progressX = gridLeft + sideWidth + 10;
+        int progressY = gridTop + gridHeight / 2 - 10;
+        root.addWidget(new ProgressWidget(
+                () -> machine.getMaxProgress() <= 0 ? 0.0 :
+                        Math.min(1.0, (double) machine.getProgress() / machine.getMaxProgress()),
+                progressX, progressY, 20, 20, layout.getProgressBar()));
+
+        root.addWidget(new LabelWidget(8, infoTop,
+                () -> Component.translatable("gtceu.gui.recipe.status",
+                        Component.translatable("gtceu.recipe.status." +
+                                machine.getRecipeLogic().getStatus().name().toLowerCase()).getString())
+                        .getString()));
+        root.addWidget(new LabelWidget(8, infoTop + INFO_LINE_HEIGHT,
+                () -> recipeInfo(machine.getRecipeLogic().getLastRecipe())));
+        root.addWidget(new LabelWidget(8, infoTop + INFO_LINE_HEIGHT * 2,
+                () -> voltageInfo(machine)));
 
         PlayerInventoryWidget inventory = new PlayerInventoryWidget();
         inventory.setPlayer(player);
-        inventory.setSelfPosition(new Position(2, 84));
+        inventory.setSelfPosition(new Position(2, inventoryTop));
         root.addWidget(inventory);
-        return new ModularUI(WIDTH, HEIGHT, machine, player).widget(root);
+        return new ModularUI(width, height, machine, player).widget(root);
     }
 
-    /**
-     * Adds compact, interactive IO controls to the electric multiblock's main page.
-     * The controller exposes the aggregated handlers of its formed parts.
-     */
-    public static void addMultiblockIO(WidgetGroup root, IRecipeLogicMachine machine) {
-        addCompactItemSlots(root, machine, IO.IN, 4, 76);
-        addCompactItemSlots(root, machine, IO.OUT, 58, 76);
-        addCompactFluidSlots(root, machine, IO.IN, 4, 50);
-        addCompactFluidSlots(root, machine, IO.OUT, 58, 50);
+    private static String recipeInfo(GTRecipe recipe) {
+        if (recipe == null) return Component.translatable("gtceu.gui.recipe.no_recipe").getString();
+        return Component.translatable("gtceu.gui.recipe.duration", recipe.duration).getString();
     }
 
-    private static void addCompactItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder,
-                                            IO io, int startX, int y) {
-        List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, ItemRecipeCapability.CAP);
-        int visible = 0;
-        for (IRecipeHandler<?> recipeHandler : handlers) {
-            if (!(recipeHandler instanceof IItemHandlerModifiable itemHandler)) continue;
-            for (int slot = 0; slot < itemHandler.getSlots() && visible < 3; slot++) {
-                root.addWidget(new SlotWidget(itemHandler, slot, startX + visible * 18, y,
-                        true, io == IO.IN));
-                visible++;
-            }
-            if (visible >= 3) break;
+    private static String voltageInfo(IRecipeLogicMachine machine) {
+        GTRecipe recipe = machine.getRecipeLogic().getLastRecipe();
+        if (recipe == null) {
+            long displayVoltage = machine.getDisplayRecipeVoltage();
+            return displayVoltage > 0 ? "Voltage: " + displayVoltage + " EU/t" : "";
         }
+        var eut = recipe.getInputEUt();
+        return "EU/t: " + eut.voltage() + " (" + eut.amperage() + "A)";
     }
 
-    private static void addCompactFluidSlots(WidgetGroup root, IRecipeCapabilityHolder holder,
-                                             IO io, int startX, int y) {
-        List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, FluidRecipeCapability.CAP);
-        int visible = 0;
-        for (IRecipeHandler<?> recipeHandler : handlers) {
-            if (!(recipeHandler instanceof IFluidHandler fluidHandler)) continue;
-            for (int tank = 0; tank < fluidHandler.getTanks() && visible < 3; tank++) {
-                root.addWidget(new TankWidget(fluidHandler, tank, startX + visible * 18, y,
-                        io == IO.IN, io == IO.OUT));
-                visible++;
-            }
-            if (visible >= 3) break;
+    private static GridSize gridSize(GTRecipeTypeUILayout layout, GTRecipeType recipeType, IO io) {
+        int maxX = 0;
+        int maxY = 0;
+        for (int i = 0; i < recipeType.getMaxSlots(ItemRecipeCapability.CAP, io); i++) {
+            Position position = layout.getSlotPosition(io, ItemRecipeCapability.CAP, i);
+            maxX = Math.max(maxX, position.x + 18);
+            maxY = Math.max(maxY, position.y + 18);
         }
+        for (int i = 0; i < recipeType.getMaxSlots(FluidRecipeCapability.CAP, io); i++) {
+            Position position = layout.getSlotPosition(io, FluidRecipeCapability.CAP, i);
+            maxX = Math.max(maxX, position.x + 18);
+            maxY = Math.max(maxY, position.y + 18);
+        }
+        return new GridSize(Math.max(0, maxX), Math.max(0, maxY));
     }
 
     private static void addItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder, IO io,
-                                     int startX, boolean canTake, boolean canPut) {
+                                     GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
         List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, ItemRecipeCapability.CAP);
-        int visible = 0;
+        int index = 0;
         for (IRecipeHandler<?> recipeHandler : handlers) {
             if (!(recipeHandler instanceof IItemHandlerModifiable itemHandler)) continue;
-            for (int slot = 0; slot < itemHandler.getSlots() && visible < MAX_VISIBLE_SLOTS_PER_IO; slot++) {
-                int x = startX + (visible % 3) * 18;
-                int y = 25 + (visible / 3) * 20;
-                root.addWidget(new SlotWidget(itemHandler, slot, x, y, canTake, canPut));
-                visible++;
+            for (int slot = 0; slot < itemHandler.getSlots(); slot++) {
+                Position position = layout.getSlotPosition(io, ItemRecipeCapability.CAP, index++);
+                root.addWidget(new SlotWidget(itemHandler, slot,
+                        offsetX + position.x, offsetY + position.y, true, io == IO.IN));
             }
-            if (visible >= MAX_VISIBLE_SLOTS_PER_IO) break;
         }
     }
 
     private static void addFluidSlots(WidgetGroup root, IRecipeCapabilityHolder holder, IO io,
-                                      int startX, boolean canFill) {
+                                      GTRecipeTypeUILayout layout, int offsetX, int offsetY) {
         List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, FluidRecipeCapability.CAP);
-        int visible = 0;
+        int index = 0;
         for (IRecipeHandler<?> recipeHandler : handlers) {
             if (!(recipeHandler instanceof IFluidHandler fluidHandler)) continue;
-            for (int tank = 0; tank < fluidHandler.getTanks() && visible < 3; tank++) {
-                int x = startX + visible * 18;
-                int y = io == IO.IN ? 25 : 45;
-                root.addWidget(new TankWidget(fluidHandler, tank, x, y, canFill, !canFill));
-                visible++;
+            for (int tank = 0; tank < fluidHandler.getTanks(); tank++) {
+                Position position = layout.getSlotPosition(io, FluidRecipeCapability.CAP, index++);
+                root.addWidget(new TankWidget(fluidHandler, tank,
+                        offsetX + position.x, offsetY + position.y, io == IO.IN, io == IO.OUT));
             }
-            if (visible >= 3) break;
         }
     }
+
+    private record GridSize(int width, int height) {}
 }
