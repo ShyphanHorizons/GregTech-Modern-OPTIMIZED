@@ -59,13 +59,13 @@ public final class GTKubeJSLiveMultiblocks {
                         // addon (materials, recipes, editor, and compatibility hooks)
                         // from loading.
                         GTCEu.LOGGER.error(
-                                "Skipping invalid GT Augmentation multiblock definition '{}': {}",
+                                "Skipping invalid GTCEu multiblock definition '{}': {}",
                                 path.getFileName(), exception.getMessage(), exception);
                     }
                 }
             }
         } catch (IOException exception) {
-            throw new IllegalStateException("Unable to load GT Augmentation multiblocks from " + DIRECTORY, exception);
+            throw new IllegalStateException("Unable to load GTCEu multiblocks from " + DIRECTORY, exception);
         }
     }
 
