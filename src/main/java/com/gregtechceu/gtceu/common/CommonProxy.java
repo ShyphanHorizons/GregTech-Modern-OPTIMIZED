@@ -69,6 +69,8 @@ import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.integration.ae2.AECompat;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
 import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
+import com.gregtechceu.gtceu.integration.kjs.GTKubeJSLiveMultiblocks;
+import com.gregtechceu.gtceu.integration.kjs.GTKubeJSMaterialDefinitions;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.kjs.helpers.KubeGTRegistryEventHandler;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
@@ -142,6 +144,7 @@ public class CommonProxy {
         MaterialIconSet.init();
         MaterialIconType.init();
         GTMaterials.init(modBus);
+        GTKubeJSMaterialDefinitions.register(REGISTRATE);
         GTMedicalConditions.init();
         TagPrefix.init();
 
@@ -178,6 +181,7 @@ public class CommonProxy {
         GTMachineUtils.init();
         GTCovers.init();
         GTMachines.init();
+        GTKubeJSLiveMultiblocks.register(REGISTRATE);
 
         GTEntityTypes.init();
         GTIngredientTypes.init(modBus);
