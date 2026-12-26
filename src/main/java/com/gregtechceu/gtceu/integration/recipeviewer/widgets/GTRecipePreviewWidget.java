@@ -241,7 +241,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
                     if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
                     int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
-                    return stacks[cycleIndex].copy();
+                    return stacks.get(cycleIndex).copy();
                 }
             };
             var content = contents.get(index);
@@ -269,7 +269,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
                     if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
                     int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
-                    return stacks[cycleIndex].copy();
+                    return stacks.get(cycleIndex).copy();
                 }
             };
             // getPosition() is already in window/root coordinates and includes
