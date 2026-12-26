@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.multiblock;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
@@ -88,6 +89,7 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     public Widget createUIWidget() {
         WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
         group.addWidget(super.createUIWidget());
+        RecipeMachineUIBuilder.addMultiblockIO(group, this);
         group.addWidget(new LabelWidget(104, 4, () -> "Structure: " + (isFormed() ? "Formed" : "Incomplete")));
         group.addWidget(new LabelWidget(104, 18, () -> "Recipe: " + getRecipeLogic().getStatus().name()));
         group.addWidget(new LabelWidget(104, 32,
