@@ -30,9 +30,9 @@ public final class AvaritiaKubeJSIntegration {
                 }
                 Files.copy(input, SCRIPT);
             }
-            GTAugmentation.LOGGER.info("Installed optional Re:Avaritia KubeJS helper at {}", SCRIPT);
+            GTCEu.LOGGER.info("Installed optional Re:Avaritia KubeJS helper at {}", SCRIPT);
         } catch (IOException exception) {
-            GTAugmentation.LOGGER.error("Could not install optional Re:Avaritia KubeJS helper", exception);
+            GTCEu.LOGGER.error("Could not install optional Re:Avaritia KubeJS helper", exception);
         }
     }
 }
