@@ -94,7 +94,7 @@ Example shape:
 {
   "id": "gtceu:example_chemical_plant",
   "recipe_type": "gtceu:chemical_reactor",
-  "appearance_block": "gtceu:solid_machine_casing",
+  "appearance_block": "minecraft:iron_block",
   "controller_symbol": "S",
   "air_symbol": "#",
   "slices": [
@@ -103,7 +103,7 @@ Example shape:
   ],
   "blocks": {
     "A": {
-      "block": "gtceu:solid_machine_casing",
+      "block": "minecraft:iron_block",
       "minimum_count": 8,
       "auto_abilities": true
     }
