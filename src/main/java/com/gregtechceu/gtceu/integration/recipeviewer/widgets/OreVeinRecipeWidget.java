@@ -140,7 +140,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
             int x = (WIDTH - rowCount * ICON_STEP) / 2 + column * ICON_STEP;
             int rowY = y + row * ICON_STEP;
             SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
-                    .setIngredientIO(IngredientIO.OUTPUT)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
                     .setRecipeViewerIngredients(List.of(stack));
             if (index < chances.size()) {
                 int chance = chances.get(index);
@@ -174,7 +174,7 @@ public class OreVeinRecipeWidget extends WidgetGroup {
             int rowY = y + row * ICON_STEP;
             DimensionMarker marker = markers[index];
             SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
-                    .setIngredientIO(IngredientIO.CATALYST)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
                     .setRecipeViewerIngredients(List.of(marker.getIcon()))
                     .setBackgroundTexture(IGuiTexture.EMPTY);
             Component markerName = marker.getOverrideName();
