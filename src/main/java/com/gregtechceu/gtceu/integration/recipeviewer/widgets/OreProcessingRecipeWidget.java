@@ -79,7 +79,11 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
             if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
             var stack = entry.getStacks().getFirst();
             if (!stack.isEmpty()) {
-                addWidget(new LabelWidget(FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], stack.getHoverName().getString()));
+                addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(null, 0,
+                        FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], false, false)
+                        .setRecipeViewerFluids(entry.getStacks().toArray(
+                                net.neoforged.neoforge.fluids.FluidStack[]::new))
+                        .setIngredientIO(com.lowdragmc.lowdraglib.jei.IngredientIO.INPUT));
             }
         }
     }
