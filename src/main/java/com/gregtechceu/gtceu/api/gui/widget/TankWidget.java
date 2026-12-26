@@ -296,10 +296,7 @@ public class TankWidget extends Widget implements IRecipeIngredientSlot, IConfig
     @Override
     public Object getXEICurrentIngredient() {
         if (lastFluidInTank == null || lastFluidInTank.isEmpty()) return null;
-        if (GTCEu.Mods.isJEILoaded()) {
-            return JEICallWrapper.getJEIFluidClickable(lastFluidInTank, getPosition(), getSize());
-        }
-        return null;
+        return convertIngredient(lastFluidInTank);
     }
 
     @Override
