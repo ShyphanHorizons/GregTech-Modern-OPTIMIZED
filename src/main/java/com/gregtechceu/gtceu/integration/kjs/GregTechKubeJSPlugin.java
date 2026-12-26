@@ -244,6 +244,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         // Mod related
         event.add("GTCEu", GTCEu.class);
         event.add("GTCEuAPI", GTCEuAPI.class);
+        event.add("GTRecipeJsonExportService", GTRecipeJsonExportService.class);
         event.add("GTRegistries", GTRegistries.class);
         event.add("GTValues", GTValues.class);
         // Material related
