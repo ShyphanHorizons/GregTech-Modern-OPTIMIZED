@@ -180,7 +180,7 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
 
     /** Supplies every alternative ingredient to JEI instead of the animated preview stack. */
     public SlotWidget setRecipeViewerIngredients(List<ItemStack> ingredients) {
-        this.recipeViewerIngredients = ingredients.stream().filter(stack -> !stack.isEmpty())
+        this.recipeViewerIngredients = ingredients.stream().filter(stack -> stack != null && !stack.isEmpty())
                 .map(ItemStack::copy).toList();
         return this;
     }
