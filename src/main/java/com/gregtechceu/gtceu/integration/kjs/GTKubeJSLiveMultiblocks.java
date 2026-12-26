@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
@@ -27,8 +26,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.Locale;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
@@ -109,6 +106,7 @@ public final class GTKubeJSLiveMultiblocks {
 
         char controller = symbol(json, "controller_symbol", 'S', path);
         char air = symbol(json, "air_symbol", '#', path);
+        if (controller == air) throw new IOException(path.getFileName() + ": controller_symbol and air_symbol must differ");
         JsonArray slices = array(json, "slices", path);
         if (slices.isEmpty()) throw new IOException(path.getFileName() + ": slices cannot be empty");
 
@@ -116,6 +114,7 @@ public final class GTKubeJSLiveMultiblocks {
         Set<Character> used = new HashSet<>();
         int expectedHeight = -1;
         int expectedWidth = -1;
+        int controllerCount = 0;
         for (JsonElement sliceElement : slices) {
             if (!sliceElement.isJsonArray()) throw new IOException(path.getFileName() + ": each slice must be an array of rows");
             JsonArray rows = sliceElement.getAsJsonArray();
@@ -131,12 +130,19 @@ public final class GTKubeJSLiveMultiblocks {
                 if (row.length() != expectedWidth) throw new IOException(path.getFileName() + ": every pattern row must have the same width");
                 for (int i = 0; i < row.length(); i++) {
                     char symbol = row.charAt(i);
-                    if (symbol == controller || symbol == air) continue;
+                    if (symbol == controller) {
+                        controllerCount++;
+                        continue;
+                    }
+                    if (symbol == air) continue;
                     if (!rules.containsKey(symbol))
                         throw new IOException(path.getFileName() + ": no block rule defined for symbol '" + symbol + "'");
                     used.add(symbol);
                 }
             }
+        }
+        if (controllerCount != 1) {
+            throw new IOException(path.getFileName() + ": pattern must contain exactly one controller symbol, found " + controllerCount);
         }
         if (!used.containsAll(rules.keySet())) {
             Set<Character> unused = new HashSet<>(rules.keySet());
@@ -200,22 +206,25 @@ public final class GTKubeJSLiveMultiblocks {
      */
     private static DeferredHolder<RecipeType<?>, GTRecipeType> resolveRecipeType(String rawId, Path path) throws IOException {
         ResourceLocation id = ResourceLocation.tryParse(rawId);
-        if (id == null || !id.getNamespace().equals("gtceu"))
+        if (id == null || !id.getNamespace().equals(GTCEu.MOD_ID)) {
             throw new IOException(path.getFileName() + ": recipe_type must be a GTCEu id such as gtceu:assembler");
-        String fieldName = id.getPath().toUpperCase(Locale.ROOT) + "_RECIPES";
+        }
         try {
             Class<?> types = Class.forName("com.gregtechceu.gtceu.common.data.GTRecipeTypes", true,
                     GTKubeJSLiveMultiblocks.class.getClassLoader());
-            Object entry = types.getField(fieldName).get(null);
-            if (!(entry instanceof DeferredHolder<?, ?> holder))
-                throw new IOException(path.getFileName() + ": GTCEu recipe type entry is not a deferred registry holder: " + id);
-            @SuppressWarnings("unchecked")
-            DeferredHolder<RecipeType<?>, GTRecipeType> recipeType = (DeferredHolder<RecipeType<?>, GTRecipeType>) holder;
-            return recipeType;
-        } catch (ClassNotFoundException | NoSuchFieldException | IllegalAccessException exception) {
-            throw new IOException(path.getFileName() + ": unknown GTCEu recipe type " + id
-                    + " (expected GTRecipeTypes." + fieldName + ")", exception);
+            for (var field : types.getFields()) {
+                Object entry = field.get(null);
+                if (entry instanceof DeferredHolder<?, ?> holder && holder.getKey().location().equals(id)) {
+                    @SuppressWarnings("unchecked")
+                    DeferredHolder<RecipeType<?>, GTRecipeType> recipeType =
+                            (DeferredHolder<RecipeType<?>, GTRecipeType>) holder;
+                    return recipeType;
+                }
+            }
+        } catch (ClassNotFoundException | IllegalAccessException exception) {
+            throw new IOException(path.getFileName() + ": unable to inspect GTCEu recipe types", exception);
         }
+        throw new IOException(path.getFileName() + ": unknown GTCEu recipe type " + id);
     }
 
     private static Block resolveBlock(String id, Path path) throws IOException {
