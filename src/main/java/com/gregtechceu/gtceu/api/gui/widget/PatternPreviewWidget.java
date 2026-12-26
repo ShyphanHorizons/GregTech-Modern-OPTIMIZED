@@ -153,7 +153,7 @@ public class PatternPreviewWidget extends WidgetGroup {
         scene = new SceneWidget(3, 3, 150, 125, world);
         scene.useOrtho(true)
                 .setOrthoRange(getPreviewRange())
-                .setScalable(false)
+                .setScalable(true)
                 .setDraggable(true)
                 .setRenderFacing(false)
                 .setRenderSelect(true)
