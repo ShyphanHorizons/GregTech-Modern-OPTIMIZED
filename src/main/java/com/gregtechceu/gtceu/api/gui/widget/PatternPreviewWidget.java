@@ -123,7 +123,7 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private String getLayerLabel() {
-        return selectedLayer < 0 || layers.isEmpty() ? "ALL" : Integer.toString(layers.get(selectedLayer));
+        return selectedLayer < 0 || layers.isEmpty() ? "ALL" : "L:" + selectedLayer;
     }
 
     private void cycleLayer() {
