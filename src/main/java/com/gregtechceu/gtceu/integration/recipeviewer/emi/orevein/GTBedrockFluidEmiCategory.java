@@ -5,15 +5,15 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefiniti
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.fluids.FluidStack;
 
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
-import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -27,7 +27,8 @@ public class GTBedrockFluidEmiCategory extends EmiRecipeCategory {
     public static final GTBedrockFluidEmiCategory CATEGORY = new GTBedrockFluidEmiCategory();
 
     public GTBedrockFluidEmiCategory() {
-        super(GTCEu.id("bedrock_fluid_diagram"), EmiStack.of(GTMaterials.Oil.getFluid().getBucket().asItem()));
+        super(GTCEu.id("bedrock_fluid_diagram"),
+                EmiStack.of(GTMaterials.Oil.getFluid().getBucket().asItem()));
     }
 
     public static void registerDisplays(EmiRegistry registry) {
@@ -46,11 +47,12 @@ public class GTBedrockFluidEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.bedrock_fluids");
     }
 
-    public static class GTBedrockFluid extends GTEmiSimpleRecipe {
+    public static class GTBedrockFluid extends ModularEmiRecipe<OreVeinRecipeWidget> {
 
         private final Holder<BedrockFluidDefinition> fluid;
 
         public GTBedrockFluid(Holder<BedrockFluidDefinition> fluid) {
+            super(() -> new OreVeinRecipeWidget(fluid.value()));
             this.fluid = fluid;
         }
 
@@ -65,14 +67,25 @@ public class GTBedrockFluidEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
+        public int getDisplayWidth() {
+            return OreVeinRecipeWidget.WIDTH;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return OreVeinRecipeWidget.getBedrockFluidHeight(fluid.value());
+        }
+
+        @Override
         public List<EmiIngredient> getInputs() {
-            return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.value().dimensionFilter))
+            return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.value().getDimensionFilter()))
                     .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override
         public List<EmiStack> getOutputs() {
-            return List.of(NeoForgeEmiStack.of(new net.neoforged.neoforge.fluids.FluidStack(fluid.value().getStoredFluid(), 1000)));
+            return List.of(dev.emi.emi.api.neoforge.NeoForgeEmiStack.of(
+                    new FluidStack(fluid.value().getStoredFluid(), 1000)));
         }
     }
 }
