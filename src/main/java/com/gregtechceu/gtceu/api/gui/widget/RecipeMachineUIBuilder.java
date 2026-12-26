@@ -53,6 +53,47 @@ public final class RecipeMachineUIBuilder {
         return new ModularUI(WIDTH, HEIGHT, machine, player).widget(root);
     }
 
+    /**
+     * Adds compact, interactive IO controls to the electric multiblock's main page.
+     * The controller exposes the aggregated handlers of its formed parts.
+     */
+    public static void addMultiblockIO(WidgetGroup root, IRecipeLogicMachine machine) {
+        addCompactItemSlots(root, machine, IO.IN, 4, 76);
+        addCompactItemSlots(root, machine, IO.OUT, 58, 76);
+        addCompactFluidSlots(root, machine, IO.IN, 4, 50);
+        addCompactFluidSlots(root, machine, IO.OUT, 58, 50);
+    }
+
+    private static void addCompactItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder,
+                                            IO io, int startX, int y) {
+        List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, ItemRecipeCapability.CAP);
+        int visible = 0;
+        for (IRecipeHandler<?> recipeHandler : handlers) {
+            if (!(recipeHandler instanceof IItemHandlerModifiable itemHandler)) continue;
+            for (int slot = 0; slot < itemHandler.getSlots() && visible < 3; slot++) {
+                root.addWidget(new SlotWidget(itemHandler, slot, startX + visible * 18, y,
+                        true, io == IO.IN));
+                visible++;
+            }
+            if (visible >= 3) break;
+        }
+    }
+
+    private static void addCompactFluidSlots(WidgetGroup root, IRecipeCapabilityHolder holder,
+                                             IO io, int startX, int y) {
+        List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, FluidRecipeCapability.CAP);
+        int visible = 0;
+        for (IRecipeHandler<?> recipeHandler : handlers) {
+            if (!(recipeHandler instanceof IFluidHandler fluidHandler)) continue;
+            for (int tank = 0; tank < fluidHandler.getTanks() && visible < 3; tank++) {
+                root.addWidget(new TankWidget(fluidHandler, tank, startX + visible * 18, y,
+                        io == IO.IN, io == IO.OUT));
+                visible++;
+            }
+            if (visible >= 3) break;
+        }
+    }
+
     private static void addItemSlots(WidgetGroup root, IRecipeCapabilityHolder holder, IO io,
                                      int startX, boolean canTake, boolean canPut) {
         List<IRecipeHandler<?>> handlers = holder.getCapabilitiesFlat(io, ItemRecipeCapability.CAP);
