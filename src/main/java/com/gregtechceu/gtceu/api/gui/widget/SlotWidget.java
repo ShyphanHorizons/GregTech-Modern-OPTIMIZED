@@ -214,10 +214,10 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
 
     @Override
     public List<Object> getXEIIngredients() {
-        if (recipeViewerIngredients != null && GTCEu.Mods.isJEILoaded()) {
+        if (recipeViewerIngredients != null) {
             List<Object> ingredients = new java.util.ArrayList<>();
             for (ItemStack stack : recipeViewerIngredients) {
-                Object ingredient = JEICallWrapper.getJEIStackClickable(stack, getPosition(), getSize());
+                Object ingredient = convertIngredient(stack);
                 if (ingredient != null) ingredients.add(ingredient);
             }
             return ingredients;
