@@ -66,7 +66,14 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         this.recipe = recipe;
         this.minTier = RecipeHelper.getRecipeEUtTier(recipe);
         this.tier = minTier;
-        setBackground(GuiTextures.BACKGROUND);
+        // Keep the recipe canvas texture in its own first child layer. Some LDLib
+        // widget trees render a group's background after its children; using the
+        // preview root's background can therefore paint the full GUI texture over
+        // the item/fluid widgets and make otherwise-bound ingredients appear missing.
+        WidgetGroup backgroundLayer = new WidgetGroup(0, 0,
+                layout.getRecipeViewerSize().width, layout.getRecipeViewerSize().height);
+        backgroundLayer.setBackground(GuiTextures.BACKGROUND);
+        addWidget(backgroundLayer);
 
         WidgetGroup recipeGroup = layout.createEditableUITemplate(false, false).createDefault();
         recipeGroup.setId("recipe_group");
@@ -124,6 +131,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             }
         }
         setSize(new Size(Math.max(150, recipeGroup.getSize().width), infoY + 4));
+        backgroundLayer.setSize(getSize());
         for (var modifier : layout.getRecipeUIModifiers()) {
             modifier.buildRecipeUI(recipe, this);
         }
