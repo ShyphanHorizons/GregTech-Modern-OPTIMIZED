@@ -50,7 +50,9 @@ public class PatternPreviewWidget extends WidgetGroup {
     private static final int HEIGHT = 160;
 
     private final MultiblockMachineDefinition definition;
-    private final MultiblockSchemaInfo schema;
+    private MultiblockSchemaInfo schema;
+    private final List<String> structureNames;
+    private int selectedStructureIndex;
     private final Direction frontFacing;
     private final Direction upFacing = Direction.UP;
     private final DraggableScrollableWidgetGroup requiredBlocks;
@@ -70,6 +72,8 @@ public class PatternPreviewWidget extends WidgetGroup {
         setClientSideWidget();
         this.definition = Objects.requireNonNull(definition);
         this.frontFacing = definition.getRotationState().defaultDirection;
+        this.structureNames = definition.getStructurePatterns().keySet().stream().sorted().toList();
+        this.selectedStructureIndex = Math.max(0, structureNames.indexOf(DEFAULT_STRUCTURE));
         this.schema = new MultiblockSchemaInfo(definition);
 
         this.requiredBlocks = new DraggableScrollableWidgetGroup(3, 132, 154, 22)
@@ -97,6 +101,25 @@ public class PatternPreviewWidget extends WidgetGroup {
                 new GuiTextureGroup(new ColorRectTexture(0xFF555555),
                         new TextTexture("L").setSupplier(this::getLayerLabel)),
                 click -> cycleLayer()).setHoverBorderTexture(1, -1));
+        addWidget(new ButtonWidget(138, 52, 18, 18,
+                new GuiTextureGroup(new ColorRectTexture(0xFF555555),
+                        new TextTexture("S").setSupplier(this::getStructureLabel)),
+                click -> cycleStructure()).setHoverBorderTexture(1, -1));
+    }
+
+    private String getStructureLabel() {
+        if (structureNames.isEmpty()) return "-";
+        String name = structureNames.get(selectedStructureIndex);
+        return name.length() > 2 ? name.substring(0, 2).toUpperCase(java.util.Locale.ROOT) : name.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    private void cycleStructure() {
+        if (structureNames.size() < 2) return;
+        selectedStructureIndex = (selectedStructureIndex + 1) % structureNames.size();
+        schema = new MultiblockSchemaInfo(definition);
+        selectedLayer = -1;
+        clearCandidates();
+        rebuildPreview();
     }
 
     private String getLayerLabel() {
@@ -111,7 +134,8 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private void rebuildPreview() {
-        schema.refreshSchema(definition, frontFacing, upFacing, false, null);
+        String structureName = structureNames.isEmpty() ? DEFAULT_STRUCTURE : structureNames.get(selectedStructureIndex);
+        schema.refreshSchema(definition, structureName, frontFacing, upFacing, false, null);
         structure = new LinkedHashMap<>(schema.getStructureBlocks());
         layers = structure.keySet().stream().map(BlockPos::getY).distinct()
                 .sorted(Comparator.naturalOrder()).toList();
@@ -191,7 +215,9 @@ public class PatternPreviewWidget extends WidgetGroup {
     }
 
     private void onPositionSelected(BlockPos pos, Direction facing) {
-        IBlockPattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        String structureName = structureNames.isEmpty() ? DEFAULT_STRUCTURE : structureNames.get(selectedStructureIndex);
+        var patternSupplier = definition.getStructurePatterns().get(structureName);
+        IBlockPattern pattern = patternSupplier == null ? null : patternSupplier.get();
         AbstractStructureHelper helper = schema.getStructureHelper();
         if (helper == null || pattern == null) {
             clearCandidates();
