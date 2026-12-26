@@ -234,7 +234,7 @@ public final class GTRecipeJsonExportService {
                         throw new IOException(path.getFileName() + ": invalid " + type + " resource id: " + resource);
                     String method = type.equals("biome_tag") ? "biomeTag" : type;
                     script.append("    .").append(method).append("(").append(js(resource)).append(", ")
-                            .append(reverse).append(")\\n");
+                            .append(reverse).append(")\n");
                 }
                 case "adjacent_blocks", "adjacent_fluids", "adjacent_block_tags", "adjacent_fluid_tags" -> {
                     JsonArray values = requireArray(condition, "values", path);
@@ -255,10 +255,10 @@ public final class GTRecipeJsonExportService {
                         script.append("    .").append(method).append("(").append(reverse)
                                 .append(", JavaList.of(")
                                 .append(String.join(", ", ids.stream().map(id -> factory + "(" + id + ")").toList()))
-                                .append("))\\n");
+                                .append("))\n");
                     } else {
                         script.append("    .").append(method).append("(").append(reverse).append(", ")
-                                .append(String.join(", ", ids)).append(")\\n");
+                                .append(String.join(", ", ids)).append(")\n");
                     }
                 }
                 case "daytime" -> {
@@ -483,11 +483,11 @@ public final class GTRecipeJsonExportService {
                 script.append("    .").append(output ? "outputFluidsRanged" : "inputFluidsRanged")
                         .append("(").append(output ? "FluidIngredient.of(Fluid.of(" : "Fluid.of(")
                         .append(js(id)).append(", 1)").append(output ? ")" : "")
-                        .append(", ").append(min).append(", ").append(max).append(")\\n");
+                        .append(", ").append(min).append(", ").append(max).append(")\n");
             } else {
                 script.append("    .").append(output ? "outputItemsRanged" : "itemInputsRanged")
                         .append("(Ingredient.of(").append(js((tagged ? "#" : "") + id)).append("), ")
-                        .append(min).append(", ").append(max).append(")\\n");
+                        .append(min).append(", ").append(max).append(")\n");
             }
         }
     }
@@ -502,16 +502,16 @@ public final class GTRecipeJsonExportService {
                 var primitive = value.getAsJsonPrimitive();
                 if (primitive.isBoolean()) {
                     script.append("    .addDataBool(").append(js(entry.getKey())).append(", ")
-                            .append(primitive.getAsBoolean()).append(")\\n");
+                            .append(primitive.getAsBoolean()).append(")\n");
                 } else if (primitive.isString()) {
                     script.append("    .addDataString(").append(js(entry.getKey())).append(", ")
-                            .append(js(primitive.getAsString())).append(")\\n");
+                            .append(js(primitive.getAsString())).append(")\n");
                 } else if (primitive.isNumber()) {
                     double number = primitive.getAsDouble();
                     if (!Double.isFinite(number))
                         throw new IOException(path.getFileName() + ": data." + entry.getKey() + " must be finite");
                     script.append("    .addDataNumber(").append(js(entry.getKey())).append(", ")
-                            .append(number).append(")\\n");
+                            .append(number).append(")\n");
                 }
             }
         }
@@ -521,7 +521,7 @@ public final class GTRecipeJsonExportService {
                 if (!entry.getValue().isJsonPrimitive() || !entry.getValue().getAsJsonPrimitive().isString())
                     throw new IOException(path.getFileName() + ": data_snbt." + entry.getKey() + " must be an SNBT string");
                 script.append("    .addData(").append(js(entry.getKey())).append(", TagParser.parseTag(")
-                        .append(js(entry.getValue().getAsString())).append("))\\n");
+                        .append(js(entry.getValue().getAsString())).append("))\n");
             }
         }
     }
@@ -571,7 +571,7 @@ public final class GTRecipeJsonExportService {
 
     private static String js(String value) {
         return "'" + value.replace("\\", "\\\\").replace("'", "\\'")
-                .replace("\r", "\\r").replace("\n", "\\n") + "'";
+                .replace("\r", "\\r").replace("\n", "\n") + "'";
     }
 
     private static void writeAtomically(Path target, String content) throws IOException {
