@@ -222,7 +222,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
             if (slot instanceof SlotWidget gtSlot) {
-                gtSlot.setRecipeViewerIngredients(stacks);
+                gtSlot.setRecipeViewerIngredients(List.of(stacks));
             }
         }
     }
