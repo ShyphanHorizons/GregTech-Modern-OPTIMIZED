@@ -8,10 +8,10 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
+import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
+import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -24,17 +24,18 @@ import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.custom.PlayerInventoryWidget;
 import com.lowdragmc.lowdraglib.utils.Position;
-import com.lowdragmc.lowdraglib.utils.Size;
 
 import java.util.List;
 
 /**
  * Builds the 7.0.2-style machine recipe layout from the recipe type's shared slot map.
  *
- * <p>Input and output positions are taken from {@link GTRecipeTypeUILayout}, the same
+ * <p>
+ * Input and output positions are taken from {@link GTRecipeTypeUILayout}, the same
  * layout metadata used by recipe viewers. This prevents item and fluid widgets from
  * being independently placed on top of each other and keeps the machine UI aligned
- * with the recipe viewer when a recipe type has mixed capabilities.</p>
+ * with the recipe viewer when a recipe type has mixed capabilities.
+ * </p>
  */
 public final class RecipeMachineUIBuilder {
 
@@ -77,10 +78,8 @@ public final class RecipeMachineUIBuilder {
 
         addItemSlots(root, machine, recipeType, IO.IN, layout, inputX, gridY);
         addFluidSlots(root, machine, recipeType, IO.IN, layout, inputX, gridY);
-        addItemSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop
-                + (gridHeight - outputSize.height()) / 2);
-        addFluidSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop
-                + (gridHeight - outputSize.height()) / 2);
+        addItemSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop + (gridHeight - outputSize.height()) / 2);
+        addFluidSlots(root, machine, recipeType, IO.OUT, layout, outputX, gridTop + (gridHeight - outputSize.height()) / 2);
 
         int progressX = gridLeft + sideWidth + 10;
         int progressY = gridTop + gridHeight / 2 - 10;
