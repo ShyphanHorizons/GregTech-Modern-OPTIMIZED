@@ -103,6 +103,18 @@ public class RecipeLang {
         // Recipe Data
         provider.add("gui.gtceu.recipe.total", "Total: %s EU");
         provider.add("gui.gtceu.recipe.max_eu", "Max. EU: %s EU");
+        provider.add("gui.gtceu.recipe.eu", "Usage: %s A @ %s");
+        provider.add("gui.gtceu.recipe.eu_inverted", "Generation: %s A @ %s");
+        provider.add("gui.gtceu.recipe.status", "Status: %s");
+        provider.add("gui.gtceu.recipe.status.idle", "Idle");
+        provider.add("gui.gtceu.recipe.status.working", "Working");
+        provider.add("gui.gtceu.recipe.status.waiting", "Waiting");
+        provider.add("gui.gtceu.recipe.status.suspend", "Suspended");
+        provider.add("gui.gtceu.recipe.no_recipe", "No active recipe");
+        provider.add("gui.gtceu.recipe.processing_time", "Progress: %s / %s s (recipe: %s s)");
+        provider.add("gui.gtceu.recipe.machine_tier", "Machine tier: %s (%s EU/t)");
+        provider.add("gui.gtceu.recipe.required_tier", "Required tier: %s");
+        provider.add("gui.gtceu.recipe.machine_limit", "Machine limit: %s EU/t");
         provider.add("gui.gtceu.recipe.eu_usage", "Usage:");
         provider.add("gui.gtceu.recipe.eu_generation", "Generation:");
 
