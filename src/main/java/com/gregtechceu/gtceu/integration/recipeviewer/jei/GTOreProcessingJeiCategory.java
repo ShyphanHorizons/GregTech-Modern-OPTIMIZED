@@ -32,7 +32,7 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.Iron;
 public class GTOreProcessingJeiCategory extends ModularUIRecipeCategory<Material> {
 
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 360;
+    private static final int HEIGHT = 166;
 
     public static final RecipeType<Material> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("ore_processing_diagram"), Material.class);
