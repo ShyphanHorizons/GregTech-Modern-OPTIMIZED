@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.client.Minecraft;
@@ -19,78 +20,103 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
+import net.neoforged.neoforge.fluids.FluidAction;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public class OreVeinRecipeWidget extends WidgetGroup {
 
-    public static final int WIDTH = 176;
-    private static final int ICON_COLUMNS = 7;
-    private static final int ICON_STEP = 24;
-    private static final int ICON_SIZE = 16;
+    public static final int WIDTH = 120;
+    private static final int ICON_COLUMNS = 6;
+    private static final int ICON_STEP = 18;
 
     public OreVeinRecipeWidget(BedrockFluidDefinition fluid) {
-        super(0, 0, WIDTH, 104 + iconRows(getDimensionMarkers(fluid.getDimensionFilter()).length) * ICON_STEP);
-        int y = addLine(4, "Bedrock fluid: " + getFluidName(fluid));
+        super(0, 0, WIDTH, getBedrockFluidHeight(fluid));
+        addTitle(getFluidName(fluid));
+        int y = 18;
+
+        FluidStack fluidStack = new FluidStack(fluid.getStoredFluid(), 1000);
+        FluidTank tank = new FluidTank(1000);
+        tank.fill(fluidStack, FluidAction.EXECUTE);
+        addWidget(new TankWidget(tank, (WIDTH - 18) / 2, y, false, false)
+                .setIngredientIO(IngredientIO.OUTPUT)
+                .setRecipeViewerFluids(new FluidStack[] { fluidStack }));
+        y += 22;
         y = addLine(y, "Weight: " + fluid.getWeight());
         y = addLine(y, "Yield: " + veinYield(fluid));
         y = addLine(y, "Depleted: " + depletion(fluid));
-        addDimensionIcons(y, fluid.getDimensionFilter());
+        addDimensionIcons(y + 2, fluid.getDimensionFilter());
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
         super(0, 0, WIDTH, getOreHeight(oreDefinition));
-        int y = addLine(4, "Ore vein: " + getOreName(oreDefinition));
+        addTitle(getOreName(oreDefinition));
+        int y = 18;
+        y = addItemIcons(y, getRawMaterialList(oreDefinition), oreDefinition.veinGenerator().getAllChances());
+        y = addLine(y + 2, "Spawn range: " + range(oreDefinition));
         y = addLine(y, "Weight: " + oreDefinition.weight());
-        y = addLine(y, "Height: " + range(oreDefinition));
-        y = addLine(y, "Ore blocks and materials:");
-        List<Integer> chances = oreDefinition.veinGenerator().getAllChances();
-        y = addItemIcons(y, getRawMaterialList(oreDefinition), chances);
-        addDimensionIcons(y + 2, oreDefinition.dimensionFilter());
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, oreDefinition.dimensionFilter());
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
         super(0, 0, WIDTH, getBedrockOreHeight(bedrockOre));
-        int y = addLine(4, "Bedrock ore: " + getBedrockOreName(bedrockOre));
-        y = addLine(y, "Weight: " + bedrockOre.weight());
-        y = addLine(y, "Yield: " + veinYield(bedrockOre));
-        y = addLine(y, "Depleted: " + depletion(bedrockOre));
-        y = addLine(y, "Ore materials:");
+        addTitle(getBedrockOreName(bedrockOre));
+        int y = 18;
         List<Integer> chances = new ArrayList<>();
         for (int chance : bedrockOre.getAllChances()) chances.add(chance);
         y = addItemIcons(y, getRawMaterialList(bedrockOre), chances);
-        addDimensionIcons(y + 2, bedrockOre.dimensionFilter());
+        y = addLine(y + 2, "Weight: " + bedrockOre.weight());
+        y = addLine(y, "Yield: " + veinYield(bedrockOre));
+        y = addLine(y, "Depleted: " + depletion(bedrockOre));
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, bedrockOre.dimensionFilter());
     }
 
     public static int getOreHeight(GTOreDefinition definition) {
-        return 68 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
-                iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+        return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                34 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
     }
 
     public static int getBedrockOreHeight(BedrockOreDefinition definition) {
-        return 80 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
-                iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP;
+        return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                46 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
+    }
+
+    public static int getBedrockFluidHeight(BedrockFluidDefinition definition) {
+        return Math.max(140, 18 + 22 + 46 +
+                iconRows(getDimensionMarkers(definition.getDimensionFilter()).length) * ICON_STEP);
     }
 
     private static int iconRows(int count) {
         return Math.max(1, (count + ICON_COLUMNS - 1) / ICON_COLUMNS);
     }
 
-    private int addLine(int y, String text) {
-        addWidget(new LabelWidget(4, y, text));
-        return y + 12;
+    private void addTitle(String title) {
+        addWidget(new ImageWidget(5, 0, WIDTH - 10, 16,
+                new TextTexture(title).setType(TextTexture.TextType.LEFT_ROLL)
+                        .setWidth(WIDTH - 10)));
     }
 
-    private int addItemIcons(int y, List<ItemStack> stacks) {
-        return addItemIcons(y, stacks, List.of());
+    private int addLine(int y, String text) {
+        addWidget(new LabelWidget(5, y, text));
+        return y + 10;
     }
 
     private int addItemIcons(int y, List<ItemStack> stacks, List<Integer> chances) {
@@ -107,10 +133,13 @@ public class OreVeinRecipeWidget extends WidgetGroup {
 
         for (int index = 0; index < visibleStacks.size(); index++) {
             ItemStack stack = visibleStacks.get(index);
-            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
-            int rowY = y + (index / ICON_COLUMNS) * ICON_STEP;
+            int row = index / ICON_COLUMNS;
+            int column = index % ICON_COLUMNS;
+            int rowCount = Math.min(ICON_COLUMNS, visibleStacks.size() - row * ICON_COLUMNS);
+            int x = (WIDTH - rowCount * ICON_STEP) / 2 + column * ICON_STEP;
+            int rowY = y + row * ICON_STEP;
             SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
-                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setIngredientIO(IngredientIO.OUTPUT)
                     .setRecipeViewerIngredients(List.of(stack));
             if (index < chances.size()) {
                 int chance = chances.get(index);
@@ -125,23 +154,28 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     }
 
     private void addDimensionIcons(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
-        addLine(y, "Dimensions:");
         if (dimensions == null || dimensions.isEmpty()) {
-            addLine(y + 12, "Any dimension");
+            addWidget(new LabelWidget(5, y, "Any dimension"));
             return;
         }
+
         DimensionMarker[] markers = getDimensionMarkers(dimensions);
         ItemStackHandler handler = new ItemStackHandler(markers.length);
         for (int index = 0; index < markers.length; index++) {
             handler.setStackInSlot(index, markers[index].getIcon());
         }
+
         for (int index = 0; index < markers.length; index++) {
-            int x = 4 + (index % ICON_COLUMNS) * ICON_STEP;
-            int rowY = y + 12 + (index / ICON_COLUMNS) * ICON_STEP;
+            int row = index / ICON_COLUMNS;
+            int column = index % ICON_COLUMNS;
+            int rowCount = Math.min(ICON_COLUMNS, markers.length - row * ICON_COLUMNS);
+            int x = (WIDTH - rowCount * ICON_STEP) / 2 + column * ICON_STEP;
+            int rowY = y + row * ICON_STEP;
             DimensionMarker marker = markers[index];
             SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
-                    .setIngredientIO(IngredientIO.RENDER_ONLY)
-                    .setRecipeViewerIngredients(List.of(marker.getIcon()));
+                    .setIngredientIO(IngredientIO.CATALYST)
+                    .setRecipeViewerIngredients(List.of(marker.getIcon()))
+                    .setBackgroundTexture(IGuiTexture.EMPTY);
             Component markerName = marker.getOverrideName();
             slot.setHoverTooltips(markerName == null ?
                     Component.literal("Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier)) :
@@ -158,7 +192,6 @@ public class OreVeinRecipeWidget extends WidgetGroup {
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
         if (height instanceof UniformHeight uniform) {
-            // Preserve anchor expressions: relative anchors cannot be resolved without a ChunkGenerator.
             return uniform.minInclusive + " - " + uniform.maxInclusive;
         }
         return height.toString();
