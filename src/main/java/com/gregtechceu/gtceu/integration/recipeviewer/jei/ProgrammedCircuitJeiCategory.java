@@ -31,7 +31,9 @@ public class ProgrammedCircuitJeiCategory extends GTJeiSimpleCategory<Object> {
         for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
             int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
             int y = (circuit / COLUMNS) * SLOT_SIZE;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, y)
+            RecipeIngredientRole role = circuit == CIRCUIT_COUNT - 1 ?
+                    RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT;
+            builder.addSlot(role, x, y)
                     .addIngredient(VanillaTypes.ITEM_STACK, IntCircuitBehaviour.stack(circuit + 1));
         }
     }
