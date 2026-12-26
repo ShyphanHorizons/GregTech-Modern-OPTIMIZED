@@ -83,9 +83,10 @@ public class PatternPreviewWidget extends WidgetGroup {
                 .setScrollable(true)
                 .setDraggable(true)
                 .setScrollWheelDirection(DraggableScrollableWidgetGroup.ScrollWheelDirection.HORIZONTAL);
+        rebuildPreview();
+
         addWidget(requiredBlocks);
         addWidget(candidates);
-
         addWidget(new ImageWidget(3, 3, 154, 10,
                 new TextTexture(definition.getDescriptionId(), -1)
                         .setType(TextTexture.TextType.ROLL)
@@ -95,8 +96,6 @@ public class PatternPreviewWidget extends WidgetGroup {
                 new GuiTextureGroup(new ColorRectTexture(0xFF555555),
                         new TextTexture("L").setSupplier(this::getLayerLabel)),
                 click -> cycleLayer()).setHoverBorderTexture(1, -1));
-
-        rebuildPreview();
     }
 
     private String getLayerLabel() {
