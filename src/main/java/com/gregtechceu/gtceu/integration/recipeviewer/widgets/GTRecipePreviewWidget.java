@@ -234,6 +234,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             if (!(widget instanceof com.lowdragmc.lowdraglib.gui.widget.SlotWidget slot)) continue;
             int index = WidgetUtils.widgetIdIndex(widget);
             if (index < 0 || index >= contents.size()) continue;
+            // Recipe capability alternatives are a NonNullList, not an array.
             var stacks = ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems();
             ItemStackHandler handler = new ItemStackHandler(1) {
 
