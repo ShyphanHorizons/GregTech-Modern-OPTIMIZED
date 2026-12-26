@@ -219,6 +219,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             slot.setHandlerSlot(handler, 0)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
+                    .setDrawHoverTips(true)
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
             if (slot instanceof SlotWidget gtSlot) {
@@ -234,6 +235,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             if (index < 0 || index >= contents.size()) continue;
             var fluids = FluidRecipeCapability.CAP.of(contents.get(index).content()).getFluids();
             tank.setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
+                    .setDrawHoverTips(true)
                     .setRecipeViewerFluids(fluids);
         }
     }
