@@ -96,10 +96,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         WidgetGroup itemOverlayLayer = new WidgetGroup(0, 0,
                 Math.max(150, recipeGroup.getSize().width), layout.getRecipeViewerSize().height);
         if (bindIngredients) {
-            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_in_",
+            bindItemSlots(recipeGroup, itemOverlayLayer, "item_in_",
                     all(recipe.getInputContents(ItemRecipeCapability.CAP),
                             recipe.getTickInputContents(ItemRecipeCapability.CAP)));
-            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_out_",
+            bindItemSlots(recipeGroup, itemOverlayLayer, "item_out_",
                     all(recipe.getOutputContents(ItemRecipeCapability.CAP),
                             recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
             bindFluidSlots(recipeGroup, "fluid_in_", all(recipe.getInputContents(FluidRecipeCapability.CAP),
@@ -225,7 +225,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         return result;
     }
 
-    private static void bindItemSlots(WidgetGroup group, WidgetGroup overlayLayer, int groupOffsetX,
+    private static void bindItemSlots(WidgetGroup group, WidgetGroup overlayLayer,
                                       String idPrefix, List<Content> contents) {
         for (Widget widget : WidgetUtils.getWidgetsById(group, "^" + idPrefix + "[0-9]+$")) {
             // Legacy .rtui files can deserialize a vanilla LDLib slot instead of the
@@ -272,9 +272,12 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     return stacks[cycleIndex].copy();
                 }
             };
+            // getPosition() is already in window/root coordinates and includes
+            // recipeGroupOffsetX. Adding that offset again shifts centered templates
+            // twice, placing their visible item icons outside their actual slots.
             Position position = widget.getPosition();
             SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0,
-                    groupOffsetX + position.x, position.y, false, false)
+                    position.x, position.y, false, false)
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
