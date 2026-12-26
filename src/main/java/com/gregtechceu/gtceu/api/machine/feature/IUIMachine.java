@@ -12,6 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.lowdragmc.lowdraglib.gui.modular.IUIHolder;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.custom.PlayerInventoryWidget;
 import com.lowdragmc.lowdraglib.utils.Position;
@@ -27,6 +28,9 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
      */
     @Override
     default ModularUI createUI(Player player) {
+        if (this instanceof IRecipeLogicMachine recipeMachine) {
+            return RecipeMachineUIBuilder.create(recipeMachine, player);
+        }
         WidgetGroup root = new WidgetGroup(0, 0, 176, 166);
         root.addWidget(new LabelWidget(8, 6,
                 () -> self().getDefinition().asStack().getHoverName().getString()));
