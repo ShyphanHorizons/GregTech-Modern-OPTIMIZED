@@ -199,8 +199,9 @@ public final class GTKubeJSMaterialDefinitions {
             case "rough" -> MaterialIconSet.ROUGH;
             case "quartz" -> MaterialIconSet.QUARTZ;
             case "fluid" -> MaterialIconSet.FLUID;
-            case "water" -> MaterialIconSet.WATER;
-            case "lava" -> MaterialIconSet.LAVA;
+            // Legacy water/lava names alias GTCEu's built-in fluid icon set.
+            case "water" -> MaterialIconSet.FLUID;
+            case "lava" -> MaterialIconSet.FLUID;
             case "radioactive" -> MaterialIconSet.RADIOACTIVE;
             case "dull" -> MaterialIconSet.DULL;
             default -> throw new JsonParseException("Custom icon set parent must be a built-in GTCEu set: " + name);
