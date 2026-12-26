@@ -46,7 +46,7 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
                 root = editableUI.createDefault();
             }
             editableUI.setupUI(root, self());
-            return new ModularUI(root.getSize().width, root.getSize().height, self(), player).widget(root);
+            return new ModularUI(root.getSize().width, root.getSize().height, this, player).widget(root);
         }
 
         if (this instanceof IRecipeLogicMachine recipeMachine) {
@@ -61,7 +61,7 @@ public interface IUIMachine extends IUIHolder, IMachineFeature {
         inventory.setPlayer(player);
         inventory.setSelfPosition(new Position(2, 80));
         root.addWidget(inventory);
-        return new ModularUI(176, 166, self(), player).widget(root);
+        return new ModularUI(176, 166, this, player).widget(root);
     }
 
     default boolean shouldOpenUI(Player player, InteractionHand hand, BlockHitResult hit) {
