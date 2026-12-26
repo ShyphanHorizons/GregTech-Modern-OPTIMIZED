@@ -224,14 +224,20 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     return stacks.get(cycleIndex).copy();
                 }
             };
+            var content = contents.get(index);
+            float chance = content.maxChance() > 0 ? (float) content.chance() / content.maxChance() : 1.0f;
             slot.setHandlerSlot(handler, 0)
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
                     .setDrawHoverTips(true)
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
-                    .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
+                    .setXEIChance(chance);
             if (slot instanceof SlotWidget gtSlot) {
-                gtSlot.setRecipeViewerIngredients(List.of(stacks));
+                // Pass the alternatives themselves; wrapping the list with List.of creates
+                // a nested list and prevents JEI from receiving the actual item ingredients.
+                gtSlot.setRecipeViewerIngredients(stacks);
+                gtSlot.setOnAddedTooltips((ignored, tooltip) ->
+                        tooltip.addAll(Content.chanceTooltips(content, recipe.recipeType.getChanceLogic())));
             }
         }
     }
