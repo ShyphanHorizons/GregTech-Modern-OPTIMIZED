@@ -56,6 +56,7 @@ public class GTBedrockFluidInfoCategory extends ModularUIRecipeCategory<BedrockF
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BedrockFluidDefinition fluid, IFocusGroup focuses) {
+        super.setRecipe(builder, fluid, focuses);
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.getDimensionFilter()))
                 .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
