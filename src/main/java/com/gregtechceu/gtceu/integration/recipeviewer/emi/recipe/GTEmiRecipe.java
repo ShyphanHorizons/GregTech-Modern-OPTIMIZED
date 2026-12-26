@@ -62,6 +62,9 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
         widgets.add(new ModularForegroundRenderWidget(modular));
 
         var layout = recipe.recipeType.getUiLayout();
+        Widget recipeGroupWidget = findWidget(recipeWidget, "recipe_group");
+        Position recipeOffset = recipeGroupWidget == null ? new Position(0, 0) :
+                absolutePosition(recipeWidget, recipeGroupWidget);
         var itemInputs = all(recipe.getInputContents(ItemRecipeCapability.CAP),
                 recipe.getTickInputContents(ItemRecipeCapability.CAP));
         var fluidInputs = all(recipe.getInputContents(FluidRecipeCapability.CAP),
@@ -73,7 +76,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             Content content = itemInputs.get(i);
             var alternatives = java.util.Arrays.stream(ItemRecipeCapability.CAP.of(content.content()).getItems())
                     .map(stack -> EmiStack.of(stack).setChance(chance(content))).toList();
-            Position fallback = layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i);
+            Position fallback = offset(layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i), recipeOffset);
             Position pos = slotPosition(recipeWidget, "item_in_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
@@ -81,7 +84,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             Content content = fluidInputs.get(i);
             var alternatives = java.util.Arrays.stream(FluidRecipeCapability.CAP.of(content.content()).getFluids())
                     .map(stack -> NeoForgeEmiStack.of(stack).setChance(chance(content))).toList();
-            Position fallback = layout.getSlotPosition(IO.IN, FluidRecipeCapability.CAP, i);
+            Position fallback = offset(layout.getSlotPosition(IO.IN, FluidRecipeCapability.CAP, i), recipeOffset);
             Position pos = slotPosition(recipeWidget, "fluid_in_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
@@ -90,7 +93,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             var alternatives = java.util.Arrays.stream(ItemRecipeCapability.CAP.of(content.content()).getItems())
                     .map(stack -> EmiStack.of(stack).setChance(chance(content))).toList();
             Position fallback = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
-            fallback = new Position(layout.getOutputStartX() + fallback.x, fallback.y);
+            fallback = offset(new Position(layout.getOutputStartX() + fallback.x, fallback.y), recipeOffset);
             Position pos = slotPosition(recipeWidget, "item_out_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
@@ -101,15 +104,15 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             var alternatives = java.util.Arrays.stream(FluidRecipeCapability.CAP.of(content.content()).getFluids())
                     .map(stack -> NeoForgeEmiStack.of(stack).setChance(chance(content))).toList();
             Position fallback = layout.getSlotPosition(IO.OUT, FluidRecipeCapability.CAP, i);
-            fallback = new Position(layout.getOutputStartX() + fallback.x, fallback.y);
+            fallback = offset(new Position(layout.getOutputStartX() + fallback.x, fallback.y), recipeOffset);
             Position pos = slotPosition(recipeWidget, "fluid_out_" + i, fallback);
             widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
         }
 
         Widget progress = findWidget(recipeWidget, "progress");
         Position progressPosition = progress == null ? null : absolutePosition(recipeWidget, progress);
-        int progressX = progressPosition == null ? layout.getOutputStartX() - 30 : progressPosition.x;
-        int progressY = progressPosition == null ? layout.getRecipeViewerProgressY() : progressPosition.y;
+        int progressX = progressPosition == null ? layout.getOutputStartX() - 30 + recipeOffset.x : progressPosition.x;
+        int progressY = progressPosition == null ? layout.getRecipeViewerProgressY() + recipeOffset.y : progressPosition.y;
         widgets.addFillingArrow(progressX, progressY, recipe.duration);
     }
 
@@ -118,6 +121,10 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
      * widget's position relative to its immediate parent, so nested recipe slots must
      * accumulate every ancestor offset before being passed to EMI.
      */
+
+    private static Position offset(Position position, Position offset) {
+        return new Position(position.x + offset.x, position.y + offset.y);
+    }
 
     private static Position slotPosition(WidgetGroup root, String id, Position fallback) {
         Widget widget = findWidget(root, id);
