@@ -2,9 +2,9 @@ package com.gregtechceu.gtceu.integration.recipeviewer.jei;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.gui.widget.PatternPreviewWidget;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockSchemaInfo;
 
 import net.minecraft.network.chat.Component;
@@ -29,15 +29,14 @@ public class MultiblockInfoJeiCategory extends ModularUIRecipeCategory<Multibloc
     public static final RecipeType<MultiblockMachineDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("multiblock_info"), MultiblockMachineDefinition.class);
 
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 180;
+    private static final int WIDTH = 160;
+    private static final int HEIGHT = 160;
 
     private final IDrawable icon;
     private final IDrawable background;
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
-        super(definition -> new ModularWrapper<>(
-                new MultiblockPreviewWidget(definition, MultiblockSchemaInfo.getOrCreate(definition), WIDTH, HEIGHT, false)));
+        super(definition -> new ModularWrapper<>(PatternPreviewWidget.getPatternWidget(definition)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
         this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
