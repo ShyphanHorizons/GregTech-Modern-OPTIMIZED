@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -214,11 +215,9 @@ public final class GTKubeJSLiveMultiblocks {
                     GTKubeJSLiveMultiblocks.class.getClassLoader());
             for (var field : types.getFields()) {
                 Object entry = field.get(null);
-                if (entry instanceof DeferredHolder<?, ?> holder && holder.getKey().location().equals(id)) {
-                    @SuppressWarnings("unchecked")
-                    DeferredHolder<RecipeType<?>, GTRecipeType> recipeType =
-                            (DeferredHolder<RecipeType<?>, GTRecipeType>) holder;
-                    return recipeType;
+                if (entry instanceof GTRecipeTypeEntry recipeTypeEntry
+                        && recipeTypeEntry.getKey().location().equals(id)) {
+                    return recipeTypeEntry;
                 }
             }
         } catch (ClassNotFoundException | IllegalAccessException exception) {
