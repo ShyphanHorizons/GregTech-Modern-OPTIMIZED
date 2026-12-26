@@ -96,10 +96,12 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         WidgetGroup itemOverlayLayer = new WidgetGroup(0, 0,
                 Math.max(150, recipeGroup.getSize().width), layout.getRecipeViewerSize().height);
         if (bindIngredients) {
-            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_in_", all(recipe.getInputContents(ItemRecipeCapability.CAP),
-                    recipe.getTickInputContents(ItemRecipeCapability.CAP)));
-            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_out_", all(recipe.getOutputContents(ItemRecipeCapability.CAP),
-                    recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
+            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_in_",
+                    all(recipe.getInputContents(ItemRecipeCapability.CAP),
+                            recipe.getTickInputContents(ItemRecipeCapability.CAP)));
+            bindItemSlots(recipeGroup, itemOverlayLayer, recipeGroupOffsetX, "item_out_",
+                    all(recipe.getOutputContents(ItemRecipeCapability.CAP),
+                            recipe.getTickOutputContents(ItemRecipeCapability.CAP)));
             bindFluidSlots(recipeGroup, "fluid_in_", all(recipe.getInputContents(FluidRecipeCapability.CAP),
                     recipe.getTickInputContents(FluidRecipeCapability.CAP)));
             bindFluidSlots(recipeGroup, "fluid_out_", all(recipe.getOutputContents(FluidRecipeCapability.CAP),
@@ -262,6 +264,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             // hidden. This independent slot is appended after the complete template
             // and all recipe modifiers, while the original slot remains the hit target.
             ItemStackHandler visibleHandler = new ItemStackHandler(1) {
+
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
                     if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
