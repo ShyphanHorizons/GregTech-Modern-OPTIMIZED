@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * unless Re:Avaritia is present.
  */
 public final class AvaritiaVisualEffects {
+    private static final boolean AVARITIA_LOADED = ModList.get().isLoaded("avaritia");
     private static final Map<ResourceLocation, Effect> ITEM_EFFECTS = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Effect> MATERIAL_EFFECTS = new ConcurrentHashMap<>();
 
@@ -44,7 +45,7 @@ public final class AvaritiaVisualEffects {
     }
 
     public static boolean isIntegrationActive() {
-        return ModList.get().isLoaded("avaritia");
+        return AVARITIA_LOADED;
     }
 
     public static Effect effectsFor(ItemStack stack) {
