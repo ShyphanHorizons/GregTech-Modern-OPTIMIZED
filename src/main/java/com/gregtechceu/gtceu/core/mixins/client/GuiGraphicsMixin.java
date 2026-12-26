@@ -4,14 +4,13 @@ import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.integration.kjs.AvaritiaVisualEffects;
 
 import net.minecraft.client.gui.GuiGraphics;
-
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -27,6 +26,7 @@ public abstract class GuiGraphicsMixin {
             original.call(entity, level, stack, x, y, seed, z);
         }
     }
+
     @WrapMethod(method = "renderItem(Lnet/minecraft/world/item/ItemStack;II)V")
     private void gtceu$renderAvaritiaEffects(ItemStack stack, int x, int y, Operation<Void> original) {
         AvaritiaVisualEffects.Effect effect = AvaritiaVisualEffects.effectsFor(stack);
@@ -67,5 +67,4 @@ public abstract class GuiGraphicsMixin {
             graphics.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFF4FF);
         }
     }
-
 }

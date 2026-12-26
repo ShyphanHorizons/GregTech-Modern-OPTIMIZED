@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * This class has no compile-time dependency on Re:Avaritia or KubeJS.
  */
 public final class AvaritiaVisualEffects {
+
     private static final Map<ResourceLocation, Effect> ITEM_EFFECTS = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Effect> MATERIAL_EFFECTS = new ConcurrentHashMap<>();
 
@@ -22,8 +23,7 @@ public final class AvaritiaVisualEffects {
             "bolt", "screw", "ring", "gear", "small_gear", "foil", "wire", "fine_wire",
             "spring", "small_spring", "rotor", "round", "lens", "dust", "small_dust",
             "tiny_dust", "gem", "ore", "raw", "raw_block", "crushed", "crushed_purified",
-            "crushed_centrifuged", "purified", "impure_dust", "refined", "plasma"
-    );
+            "crushed_centrifuged", "purified", "impure_dust", "refined", "plasma");
 
     private AvaritiaVisualEffects() {}
 
@@ -65,6 +65,7 @@ public final class AvaritiaVisualEffects {
     }
 
     public record Effect(boolean pulse, boolean stars) {
+
         public static final Effect NONE = new Effect(false, false);
 
         public boolean active() {
