@@ -1,13 +1,17 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
-import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
-import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
+
+import java.util.Arrays;
+import java.util.List;
 
 public class EquipmentFoundryRecipeWidget extends WidgetGroup {
 
@@ -18,20 +22,27 @@ public class EquipmentFoundryRecipeWidget extends WidgetGroup {
 
     public EquipmentFoundryRecipeWidget(EquipmentFoundryRecipe recipe) {
         super(0, 0, WIDTH, HEIGHT);
-        addIngredient(recipe.getEquipment(), 4, 4);
-        addIngredient(recipe.getEquipment(), 4, 40);
+        addIngredient(recipe.getEquipment(), 4, 4, IngredientIO.RENDER_ONLY);
+        addIngredient(recipe.getEquipment(), 4, 40, IngredientIO.RENDER_ONLY);
         for (int index = 0; index < recipe.getEntries().size(); index++) {
             int x = 40 + (index % MODULE_COLUMNS) * SLOT_SIZE;
             int y = 4 + (index / MODULE_COLUMNS) * SLOT_SIZE;
-            addIngredient(recipe.getEntries().get(index).ingredient(), x, y);
+            addIngredient(recipe.getEntries().get(index).ingredient(), x, y, IngredientIO.RENDER_ONLY);
         }
     }
 
-    private void addIngredient(Ingredient ingredient, int x, int y) {
-        ItemStack[] choices = ingredient.getItems();
-        if (choices.length == 0 || choices[0].isEmpty()) return;
-        ImageWidget slot = new ImageWidget(x, y, 18, 18, new ItemStackTexture(choices[0]));
-        slot.setHoverTooltips(choices[0].getHoverName());
+    private void addIngredient(Ingredient ingredient, int x, int y, IngredientIO ingredientIO) {
+        ItemStack[] choices = Arrays.stream(ingredient.getItems())
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toArray(ItemStack[]::new);
+        if (choices.length == 0) return;
+
+        ItemStackHandler handler = new ItemStackHandler(1);
+        handler.setStackInSlot(0, choices[0]);
+        SlotWidget slot = new SlotWidget(handler, 0, x, y, false, false)
+                .setIngredientIO(ingredientIO)
+                .setRecipeViewerIngredients(List.of(choices));
         addWidget(slot);
     }
 }
