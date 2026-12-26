@@ -100,8 +100,8 @@ public class OreProcessingRecipeWidget extends WidgetGroup {
         handler.setStackInSlot(0, visible.getFirst());
         SlotWidget slot = new SlotWidget(handler, 0, position[0], position[1], false, false)
                 .setIngredientIO(role)
-                .setRecipeViewerIngredients(visible)
-                .setHoverTooltips(tooltip);
+                .setRecipeViewerIngredients(visible);
+        slot.setHoverTooltips(tooltip);
         addWidget(slot);
     }
 }
