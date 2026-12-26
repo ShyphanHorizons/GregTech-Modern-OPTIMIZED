@@ -38,7 +38,7 @@ public class GTBedrockOreInfoCategory extends ModularUIRecipeCategory<BedrockOre
     public GTBedrockOreInfoCategory(IJeiHelpers helpers) {
         super(ore -> new ModularWrapper<>(new OreVeinRecipeWidget(ore)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(Items.RAW_IRON.getDefaultInstance());
-        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, getMaxHeight());
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
@@ -81,7 +81,18 @@ public class GTBedrockOreInfoCategory extends ModularUIRecipeCategory<BedrockOre
 
     @Override
     public int getHeight() {
-        return HEIGHT;
+        return getMaxHeight();
+    }
+
+    private static int getMaxHeight() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return HEIGHT;
+        return Math.max(HEIGHT, level.registryAccess().registryOrThrow(GTRegistries.Keys.BEDROCK_ORE)
+                .stream()
+                .filter(BedrockOreDefinition::canGenerate)
+                .mapToInt(OreVeinRecipeWidget::getBedrockOreHeight)
+                .max()
+                .orElse(HEIGHT));
     }
 
     @Override
