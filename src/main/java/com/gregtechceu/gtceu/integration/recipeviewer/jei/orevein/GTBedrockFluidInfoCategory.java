@@ -5,15 +5,17 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefiniti
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.integration.recipeviewer.jei.GTJeiSimpleCategory;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -23,20 +25,27 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.Arrays;
-import java.util.Objects;
 
-public class GTBedrockFluidInfoCategory extends GTJeiSimpleCategory<BedrockFluidDefinition> {
+public class GTBedrockFluidInfoCategory extends ModularUIRecipeCategory<BedrockFluidDefinition> {
+
+    private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
+    private static final int HEIGHT = 180;
 
     public static final RecipeType<BedrockFluidDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("bedrock_fluid_diagram"), BedrockFluidDefinition.class);
 
+    private final IDrawable icon;
+    private final IDrawable background;
+
     public GTBedrockFluidInfoCategory(IJeiHelpers helpers) {
-        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.bedrock_fluids"),
-                GTMaterials.Oil.value().getBucket().getDefaultInstance(), 180, 250);
+        super(fluid -> new ModularWrapper<>(new OreVeinRecipeWidget(fluid)));
+        this.icon = helpers.getGuiHelper().createDrawableItemStack(
+                GTMaterials.Oil.value().getBucket().getDefaultInstance());
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
-        registry.addRecipes(RECIPE_TYPE, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess()
+        registry.addRecipes(RECIPE_TYPE, Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID).stream().toList());
     }
 
@@ -47,10 +56,40 @@ public class GTBedrockFluidInfoCategory extends GTJeiSimpleCategory<BedrockFluid
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BedrockFluidDefinition fluid, IFocusGroup focuses) {
-        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.dimensionFilter))
-                .forEach(marker -> builder.addSlot(RecipeIngredientRole.INPUT)
+        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(fluid.getDimensionFilter()))
+                .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT)
+        builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
                 .addIngredient(NeoForgeTypes.FLUID_STACK, new FluidStack(fluid.getStoredFluid(), 1000));
+    }
+
+    @Override
+    public RecipeType<BedrockFluidDefinition> getRecipeType() {
+        return RECIPE_TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("recipeviewer.gtceu.category.bedrock_fluids");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
     }
 }
