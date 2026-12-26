@@ -200,7 +200,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
     private static void bindItemSlots(WidgetGroup group, String idPrefix, List<Content> contents) {
         for (Widget widget : WidgetUtils.getWidgetsById(group, "^" + idPrefix + "[0-9]+$")) {
-            if (!(widget instanceof SlotWidget slot)) continue;
+            // Legacy .rtui files can deserialize a vanilla LDLib slot instead of the
+            // registered GTCEu subclass. Bind both forms; otherwise the slot remains
+            // visually empty even though the recipe contains an item ingredient.
+            if (!(widget instanceof com.lowdragmc.lowdraglib.gui.widget.SlotWidget slot)) continue;
             int index = WidgetUtils.widgetIdIndex(widget);
             if (index < 0 || index >= contents.size()) continue;
             var stacks = ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems();
@@ -217,8 +220,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setCanTakeItems(false)
                     .setCanPutItems(false)
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
-                    .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
                     .setXEIChance((float) contents.get(index).chance() / contents.get(index).maxChance());
+            if (slot instanceof SlotWidget gtSlot) {
+                gtSlot.setRecipeViewerIngredients(stacks);
+            }
         }
     }
 
