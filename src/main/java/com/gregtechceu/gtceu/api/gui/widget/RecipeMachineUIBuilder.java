@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.fluids.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
@@ -39,7 +39,7 @@ public final class RecipeMachineUIBuilder {
         addItemSlots(root, machine, IO.IN, 8, true, true);
         addFluidSlots(root, machine, IO.IN, 66, true);
         addItemSlots(root, machine, IO.OUT, 122, true, false);
-        addFluidSlots(root, machine, IO.OUT, 102, false);
+        addFluidSlots(root, machine, IO.OUT, 66, false);
 
         root.addWidget(new LabelWidget(8, 66, () -> "Recipe: " +
                 machine.getRecipeLogic().getStatus().name()));
@@ -78,7 +78,7 @@ public final class RecipeMachineUIBuilder {
             for (int tank = 0; tank < fluidHandler.getTanks() && visible < 3; tank++) {
                 int x = startX + visible * 18;
                 int y = io == IO.IN ? 25 : 45;
-                root.addWidget(new TankWidget(fluidHandler, tank, x, y, !canFill, canFill));
+                root.addWidget(new TankWidget(fluidHandler, tank, x, y, canFill, !canFill));
                 visible++;
             }
             if (visible >= 3) break;
