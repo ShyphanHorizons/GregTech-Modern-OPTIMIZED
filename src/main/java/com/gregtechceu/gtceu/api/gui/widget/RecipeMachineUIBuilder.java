@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
@@ -213,15 +214,21 @@ public final class RecipeMachineUIBuilder {
             return Component.translatable("gui.gtceu.recipe.machine_tier", GTValues.VNF[machineTier],
                     machineVoltage).getString();
         }
-        var eut = recipe.getInputEUt();
+        var eut = RecipeHelper.getRealEUtWithIO(recipe);
+        if (eut == null) {
+            if (machineVoltage <= 0) return "";
+            int machineTier = GTUtil.getTierByVoltage(machineVoltage);
+            return Component.translatable("gui.gtceu.recipe.machine_tier", GTValues.VNF[machineTier],
+                    machineVoltage).getString();
+        }
         int requiredTier = GTUtil.getTierByVoltage(eut.voltage());
-        String usage = Component.translatable("gui.gtceu.recipe.eu", eut.amperage(),
-                GTValues.VNF[requiredTier]).getString();
+        String energy = Component.translatable(eut.isInput() ? "gui.gtceu.recipe.eu" :
+                "gui.gtceu.recipe.eu_inverted", eut.amperage(), GTValues.VNF[requiredTier]).getString();
         String required = Component.translatable("gui.gtceu.recipe.required_tier",
                 GTValues.VNF[requiredTier]).getString();
         String machineLimit = machineVoltage > 0 ? Component.translatable("gui.gtceu.recipe.machine_limit",
                 machineVoltage).getString() : "";
-        return usage + " | " + required + (machineLimit.isEmpty() ? "" : " | " + machineLimit);
+        return energy + " | " + required + (machineLimit.isEmpty() ? "" : " | " + machineLimit);
     }
 
     private static GridSize gridSize(GTRecipeTypeUILayout layout, GTRecipeType recipeType, IO io) {
