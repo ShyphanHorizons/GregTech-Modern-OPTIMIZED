@@ -261,8 +261,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                         .setDrawHoverTips(true)
                         .setXEIChance(chance)
                         .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
-                        .setOnAddedTooltips((ignored, tooltip) ->
-                                tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
+                        .setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
                 visibleSlot.setId("gtce_forced_item_" + idPrefix + index);
                 group.addWidget(visibleSlot);
             }
