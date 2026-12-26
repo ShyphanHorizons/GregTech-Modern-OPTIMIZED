@@ -239,8 +239,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                    if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
                     return stacks[cycleIndex].copy();
                 }
             };
@@ -254,7 +254,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setXEIChance(chance);
             if (slot instanceof SlotWidget gtSlot) {
                 // Keep the original widget registered for JEI's ingredient hit-testing.
-                gtSlot.setRecipeViewerIngredients(java.util.Arrays.asList(stacks));
+                gtSlot.setRecipeViewerIngredients(stacks);
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
             }
 
@@ -267,8 +267,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
 
                 @Override
                 public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                    if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
                     return stacks[cycleIndex].copy();
                 }
             };
@@ -283,7 +283,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setCanPutItems(false)
                     .setDrawHoverTips(true)
                     .setXEIChance(chance)
-                    .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
+                    .setRecipeViewerIngredients(stacks)
                     .setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
             visibleSlot.setId("gtce_visible_item_" + idPrefix + index);
             overlayLayer.addWidget(visibleSlot);
