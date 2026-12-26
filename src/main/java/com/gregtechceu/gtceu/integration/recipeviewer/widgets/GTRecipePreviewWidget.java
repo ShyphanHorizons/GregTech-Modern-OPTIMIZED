@@ -238,15 +238,6 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             // Recipe capability alternatives are stored as a NonNullList.
             List<ItemStack> stacks = asItemStackList(
                     ItemRecipeCapability.CAP.of(contents.get(index).content()).getItems());
-            ItemStackHandler handler = new ItemStackHandler(1) {
-
-                @Override
-                public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                    if (slotIndex != 0 || stacks.isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
-                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.size());
-                    return stacks.get(cycleIndex).copy();
-                }
-            };
             var content = contents.get(index);
             float chance = content.maxChance() > 0 ? (float) content.chance() / content.maxChance() : 1.0f;
             // The template slot supplies the legacy .rtui slot background and position only.
