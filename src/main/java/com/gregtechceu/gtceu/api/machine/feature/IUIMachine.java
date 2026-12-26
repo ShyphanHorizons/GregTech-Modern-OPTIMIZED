@@ -22,9 +22,11 @@ import com.lowdragmc.lowdraglib.utils.Position;
 /**
  * A machine that has a GUI which can be opened via right click.
  *
- * <p>Machine definitions with an {@link EditableMachineUI} use that machine's
+ * <p>
+ * Machine definitions with an {@link EditableMachineUI} use that machine's
  * registered 7.x layout and binder. Recipe machines without a custom definition
- * retain the generated recipe-machine fallback.</p>
+ * retain the generated recipe-machine fallback.
+ * </p>
  */
 public interface IUIMachine extends IUIHolder, IMachineFeature {
 
