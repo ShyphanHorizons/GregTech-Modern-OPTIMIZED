@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +34,7 @@ public final class RecipeMachineUIBuilder {
 
     public static ModularUI create(IRecipeLogicMachine machine, Player player) {
         WidgetGroup root = new WidgetGroup(0, 0, WIDTH, HEIGHT);
+        root.setBackground(GuiTextures.BACKGROUND);
         root.addWidget(new LabelWidget(8, 5,
                 () -> machine.self().getDefinition().asStack().getHoverName().getString()));
 
