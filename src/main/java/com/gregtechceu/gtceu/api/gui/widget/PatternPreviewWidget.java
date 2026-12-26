@@ -373,8 +373,7 @@ public class PatternPreviewWidget extends WidgetGroup {
             if (!alternatives.isEmpty()) {
                 candidateGroups.add(alternatives);
                 List<Component> tooltips = basePredicate.getRecipeViewerTooltips(predicate);
-                candidateTooltips.add(tooltips == null ? List.of()
-                        : tooltips.stream().filter(Objects::nonNull).toList());
+                candidateTooltips.add(tooltips == null ? List.of() : tooltips.stream().filter(Objects::nonNull).toList());
             }
         }
         if (candidateGroups.isEmpty()) return;
