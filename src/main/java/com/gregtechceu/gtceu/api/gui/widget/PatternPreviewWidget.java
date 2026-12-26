@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
+import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
@@ -66,7 +67,6 @@ public class PatternPreviewWidget extends WidgetGroup {
     private Map<BlockPos, BlockInfo> structure = Map.of();
     private List<Integer> layers = List.of();
     private int selectedLayer = -1;
-    private List<Component> selectedPredicateTooltips = List.of();
 
     public static PatternPreviewWidget getPatternWidget(MultiblockMachineDefinition definition) {
         return new PatternPreviewWidget(definition);
@@ -353,39 +353,43 @@ public class PatternPreviewWidget extends WidgetGroup {
             return;
         }
 
-        selectedPredicateTooltips = predicate.getDescriptiveContents();
-        List<List<ItemStack>> candidateGroups = predicate.getCandidates().stream()
-                .map(group -> group.stream()
-                        .filter(Objects::nonNull)
-                        .map(info -> {
-                            BlockState state = info.getBlockState();
-                            ItemStack stack = state.getBlock().asItem().getDefaultInstance();
-                            if (stack.isEmpty() && !state.getFluidState().isEmpty()) {
-                                stack = state.getFluidState().getType().getBucket().getDefaultInstance();
-                            }
-                            return stack;
-                        })
-                        .filter(stack -> !stack.isEmpty() && stack.getItem() != Blocks.AIR.asItem())
-                        .distinct()
-                        .toList())
-                .filter(group -> !group.isEmpty())
-                .toList();
         candidates.clearAllWidgets();
+        List<List<ItemStack>> candidateGroups = new ArrayList<>();
+        List<List<Component>> candidateTooltips = new ArrayList<>();
+        for (BasePredicate basePredicate : predicate.expand()) {
+            List<ItemStack> alternatives = basePredicate.getCandidates().stream()
+                    .filter(Objects::nonNull)
+                    .map(info -> {
+                        ItemStack stack = info.getItemStackForm();
+                        if (stack.isEmpty() && !info.getBlockState().getFluidState().isEmpty()) {
+                            stack = info.getBlockState().getFluidState().getType().getBucket().getDefaultInstance();
+                        }
+                        return stack;
+                    })
+                    .filter(stack -> !stack.isEmpty() && stack.getItem() != Blocks.AIR.asItem())
+                    .map(ItemStack::copy)
+                    .distinct()
+                    .toList();
+            if (!alternatives.isEmpty()) {
+                candidateGroups.add(alternatives);
+                candidateTooltips.add(List.copyOf(basePredicate.getRecipeViewerTooltips(predicate)));
+            }
+        }
         if (candidateGroups.isEmpty()) return;
 
         ItemStackHandler handler = new ItemStackHandler(candidateGroups.size());
         for (int index = 0; index < candidateGroups.size(); index++) {
             List<ItemStack> alternatives = candidateGroups.get(index);
+            List<Component> tooltips = candidateTooltips.get(index);
             handler.setStackInSlot(index, alternatives.getFirst());
             candidates.addWidget(new SlotWidget(handler, index, 4 + index * 18, 0, false, false)
                     .setIngredientIO(IngredientIO.INPUT)
                     .setRecipeViewerIngredients(alternatives)
-                    .setOnAddedTooltips((slot, tooltips) -> tooltips.addAll(selectedPredicateTooltips)));
+                    .setOnAddedTooltips((slot, addedTooltips) -> addedTooltips.addAll(tooltips)));
         }
     }
 
     private void clearCandidates() {
-        selectedPredicateTooltips = List.of();
         candidates.clearAllWidgets();
     }
 
