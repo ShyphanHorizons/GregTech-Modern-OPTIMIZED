@@ -8,6 +8,9 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -26,6 +29,7 @@ import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
+import com.lowdragmc.lowdraglib.utils.ItemStackKey;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -58,6 +62,7 @@ public class PatternPreviewWidget extends WidgetGroup {
     private final DraggableScrollableWidgetGroup requiredBlocks;
     private final DraggableScrollableWidgetGroup candidates;
     private SceneWidget scene;
+    private TrackedDummyWorld previewWorld;
     private Map<BlockPos, BlockInfo> structure = Map.of();
     private List<Integer> layers = List.of();
     private int selectedLayer = -1;
@@ -141,16 +146,16 @@ public class PatternPreviewWidget extends WidgetGroup {
                 .sorted(Comparator.naturalOrder()).toList();
         if (selectedLayer >= layers.size()) selectedLayer = -1;
 
-        TrackedDummyWorld world = new TrackedDummyWorld();
-        structure.forEach((pos, info) -> world.addBlock(pos,
+        previewWorld = new TrackedDummyWorld();
+        structure.forEach((pos, info) -> previewWorld.addBlock(pos,
                 com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(info.getBlockState())));
         if (structure.isEmpty()) {
-            world.addBlock(BlockPos.ZERO,
+            previewWorld.addBlock(BlockPos.ZERO,
                     com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(definition.defaultBlockState()));
         }
 
         if (scene != null) removeWidget(scene);
-        scene = new SceneWidget(3, 3, 150, 125, world);
+        scene = new SceneWidget(3, 3, 150, 125, previewWorld);
         scene.useOrtho(true)
                 .setOrthoRange(getPreviewRange())
                 .setScalable(true)
@@ -198,18 +203,32 @@ public class PatternPreviewWidget extends WidgetGroup {
 
     private void rebuildRequiredBlocks() {
         requiredBlocks.clearAllWidgets();
-        Map<Block, Integer> counts = new LinkedHashMap<>();
-        structure.values().forEach(info -> {
-            if (info != null && !info.isAir()) {
-                counts.merge(info.getBlockState().getBlock(), 1, Integer::sum);
+        Map<ItemStackKey, Integer> counts = new LinkedHashMap<>();
+        for (var entry : structure.entrySet()) {
+            BlockPos pos = entry.getKey();
+            BlockState state = previewWorld.getBlockState(pos);
+            if (state.isAir()) continue;
+
+            ItemStack stack = state.getBlock().getCloneItemStack(previewWorld, pos, state);
+            if (stack.isEmpty() && !state.getFluidState().isEmpty()) {
+                Fluid fluid = state.getFluidState().getType();
+                stack = fluid.getBucket().getDefaultInstance();
             }
-        });
+            if (!stack.isEmpty()) counts.merge(new ItemStackKey(stack), 1, Integer::sum);
+        }
+
         ItemStackHandler handler = new ItemStackHandler(counts.size());
         int index = 0;
         for (var entry : counts.entrySet()) {
-            handler.setStackInSlot(index, new ItemStack(entry.getKey(), entry.getValue()));
+            ItemStack[] alternatives = entry.getKey().getItemStack();
+            if (alternatives.length == 0 || alternatives[0].isEmpty()) continue;
+            ItemStack display = alternatives[0].copy();
+            display.setCount(entry.getValue());
+            handler.setStackInSlot(index, display);
             requiredBlocks.addWidget(new SlotWidget(handler, index, 4 + index * 18, 0, false, false)
-                    .setIngredientIO(IngredientIO.INPUT));
+                    .setIngredientIO(IngredientIO.INPUT)
+                    .setOnAddedTooltips((slot, tooltips) -> tooltips.add(
+                            Component.literal(display.getHoverName().getString() + " x" + entry.getValue()))));
             index++;
         }
     }
@@ -230,21 +249,32 @@ public class PatternPreviewWidget extends WidgetGroup {
         }
 
         selectedPredicateTooltips = predicate.getDescriptiveContents();
-        List<ItemStack> stacks = predicate.getCandidates().stream()
-                .flatMap(List::stream)
-                .filter(Objects::nonNull)
-                .map(BlockInfo::getBlockState)
-                .map(state -> state.getBlock().asItem().getDefaultInstance())
-                .filter(stack -> !stack.isEmpty() && stack.getItem() != Blocks.AIR.asItem())
+        List<List<ItemStack>> candidateGroups = predicate.getCandidates().stream()
+                .map(group -> group.stream()
+                        .filter(Objects::nonNull)
+                        .map(info -> {
+                            BlockState state = info.getBlockState();
+                            ItemStack stack = state.getBlock().asItem().getDefaultInstance();
+                            if (stack.isEmpty() && !state.getFluidState().isEmpty()) {
+                                stack = state.getFluidState().getType().getBucket().getDefaultInstance();
+                            }
+                            return stack;
+                        })
+                        .filter(stack -> !stack.isEmpty() && stack.getItem() != Blocks.AIR.asItem())
+                        .distinct()
+                        .toList())
+                .filter(group -> !group.isEmpty())
                 .toList();
         candidates.clearAllWidgets();
-        if (stacks.isEmpty()) return;
+        if (candidateGroups.isEmpty()) return;
 
-        ItemStackHandler handler = new ItemStackHandler(stacks.size());
-        for (int index = 0; index < stacks.size(); index++) {
-            handler.setStackInSlot(index, stacks.get(index));
+        ItemStackHandler handler = new ItemStackHandler(candidateGroups.size());
+        for (int index = 0; index < candidateGroups.size(); index++) {
+            List<ItemStack> alternatives = candidateGroups.get(index);
+            handler.setStackInSlot(index, alternatives.getFirst());
             candidates.addWidget(new SlotWidget(handler, index, 4 + index * 18, 0, false, false)
                     .setIngredientIO(IngredientIO.INPUT)
+                    .setRecipeViewerIngredients(alternatives)
                     .setOnAddedTooltips((slot, tooltips) -> tooltips.addAll(selectedPredicateTooltips)));
         }
     }
