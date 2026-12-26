@@ -23,18 +23,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.HashMap;
 import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Loads user-authored material JSON and registers materials through a dedicated
- * GTRegistrate instance, as required by GTCEu 8.x addon APIs.
+ * Loads user-authored material JSON and registers materials through GTCEu's
+ * existing GTRegistrate instance.
  */
 public final class GTKubeJSMaterialDefinitions {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
