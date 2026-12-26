@@ -41,7 +41,7 @@ public class GTBedrockFluidInfoCategory extends ModularUIRecipeCategory<BedrockF
         super(fluid -> new ModularWrapper<>(new OreVeinRecipeWidget(fluid)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(
                 GTMaterials.Oil.value().getBucket().getDefaultInstance());
-        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, getMaxHeight());
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
@@ -81,7 +81,17 @@ public class GTBedrockFluidInfoCategory extends ModularUIRecipeCategory<BedrockF
 
     @Override
     public int getHeight() {
-        return HEIGHT;
+        return getMaxHeight();
+    }
+
+    private static int getMaxHeight() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return HEIGHT;
+        return Math.max(HEIGHT, level.registryAccess().registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID)
+                .stream()
+                .mapToInt(OreVeinRecipeWidget::getBedrockFluidHeight)
+                .max()
+                .orElse(HEIGHT));
     }
 
     @Override
