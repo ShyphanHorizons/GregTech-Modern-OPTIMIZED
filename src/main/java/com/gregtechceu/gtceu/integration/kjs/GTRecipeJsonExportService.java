@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -57,42 +58,67 @@ public final class GTRecipeJsonExportService {
         script.append("const blockTag = id => TagKey.create(Registries.BLOCK, ResourceLocation.parse(id));\n");
         script.append("const fluidTag = id => TagKey.create(Registries.FLUID, ResourceLocation.parse(id));\n");
         script.append("ServerEvents.recipes(event => {\n");
-        for (Path path : recipes) appendRecipe(script, path);
+        Set<String> recipeIds = new HashSet<>();
+        for (Path recipePath : recipes) {
+            JsonObject recipe = readObject(recipePath);
+            String recipeId = requireId(recipe, "id", recipePath);
+            if (!recipeIds.add(recipeId)) {
+                throw new IOException(recipePath.getFileName() + ": duplicate recipe id " + recipeId);
+            }
+            appendRecipe(script, recipe, recipePath);
+        }
         script.append("});\n");
+
         Path kubejs = FMLPaths.GAMEDIR.get().resolve(
                 "kubejs/server_scripts/gtceu_generated_recipes.js");
         Files.createDirectories(kubejs.getParent());
-        writeAtomically(kubejs, script.toString());
 
-        int multiblockCount = 0;
+        List<BlueprintExport> blueprintExports = new ArrayList<>();
+        Set<String> multiblockIds = new HashSet<>();
+        Set<String> exportFilenames = new HashSet<>();
         Path multiblockExport = EXPORTS.resolve("multiblocks");
         Files.createDirectories(multiblockExport);
         try (var stream = Files.list(MULTIBLOCKS)) {
-            for (Path path : stream.filter(p -> p.getFileName().toString().endsWith(".json"))
+            for (Path blueprintPath : stream.filter(p -> p.getFileName().toString().endsWith(".json"))
                     .sorted(Comparator.comparing(Path::toString)).toList()) {
-                JsonObject json = readObject(path);
-                String resourceId = requireId(json, "id", path);
-                if (!json.has("pattern") || !json.get("pattern").isJsonArray())
-                    throw new IOException(path.getFileName() + ": pattern must be an array of strings");
+                JsonObject json = readObject(blueprintPath);
+                String resourceId = requireId(json, "id", blueprintPath);
+                if (!multiblockIds.add(resourceId)) {
+                    throw new IOException(blueprintPath.getFileName() + ": duplicate multiblock id " + resourceId);
+                }
+                if (!json.has("pattern") || !json.get("pattern").isJsonArray()) {
+                    throw new IOException(blueprintPath.getFileName() + ": pattern must be an array of strings");
+                }
                 JsonArray pattern = json.getAsJsonArray("pattern");
-                if (pattern.isEmpty()) throw new IOException(path.getFileName() + ": pattern cannot be empty");
+                if (pattern.isEmpty()) {
+                    throw new IOException(blueprintPath.getFileName() + ": pattern cannot be empty");
+                }
                 for (JsonElement row : pattern) {
                     if (!row.isJsonPrimitive() || !row.getAsJsonPrimitive().isString()
                             || row.getAsString().isBlank()) {
-                        throw new IOException(path.getFileName() + ": every pattern row must be a non-empty string");
+                        throw new IOException(blueprintPath.getFileName()
+                                + ": every pattern row must be a non-empty string");
                     }
                 }
-                String filename = resourceId.replace(':', '_').replace('/', '_');
-                writeAtomically(multiblockExport.resolve(filename + ".json"),
-                        json.toString() + System.lineSeparator());
-                multiblockCount++;
+                String filename = resourceId.replace(':', '_').replace('/', '_') + ".json";
+                if (!exportFilenames.add(filename)) {
+                    throw new IOException(blueprintPath.getFileName()
+                            + ": exported filename collision for " + filename);
+                }
+                blueprintExports.add(new BlueprintExport(multiblockExport.resolve(filename),
+                        json.toString() + System.lineSeparator()));
             }
         }
-        return new ExportResult(recipes.size(), multiblockCount);
+
+        // Do not replace generated files until every recipe and blueprint has validated.
+        writeAtomically(kubejs, script.toString());
+        for (BlueprintExport blueprint : blueprintExports) {
+            writeAtomically(blueprint.path(), blueprint.content());
+        }
+        return new ExportResult(recipes.size(), blueprintExports.size());
     }
 
-    private static void appendRecipe(StringBuilder script, Path path) throws IOException {
-        JsonObject json = readObject(path);
+    private static void appendRecipe(StringBuilder script, JsonObject json, Path path) throws IOException {
         String id = requireId(json, "id", path);
         String type = requiredString(json, "recipe_type", path).toLowerCase(Locale.ROOT);
         if (!RECIPE_TYPE.matcher(type).matches())
@@ -591,6 +617,8 @@ public final class GTRecipeJsonExportService {
             throw failure;
         }
     }
+
+    private record BlueprintExport(Path path, String content) {}
 
     public record ExportResult(int recipes, int multiblocks) {}
 }
