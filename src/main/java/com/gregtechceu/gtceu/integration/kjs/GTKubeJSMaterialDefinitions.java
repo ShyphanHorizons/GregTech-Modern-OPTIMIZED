@@ -39,6 +39,10 @@ import java.util.stream.Stream;
 public final class GTKubeJSMaterialDefinitions {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<String, Holder<MaterialIconSet>> CUSTOM_ICON_SETS = new HashMap<>();
+    private static final Set<String> BUILTIN_ICON_SET_NAMES = Set.of(
+            "metallic", "magnetic", "shiny", "bright", "diamond", "emerald", "gem_horizontal", "gem_vertical",
+            "ruby", "opal", "glass", "netherstar", "fine", "sand", "wood", "rough", "flint", "lignite",
+            "quartz", "certus", "lapis", "fluid", "water", "lava", "radioactive", "dull");
     private static final Path DIRECTORY = FMLPaths.CONFIGDIR.get().resolve("gtceu/materials");
     private static final Path ICON_SET_DIRECTORY = FMLPaths.CONFIGDIR.get().resolve("gtceu/icon_sets");
     private static final Map<String, MaterialFlag> FORM_FLAGS = Map.ofEntries(
@@ -159,6 +163,9 @@ public final class GTKubeJSMaterialDefinitions {
                 if (definition == null || definition.id == null || !definition.id.matches("[a-z0-9_./-]+"))
                     throw new JsonParseException("Invalid icon set id in " + path.getFileName());
                 String id = definition.id.toLowerCase(Locale.ROOT);
+                if (BUILTIN_ICON_SET_NAMES.contains(id)) {
+                    throw new JsonParseException("Custom icon set cannot replace built-in GTCEu icon set: " + id);
+                }
                 if (CUSTOM_ICON_SETS.containsKey(id)) throw new JsonParseException("Duplicate custom icon set: " + id);
                 String parent = definition.parent == null || definition.parent.isBlank()
                         ? "shiny" : definition.parent.toLowerCase(Locale.ROOT);
@@ -293,7 +300,8 @@ public final class GTKubeJSMaterialDefinitions {
         if (!flags.isEmpty()) builder.flags(flags.toArray(MaterialFlag[]::new));
 
         if (d.cable != null) {
-            if (d.cable.voltage <= 0 || d.cable.amperage <= 0 || d.cable.loss < 0)
+            if (d.cable.voltage <= 0 || d.cable.amperage <= 0 || d.cable.loss < 0
+                    || d.cable.critical_temperature < 0)
                 throw new JsonParseException("Cable voltage/amperage must be positive and loss cannot be negative: " + id);
             builder.cableProperties(d.cable.voltage, d.cable.amperage, d.cable.loss,
                     d.cable.superconducting, d.cable.critical_temperature);
@@ -306,7 +314,8 @@ public final class GTKubeJSMaterialDefinitions {
                     d.fluid_pipe.cryo_proof, d.fluid_pipe.plasma_proof);
         }
         if (d.item_pipe != null) {
-            if (d.item_pipe.priority < 0 || d.item_pipe.stacks_per_second <= 0)
+            if (d.item_pipe.priority < 0 || !Float.isFinite(d.item_pipe.stacks_per_second)
+                    || d.item_pipe.stacks_per_second <= 0)
                 throw new JsonParseException("Item pipe priority must be non-negative and throughput positive: " + id);
             builder.itemPipeProperties(d.item_pipe.priority, d.item_pipe.stacks_per_second);
         }
