@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.CommonProxy;
+import com.gregtechceu.gtceu.integration.kjs.AvaritiaKubeJSIntegration;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -57,6 +58,7 @@ public class GTCEu {
             ConfigHolder.INSTANCE.compat.energy.enableFEConverters = true;
         }
         CommonProxy.init(modBus);
+        AvaritiaKubeJSIntegration.installIfAvailable();
 
         modBus.addListener(GTNetwork::registerPayloads);
     }
