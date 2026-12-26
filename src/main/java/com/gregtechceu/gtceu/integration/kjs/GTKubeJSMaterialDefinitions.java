@@ -1,9 +1,6 @@
 package com.gregtechceu.gtceu.integration.kjs;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.gregtechceu.gtceu.GTCEu;
-import com.google.gson.JsonParseException;
 import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlag;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -12,10 +9,15 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialSt
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.loading.FMLPaths;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,6 +39,7 @@ import java.util.stream.Stream;
  * existing GTRegistrate instance.
  */
 public final class GTKubeJSMaterialDefinitions {
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<String, Holder<MaterialIconSet>> CUSTOM_ICON_SETS = new HashMap<>();
     private static final Set<String> BUILTIN_ICON_SET_NAMES = Set.of(
@@ -61,8 +64,7 @@ public final class GTKubeJSMaterialDefinitions {
             Map.entry("fine_wire", MaterialFlags.GENERATE_FINE_WIRE),
             Map.entry("rotor", MaterialFlags.GENERATE_ROTOR),
             Map.entry("round", MaterialFlags.GENERATE_ROUND),
-            Map.entry("lens", MaterialFlags.GENERATE_LENS)
-    );
+            Map.entry("lens", MaterialFlags.GENERATE_LENS));
     private static final Map<String, MaterialFlag> CUSTOM_FLAGS = Map.ofEntries(
             Map.entry("disable_material_recipes", MaterialFlags.DISABLE_MATERIAL_RECIPES),
             Map.entry("decomposition_by_electrolyzing", MaterialFlags.DECOMPOSITION_BY_ELECTROLYZING),
@@ -101,8 +103,7 @@ public final class GTKubeJSMaterialDefinitions {
             Map.entry("is_magnetic", MaterialFlags.IS_MAGNETIC),
             Map.entry("crystallizable", MaterialFlags.CRYSTALLIZABLE),
             Map.entry("generate_lens", MaterialFlags.GENERATE_LENS),
-            Map.entry("high_sifter_output", MaterialFlags.HIGH_SIFTER_OUTPUT)
-    );
+            Map.entry("high_sifter_output", MaterialFlags.HIGH_SIFTER_OUTPUT));
 
     private GTKubeJSMaterialDefinitions() {}
 
@@ -167,8 +168,8 @@ public final class GTKubeJSMaterialDefinitions {
                     throw new JsonParseException("Custom icon set cannot replace built-in GTCEu icon set: " + id);
                 }
                 if (CUSTOM_ICON_SETS.containsKey(id)) throw new JsonParseException("Duplicate custom icon set: " + id);
-                String parent = definition.parent == null || definition.parent.isBlank()
-                        ? "shiny" : definition.parent.toLowerCase(Locale.ROOT);
+                String parent = definition.parent == null || definition.parent.isBlank() ? "shiny" :
+                        definition.parent.toLowerCase(Locale.ROOT);
                 CUSTOM_ICON_SETS.put(id, registrate.materialIconSet(id, builtInIconSet(parent)));
             }
         }
@@ -218,16 +219,15 @@ public final class GTKubeJSMaterialDefinitions {
                     "foil", "ring", "spring", "small_spring", "fine_wire", "rotor", "round", "lens");
             for (String form : definition.forms) {
                 if (form == null || !validForms.contains(form.toLowerCase(Locale.ROOT))) {
-                    throw new JsonParseException("Unknown material form '" + form + "' in " + id
-                            + "; valid forms: " + validForms);
+                    throw new JsonParseException("Unknown material form '" + form + "' in " + id + "; valid forms: " + validForms);
                 }
             }
         }
         if (definition.flags != null) {
             for (String flag : definition.flags) {
                 if (flag == null || !CUSTOM_FLAGS.containsKey(flag.toLowerCase(Locale.ROOT))) {
-                    throw new JsonParseException("Unknown GTCEu material flag '" + flag + "' in " + id
-                            + "; use a supported GTCEu flag name.");
+                    throw new JsonParseException(
+                            "Unknown GTCEu material flag '" + flag + "' in " + id + "; use a supported GTCEu flag name.");
                 }
             }
         }
@@ -257,8 +257,7 @@ public final class GTKubeJSMaterialDefinitions {
         if (definition != null && definition.components != null) {
             for (ComponentDefinition component : definition.components) {
                 ResourceLocation location = componentLocation(component.material, definitions);
-                if (location.getNamespace().equals(GTCEu.MOD_ID)
-                        && definitions.containsKey(location.getPath())) {
+                if (location.getNamespace().equals(GTCEu.MOD_ID) && definitions.containsKey(location.getPath())) {
                     visitComposition(location.getPath(), definitions, complete, visiting);
                 }
             }
@@ -280,8 +279,7 @@ public final class GTKubeJSMaterialDefinitions {
         if (has(d, "gem")) builder.gem();
         boolean generatedFormNeedsDust = d.forms != null && d.forms.stream()
                 .anyMatch(form -> FORM_FLAGS.containsKey(form.toLowerCase(Locale.ROOT)));
-        if ((has(d, "dust") || generatedFormNeedsDust)
-                && !has(d, "ingot") && !has(d, "ore") && !has(d, "gem")) builder.dust();
+        if ((has(d, "dust") || generatedFormNeedsDust) && !has(d, "ingot") && !has(d, "ore") && !has(d, "gem")) builder.dust();
         if (has(d, "liquid")) builder.liquid();
         if (has(d, "gas")) builder.gas();
         if (has(d, "plasma")) builder.plasma();
@@ -300,8 +298,7 @@ public final class GTKubeJSMaterialDefinitions {
         if (!flags.isEmpty()) builder.flags(flags.toArray(MaterialFlag[]::new));
 
         if (d.cable != null) {
-            if (d.cable.voltage <= 0 || d.cable.amperage <= 0 || d.cable.loss < 0
-                    || d.cable.critical_temperature < 0)
+            if (d.cable.voltage <= 0 || d.cable.amperage <= 0 || d.cable.loss < 0 || d.cable.critical_temperature < 0)
                 throw new JsonParseException("Cable voltage/amperage must be positive and loss cannot be negative: " + id);
             builder.cableProperties(d.cable.voltage, d.cable.amperage, d.cable.loss,
                     d.cable.superconducting, d.cable.critical_temperature);
@@ -314,8 +311,7 @@ public final class GTKubeJSMaterialDefinitions {
                     d.fluid_pipe.cryo_proof, d.fluid_pipe.plasma_proof);
         }
         if (d.item_pipe != null) {
-            if (d.item_pipe.priority < 0 || !Float.isFinite(d.item_pipe.stacks_per_second)
-                    || d.item_pipe.stacks_per_second <= 0)
+            if (d.item_pipe.priority < 0 || !Float.isFinite(d.item_pipe.stacks_per_second) || d.item_pipe.stacks_per_second <= 0)
                 throw new JsonParseException("Item pipe priority must be non-negative and throughput positive: " + id);
             builder.itemPipeProperties(d.item_pipe.priority, d.item_pipe.stacks_per_second);
         }
@@ -326,8 +322,8 @@ public final class GTKubeJSMaterialDefinitions {
             List<DeferredMaterialStack> componentStacks = new ArrayList<>();
             for (ComponentDefinition component : d.components) {
                 ResourceLocation location = componentLocation(component.material, definitions);
-                ResourceKey<com.gregtechceu.gtceu.api.data.chemical.material.Material> key =
-                        ResourceKey.create(GTRegistries.Keys.MATERIAL, location);
+                ResourceKey<com.gregtechceu.gtceu.api.data.chemical.material.Material> key = ResourceKey.create(GTRegistries.Keys.MATERIAL,
+                        location);
                 java.util.function.Supplier<com.gregtechceu.gtceu.api.data.chemical.material.Material> supplier;
                 if (location.getNamespace().equals(GTCEu.MOD_ID)) {
                     MaterialRegistryEntry entry = entries.get(location.getPath());
@@ -349,20 +345,20 @@ public final class GTKubeJSMaterialDefinitions {
             addFlagWithDependencies(flags, MaterialFlags.GENERATE_ROD);
         } else if (flag == MaterialFlags.GENERATE_FINE_WIRE) {
             addFlagWithDependencies(flags, MaterialFlags.GENERATE_FOIL);
-        } else if (flag == MaterialFlags.GENERATE_FOIL || flag == MaterialFlags.GENERATE_DENSE
-                || flag == MaterialFlags.GENERATE_LENS) {
+        } else if (flag == MaterialFlags.GENERATE_FOIL || flag == MaterialFlags.GENERATE_DENSE || flag == MaterialFlags.GENERATE_LENS) {
             addFlagWithDependencies(flags, MaterialFlags.GENERATE_PLATE);
-        } else if (flag == MaterialFlags.GENERATE_BOLT_SCREW || flag == MaterialFlags.GENERATE_FRAME
-                || flag == MaterialFlags.GENERATE_LONG_ROD || flag == MaterialFlags.GENERATE_RING
-                || flag == MaterialFlags.GENERATE_SPRING_SMALL) {
-            addFlagWithDependencies(flags, MaterialFlags.GENERATE_ROD);
-        } else if (flag == MaterialFlags.GENERATE_SPRING) {
-            addFlagWithDependencies(flags, MaterialFlags.GENERATE_LONG_ROD);
-        } else if (flag == MaterialFlags.GENERATE_ROTOR) {
-            addFlagWithDependencies(flags, MaterialFlags.GENERATE_BOLT_SCREW);
-            addFlagWithDependencies(flags, MaterialFlags.GENERATE_RING);
-            addFlagWithDependencies(flags, MaterialFlags.GENERATE_PLATE);
-        }
+        } else if (flag == MaterialFlags.GENERATE_BOLT_SCREW || flag == MaterialFlags.GENERATE_FRAME ||
+                flag == MaterialFlags.GENERATE_LONG_ROD || flag == MaterialFlags.GENERATE_RING ||
+                flag == MaterialFlags.GENERATE_SPRING_SMALL) {
+                    addFlagWithDependencies(flags, MaterialFlags.GENERATE_ROD);
+                } else
+            if (flag == MaterialFlags.GENERATE_SPRING) {
+                addFlagWithDependencies(flags, MaterialFlags.GENERATE_LONG_ROD);
+            } else if (flag == MaterialFlags.GENERATE_ROTOR) {
+                addFlagWithDependencies(flags, MaterialFlags.GENERATE_BOLT_SCREW);
+                addFlagWithDependencies(flags, MaterialFlags.GENERATE_RING);
+                addFlagWithDependencies(flags, MaterialFlags.GENERATE_PLATE);
+            }
         flags.add(flag);
     }
 
@@ -383,8 +379,9 @@ public final class GTKubeJSMaterialDefinitions {
 
     private static Holder<MaterialIconSet> iconSet(String name) {
         String normalized = name.toLowerCase(Locale.ROOT);
-        try { return builtInIconSet(normalized); }
-        catch (JsonParseException ignored) {
+        try {
+            return builtInIconSet(normalized);
+        } catch (JsonParseException ignored) {
             Holder<MaterialIconSet> custom = CUSTOM_ICON_SETS.get(normalized);
             if (custom == null) throw new JsonParseException("Unknown GTCEu material icon set: " + name);
             return custom;
@@ -410,9 +407,14 @@ public final class GTKubeJSMaterialDefinitions {
         return result.toString();
     }
 
-    private static final class IconSetDefinition { String id; String parent; }
+    private static final class IconSetDefinition {
+
+        String id;
+        String parent;
+    }
 
     private static final class Definition {
+
         String id;
         String display_name;
         List<String> forms;
@@ -427,6 +429,7 @@ public final class GTKubeJSMaterialDefinitions {
     }
 
     private static final class CableDefinition {
+
         long voltage;
         int amperage;
         int loss;
@@ -435,6 +438,7 @@ public final class GTKubeJSMaterialDefinitions {
     }
 
     private static final class FluidPipeDefinition {
+
         int max_temperature;
         int throughput;
         boolean gas_proof;
@@ -444,11 +448,13 @@ public final class GTKubeJSMaterialDefinitions {
     }
 
     private static final class ItemPipeDefinition {
+
         int priority;
         float stacks_per_second;
     }
 
     private static final class ComponentDefinition {
+
         String material;
         int amount = 1;
     }

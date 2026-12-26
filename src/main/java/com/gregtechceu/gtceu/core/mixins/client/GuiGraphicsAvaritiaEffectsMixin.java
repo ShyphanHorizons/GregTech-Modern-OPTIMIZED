@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.core.mixins.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.gregtechceu.gtceu.integration.kjs.AvaritiaVisualEffects;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsAvaritiaEffectsMixin {
+
     @Unique
     private static final ThreadLocal<Boolean> GTCEU$PULSE_POSE = ThreadLocal.withInitial(() -> false);
 

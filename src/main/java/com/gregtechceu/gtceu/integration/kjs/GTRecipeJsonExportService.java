@@ -1,10 +1,11 @@
 package com.gregtechceu.gtceu.integration.kjs;
 
+import net.neoforged.fml.loading.FMLPaths;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
  * copies validated multiblock blueprints into a separate export directory.
  */
 public final class GTRecipeJsonExportService {
+
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final Pattern RECIPE_TYPE = Pattern.compile("[a-z][a-z0-9_]*");
     private static final Path CONFIG = FMLPaths.CONFIGDIR.get().resolve("gtceu");
@@ -48,7 +50,8 @@ public final class GTRecipeJsonExportService {
         script.append("const ChanceLogic = Java.loadClass('com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic');\n");
         script.append("const CleanroomType = Java.loadClass('com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType');\n");
         script.append("const ItemRecipeCapability = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability');\n");
-        script.append("const FluidRecipeCapability = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability');\n");
+        script.append(
+                "const FluidRecipeCapability = Java.loadClass('com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability');\n");
         script.append("const FluidIngredient = Java.loadClass('net.neoforged.neoforge.fluids.crafting.FluidIngredient');\n");
         script.append("const TagParser = Java.loadClass('net.minecraft.nbt.TagParser');\n");
         script.append("const TagKey = Java.loadClass('net.minecraft.tags.TagKey');\n");
@@ -94,16 +97,13 @@ public final class GTRecipeJsonExportService {
                     throw new IOException(blueprintPath.getFileName() + ": pattern cannot be empty");
                 }
                 for (JsonElement row : pattern) {
-                    if (!row.isJsonPrimitive() || !row.getAsJsonPrimitive().isString()
-                            || row.getAsString().isBlank()) {
-                        throw new IOException(blueprintPath.getFileName()
-                                + ": every pattern row must be a non-empty string");
+                    if (!row.isJsonPrimitive() || !row.getAsJsonPrimitive().isString() || row.getAsString().isBlank()) {
+                        throw new IOException(blueprintPath.getFileName() + ": every pattern row must be a non-empty string");
                     }
                 }
                 String filename = resourceId.replace(':', '_').replace('/', '_') + ".json";
                 if (!exportFilenames.add(filename)) {
-                    throw new IOException(blueprintPath.getFileName()
-                            + ": exported filename collision for " + filename);
+                    throw new IOException(blueprintPath.getFileName() + ": exported filename collision for " + filename);
                 }
                 blueprintExports.add(new BlueprintExport(multiblockExport.resolve(filename),
                         json.toString() + System.lineSeparator()));
@@ -126,7 +126,8 @@ public final class GTRecipeJsonExportService {
 
         int duration = requiredPositiveInt(json, "duration", path);
         int eut = requiredInt(json, "eut", path);
-        if (eut == 0) throw new IOException(path.getFileName() + ": eut cannot be zero; use a positive value to consume EU or a negative value to generate EU");
+        if (eut == 0) throw new IOException(
+                path.getFileName() + ": eut cannot be zero; use a positive value to consume EU or a negative value to generate EU");
         int amperage = json.has("eut_amperage") ? requiredPositiveInt(json, "eut_amperage", path) : 1;
 
         script.append("  event.recipes.gtceu.").append(type).append("(").append(js(id)).append(")\n");
@@ -267,15 +268,15 @@ public final class GTRecipeJsonExportService {
                     if (values.isEmpty()) throw new IOException(path.getFileName() + ": " + type + " values cannot be empty");
                     List<String> ids = new ArrayList<>();
                     for (JsonElement value : values) {
-                        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()
-                                || !ID.matcher(value.getAsString()).matches())
+                        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString() ||
+                                !ID.matcher(value.getAsString()).matches())
                             throw new IOException(path.getFileName() + ": " + type + " values must be namespaced ids");
                         ids.add(js(value.getAsString()));
                     }
                     boolean tags = type.endsWith("_tags");
                     boolean blocks = type.startsWith("adjacent_block");
-                    String method = blocks ? (tags ? "adjacentBlockTag" : "adjacentBlocks")
-                            : (tags ? "adjacentFluidTag" : "adjacentFluids");
+                    String method = blocks ? (tags ? "adjacentBlockTag" : "adjacentBlocks") :
+                            (tags ? "adjacentFluidTag" : "adjacentFluids");
                     if (tags) {
                         String factory = blocks ? "blockTag" : "fluidTag";
                         script.append("    .").append(method).append("(").append(reverse)
@@ -297,8 +298,8 @@ public final class GTRecipeJsonExportService {
                     script.append("    .").append(type.equals("ftb_quest") ? "ftbQuest" : "heraclesQuest")
                             .append("(").append(js(quest)).append(", ").append(reverse).append(")\n");
                 }
-                default -> throw new IOException(path.getFileName() + ": unsupported condition type '" + type
-                        + "' (supported: dimension, biome, biome_tag, adjacent_blocks, adjacent_fluids, adjacent_block_tags, adjacent_fluid_tags, rain, thunder, pos_y, daytime, ftb_quest, heracles_quest)");
+                default -> throw new IOException(path.getFileName() + ": unsupported condition type '" + type +
+                        "' (supported: dimension, biome, biome_tag, adjacent_blocks, adjacent_fluids, adjacent_block_tags, adjacent_fluid_tags, rain, thunder, pos_y, daytime, ftb_quest, heracles_quest)");
             }
         }
     }
@@ -314,8 +315,7 @@ public final class GTRecipeJsonExportService {
         String researchId = requiredString(research, hasItem ? "item" : "fluid", path);
         if (!ID.matcher(researchId).matches())
             throw new IOException(path.getFileName() + ": invalid research stack id " + researchId);
-        int amount = hasFluid && research.has("amount")
-                ? requiredPositiveInt(research, "amount", path) : (hasFluid ? 1000 : 1);
+        int amount = hasFluid && research.has("amount") ? requiredPositiveInt(research, "amount", path) : (hasFluid ? 1000 : 1);
         int eut = research.has("eut") ? requiredPositiveInt(research, "eut", path) : 0;
         int amperage = research.has("amperage") ? requiredPositiveInt(research, "amperage", path) : 1;
         String method = station ? "stationResearch" : "scannerResearch";
@@ -350,7 +350,7 @@ public final class GTRecipeJsonExportService {
     }
 
     private static void appendTickChanceLogic(StringBuilder script, JsonObject json, String key,
-                                               String method, String capabilityClass, Path path) throws IOException {
+                                              String method, String capabilityClass, Path path) throws IOException {
         if (!json.has(key)) return;
         String logic = chanceLogic(json, key, path);
         script.append("    .").append(method).append("(").append(capabilityClass)
@@ -418,8 +418,7 @@ public final class GTRecipeJsonExportService {
                 throw new IOException(path.getFileName() + ": invalid " + directKey + " id: " + outputId);
             int amount = output.has(amountKey) ? requiredPositiveInt(output, amountKey, path) : 1;
             int chance = requiredInt(output, "chance", path);
-            int boost = output.has("tier_chance_boost")
-                    ? requiredInt(output, "tier_chance_boost", path) : 0;
+            int boost = output.has("tier_chance_boost") ? requiredInt(output, "tier_chance_boost", path) : 0;
             if (chance < 1 || chance > 10000 || boost < 0 || chance + boost > 10000)
                 throw new IOException(path.getFileName() + ": chance must be 1..10000 and chance + tier_chance_boost cannot exceed 10000");
             String factory = fluid ? "Fluid.of" : "Item.of";
@@ -463,8 +462,8 @@ public final class GTRecipeJsonExportService {
             boolean hasDirect = ingredient.has(directKey);
             boolean hasTag = ingredient.has(tagKey);
             if (hasDirect == hasTag)
-                throw new IOException(path.getFileName() + ": each " + key
-                        + " object must contain exactly one of '" + directKey + "' or '" + tagKey + "'");
+                throw new IOException(path.getFileName() + ": each " + key + " object must contain exactly one of '" + directKey +
+                        "' or '" + tagKey + "'");
             String ingredientId = requiredString(ingredient, hasDirect ? directKey : tagKey, path);
             if (hasDirect && !ID.matcher(ingredientId).matches())
                 throw new IOException(path.getFileName() + ": invalid " + directKey + " id: " + ingredientId);
@@ -472,8 +471,7 @@ public final class GTRecipeJsonExportService {
                 throw new IOException(path.getFileName() + ": invalid " + tagKey + " id: " + ingredientId);
 
             int amount = ingredient.has(amountKey) ? requiredPositiveInt(ingredient, amountKey, path) : 1;
-            encoded.add("{" + (hasDirect ? directKey : tagKey) + ": " + js(ingredientId)
-                    + ", " + amountKey + ": " + amount + "}");
+            encoded.add("{" + (hasDirect ? directKey : tagKey) + ": " + js(ingredientId) + ", " + amountKey + ": " + amount + "}");
         }
         script.append("    .").append(method).append("(")
                 .append(String.join(", ", encoded)).append(")\n");
@@ -576,9 +574,8 @@ public final class GTRecipeJsonExportService {
     }
 
     private static String requiredString(JsonObject json, String key, Path path) throws IOException {
-        if (!json.has(key) || !json.get(key).isJsonPrimitive()
-                || !json.getAsJsonPrimitive(key).isString()
-                || json.get(key).getAsString().isBlank()) {
+        if (!json.has(key) || !json.get(key).isJsonPrimitive() || !json.getAsJsonPrimitive(key).isString() ||
+                json.get(key).getAsString().isBlank()) {
             throw new IOException(path.getFileName() + ": missing or invalid " + key);
         }
         return json.get(key).getAsString().trim();
@@ -599,6 +596,7 @@ public final class GTRecipeJsonExportService {
         return "'" + value.replace("\\", "\\\\").replace("'", "\\'")
                 .replace("\r", "\\r").replace("\n", "\\n") + "'";
     }
+
     private static void writeAtomically(Path target, String content) throws IOException {
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
         try {

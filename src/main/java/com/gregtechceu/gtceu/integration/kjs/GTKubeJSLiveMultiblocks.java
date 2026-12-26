@@ -1,9 +1,5 @@
 package com.gregtechceu.gtceu.integration.kjs;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -12,12 +8,18 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.GTRecipeTypeEntry;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.minecraft.world.item.crafting.RecipeType;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,6 +38,7 @@ import java.util.stream.Stream;
  * fabricate machine definitions or runtime recipe abilities.
  */
 public final class GTKubeJSLiveMultiblocks {
+
     private static final Path DIRECTORY = FMLPaths.CONFIGDIR.get().resolve("gtceu/live_multiblocks");
 
     private GTKubeJSLiveMultiblocks() {}
@@ -116,7 +119,8 @@ public final class GTKubeJSLiveMultiblocks {
                 String row = rowElement.getAsString();
                 if (row.isBlank()) throw new IOException(path.getFileName() + ": pattern rows cannot be blank");
                 if (expectedWidth < 0) expectedWidth = row.length();
-                if (row.length() != expectedWidth) throw new IOException(path.getFileName() + ": every pattern row must have the same width");
+                if (row.length() != expectedWidth)
+                    throw new IOException(path.getFileName() + ": every pattern row must have the same width");
                 for (int i = 0; i < row.length(); i++) {
                     char symbol = row.charAt(i);
                     if (symbol == controller) {
@@ -169,14 +173,16 @@ public final class GTKubeJSLiveMultiblocks {
     }
 
     private static Map<Character, BlockRule> readBlockRules(JsonObject json, Path path,
-                                                             char controller, char air) throws IOException {
+                                                            char controller, char air) throws IOException {
         JsonObject blocks = object(json, "blocks", path);
         Map<Character, BlockRule> rules = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : blocks.entrySet()) {
             if (entry.getKey().length() != 1) throw new IOException(path.getFileName() + ": block symbols must be one character");
             char symbol = entry.getKey().charAt(0);
-            if (symbol == controller || symbol == air) throw new IOException(path.getFileName() + ": reserved symbol '" + symbol + "' cannot be a block rule");
-            if (!entry.getValue().isJsonObject()) throw new IOException(path.getFileName() + ": block rule '" + symbol + "' must be an object");
+            if (symbol == controller || symbol == air)
+                throw new IOException(path.getFileName() + ": reserved symbol '" + symbol + "' cannot be a block rule");
+            if (!entry.getValue().isJsonObject())
+                throw new IOException(path.getFileName() + ": block rule '" + symbol + "' must be an object");
             JsonObject rule = entry.getValue().getAsJsonObject();
             Block block = resolveBlock(string(rule, "block", path), path);
             int minimum = rule.has("minimum_count") ? rule.get("minimum_count").getAsInt() : 0;
@@ -203,8 +209,7 @@ public final class GTKubeJSLiveMultiblocks {
                     GTKubeJSLiveMultiblocks.class.getClassLoader());
             for (var field : types.getFields()) {
                 Object entry = field.get(null);
-                if (entry instanceof GTRecipeTypeEntry recipeTypeEntry
-                        && recipeTypeEntry.getKey().location().equals(id)) {
+                if (entry instanceof GTRecipeTypeEntry recipeTypeEntry && recipeTypeEntry.getKey().location().equals(id)) {
                     return recipeTypeEntry;
                 }
             }

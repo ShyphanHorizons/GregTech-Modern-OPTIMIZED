@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.integration.kjs;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.fml.ModList;
 
 import java.util.Locale;
@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * unless Re:Avaritia is present.
  */
 public final class AvaritiaVisualEffects {
+
     private static final boolean AVARITIA_LOADED = ModList.get().isLoaded("avaritia");
     private static final Map<ResourceLocation, Effect> ITEM_EFFECTS = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, Effect> MATERIAL_EFFECTS = new ConcurrentHashMap<>();
@@ -27,8 +28,7 @@ public final class AvaritiaVisualEffects {
             "bolt", "screw", "ring", "gear", "small_gear", "foil", "wire", "fine_wire",
             "spring", "small_spring", "rotor", "round", "lens", "dust", "small_dust",
             "tiny_dust", "gem", "ore", "raw", "raw_block", "crushed", "crushed_purified",
-            "crushed_centrifuged", "purified", "impure_dust", "refined", "plasma"
-    );
+            "crushed_centrifuged", "purified", "impure_dust", "refined", "plasma");
 
     private AvaritiaVisualEffects() {}
 
@@ -76,7 +76,11 @@ public final class AvaritiaVisualEffects {
     }
 
     public record Effect(boolean pulse, boolean stars) {
+
         public static final Effect NONE = new Effect(false, false);
-        public boolean active() { return pulse || stars; }
+
+        public boolean active() {
+            return pulse || stars;
+        }
     }
 }

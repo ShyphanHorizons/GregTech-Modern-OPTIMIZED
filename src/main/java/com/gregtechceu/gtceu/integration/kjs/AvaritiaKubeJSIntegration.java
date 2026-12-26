@@ -12,6 +12,7 @@ import java.nio.file.Path;
 
 /** Installs the optional KubeJS helper only when both integrations are present. */
 public final class AvaritiaKubeJSIntegration {
+
     private static final String RESOURCE = "/config/gtceu/kubejs/avaritia_visual_effects.js";
     private static final Path SCRIPT = FMLPaths.GAMEDIR.get()
             .resolve("kubejs/startup_scripts/gtceu_avaritia_visual_effects.js");
