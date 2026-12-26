@@ -189,10 +189,13 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         if (recipeViewerIngredients != null && GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
             return JEICallWrapper.getJEIStackClickable(itemStack, getPosition(), getSize());
         }
-        if (GTCEu.Mods.isEMILoaded()) {
-            return EMICallWrapper.getEMIIngredient(itemStack, getXEIChance());
-        } else if (GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
+        // Prefer JEI when both recipe viewers are installed. Returning an EMI
+        // ingredient to JEI makes the item overlay disappear and also prevents JEI
+        // from resolving the hover tooltip for this slot.
+        if (GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
             return JEICallWrapper.getJEIStackClickable(itemStack, getPosition(), getSize());
+        } else if (GTCEu.Mods.isEMILoaded()) {
+            return EMICallWrapper.getEMIIngredient(itemStack, getXEIChance());
         }
         return itemStack;
     }
