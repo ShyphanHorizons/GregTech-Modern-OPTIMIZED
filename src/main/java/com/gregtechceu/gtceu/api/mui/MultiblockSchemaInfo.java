@@ -113,8 +113,26 @@ public class MultiblockSchemaInfo {
     @ApiStatus.Internal
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
+        refreshSchema(multiblockDefinition, DEFAULT_STRUCTURE, frontFacing, upFacing, isFlipped, onSchemaRefresh);
+    }
+
+    /**
+     * Refreshes the preview for a named structure in a multiblock definition.
+     * Each named structure gets its own schema instance so repeat/dimension preferences
+     * and its structure helper cannot leak between unrelated patterns.
+     */
+    @ApiStatus.Internal
+    public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, String structureName,
+                              Direction frontFacing, Direction upFacing, boolean isFlipped,
+                              @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        var patternSupplier = multiblockDefinition.getStructurePatterns().get(structureName);
+        if (patternSupplier == null) {
+            this.structureBlocks.clear();
+            this.structureHelper = null;
+            return;
+        }
+        IBlockPattern pattern = patternSupplier.get();
 
         if (this.structureHelper == null) {
             if (pattern instanceof BlockPattern blockPattern) {
