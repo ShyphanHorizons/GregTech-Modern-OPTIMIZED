@@ -245,14 +245,14 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                 // Pass the SizedIngredient alternatives as the flat ItemStack list expected by JEI.
                 gtSlot.setRecipeViewerIngredients(java.util.Arrays.asList(stacks));
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
-            } else if (!stacks.isEmpty()) {
+            } else if (stacks.length > 0) {
                 // Legacy .rtui files deserialize vanilla LDLib SlotWidgets. Those slots
                 // can expose JEI ingredients but do not participate in GTCEu's recipe
                 // viewer rendering/tooltip bridge. Put a real GTCEu slot directly above
                 // each such slot so the item is visibly drawn by LDLib's normal slot
                 // renderer, while retaining the original slot as the layout hit target.
                 ItemStackHandler visibleHandler = new ItemStackHandler(1);
-                visibleHandler.setStackInSlot(0, stacks.get(0).copy());
+                visibleHandler.setStackInSlot(0, stacks[0].copy());
                 Position position = widget.getPosition();
                 SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0, position.x, position.y, false, false)
                         .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
