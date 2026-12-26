@@ -1,6 +1,6 @@
-// Optional GTAugmentation + Re:Avaritia KubeJS integration.
+// Optional GTCEu + Re:Avaritia KubeJS integration.
  // Copy this file to kubejs/startup_scripts/gtceu_avaritia_visual_effects.js.
- // The GTAugmentation mod only installs the helper when both KubeJS and Re:Avaritia are loaded.
+ // The GTCEu mod only installs the helper when both KubeJS and Re:Avaritia are loaded.
  // API:
  //   GTCEuAvaritia.item('gtceu:spacium_plate', { pulse: true, stars: true })
  //   GTCEuAvaritia.material('gtceu:universium', { pulse: true, stars: true })
