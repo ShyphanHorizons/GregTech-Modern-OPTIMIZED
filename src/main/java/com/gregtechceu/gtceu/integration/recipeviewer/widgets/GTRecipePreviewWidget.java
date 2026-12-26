@@ -234,9 +234,8 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setXEIChance(chance);
             if (slot instanceof SlotWidget gtSlot) {
-                // Pass the alternatives themselves; wrapping the list with List.of creates
-                // a nested list and prevents JEI from receiving the actual item ingredients.
-                gtSlot.setRecipeViewerIngredients(java.util.Arrays.asList(stacks));
+                // Pass the SizedIngredient alternatives as the flat ItemStack list expected by JEI.
+                gtSlot.setRecipeViewerIngredients(stacks);
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
             }
         }
