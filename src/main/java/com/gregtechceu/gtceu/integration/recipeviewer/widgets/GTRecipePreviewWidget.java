@@ -68,6 +68,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         setBackground(GuiTextures.BACKGROUND);
 
         WidgetGroup recipeGroup = layout.createEditableUITemplate(false, false).createDefault();
+        recipeGroup.setId("recipe_group");
         // The 7.0.2 JEI layout reserves a minimum 150px recipe canvas and centers
         // narrower recipe templates inside it. Keep the widget group and its JEI
         // clickable-ingredient bounds in the same coordinate space; anchoring the
