@@ -20,6 +20,7 @@
         "client.FaceBakeryMixin",
         "client.GuiGraphicsAccessor",
         "client.GuiGraphicsMixin",
+        "client.GuiGraphicsAvaritiaEffectsMixin",
         "client.ItemEntityMixin",
         "client.LevelRendererMixin",
         "client.LocalPlayerMixin",
