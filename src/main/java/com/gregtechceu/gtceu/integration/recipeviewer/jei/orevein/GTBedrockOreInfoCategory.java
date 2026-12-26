@@ -54,6 +54,7 @@ public class GTBedrockOreInfoCategory extends ModularUIRecipeCategory<BedrockOre
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
+        super.setRecipe(builder, ore, focuses);
         Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
                 .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
                         .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
