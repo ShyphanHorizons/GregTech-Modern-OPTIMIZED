@@ -9,9 +9,6 @@ import com.gregtechceu.gtceu.api.sync_system.SyncDataHolder;
 
 import net.minecraft.core.Direction;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,10 +59,6 @@ public class EnderRedstoneLinkCover extends AbstractEnderLinkCover<VirtualRedsto
     @Override
     public boolean canConnectRedstone() {
         return true;
-    }
-
-    protected IWidget createVirtualEntryWidget(PanelSyncManager manager, VirtualEntry entry, int w, int h, int index) {
-        return new ParentWidget<>().size(w, h);
     }
 
     @Override

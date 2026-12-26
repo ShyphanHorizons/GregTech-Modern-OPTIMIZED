@@ -3,11 +3,11 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredPartMachine;
@@ -18,7 +18,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -32,23 +31,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.FloatSyncValue;
-import brachy.modularui.value.sync.InteractionSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -58,10 +45,9 @@ import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 public class MaintenanceHatchPartMachine extends TieredPartMachine
-                                         implements IMuiMachine {
+                                         implements IFancyUIMachine {
 
     private static final float MAX_DURATION_MULTIPLIER = 1.1f;
     private static final float MIN_DURATION_MULTIPLIER = 0.9f;
@@ -427,81 +413,25 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
     //////////////////////////////////////
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        InteractionSyncHandler syncHandler = new InteractionSyncHandler();
-        Flow maintenanceStatusWidget = Flow.column()
-                .crossAxisAlignment(Alignment.CrossAxis.START)
-                .coverChildren()
-                .padding(5)
-                .childPadding(2);
-        Runnable updateWidget = () -> {
-            while (!maintenanceStatusWidget.getChildren().isEmpty()) maintenanceStatusWidget.remove(0);
-            maintenanceStatusWidget.child(new TextWidget<>(Text.dynamic(() -> hasMaintenanceProblems() ?
-                    Component.translatable("gui.gtceu.machine.maintenance.broken") :
-                    Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
-                    .child(Flow.row()
-                            .coverChildren()
-                            .children(Stream.iterate(Byte.valueOf("0"), i -> i < 6, i -> ++i)
-                                    .filter(i -> ((getMaintenanceProblems() >> i) & 1) == 0)
-                                    .map(GTUtil::getMaintenanceText)
-                                    .map(i -> new IDrawable.DrawableWidget(new ItemDrawable(i.getFirst())))
-                                    .map(IWidget.class::cast)
-                                    .toList()));
-        };
-        syncHandler.setOnMousePressed((button) -> {
-            fixMaintenanceProblems(guiData.getPlayer());
-            updateWidget.run();
-        });
-        updateWidget.run();
-        FloatSyncValue durationSyncValue = new FloatSyncValue(this::getDurationMultiplier,
-                this::setDurationMultiplier);
-        durationSyncValue.allowC2S();
-        FloatSyncValue timeMultiplierSyncValue = new FloatSyncValue(this::getTimeMultiplier);
-        syncManager.syncValue("timeMultiplier", timeMultiplierSyncValue);
-        mainWidget.child(Flow.column()
-                .coverChildren(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
-                .crossAxisAlignment(Alignment.CrossAxis.START)
-                .childIf(this.isConfigurable, () -> Flow.column()
-                        .coverChildren()
-                        .padding(5)
-                        .paddingLeft(0)
-                        .marginLeft(5)
-                        .child(Flow.row()
-                                .coverChildren()
-                                .childPadding(5)
-                                .leftRel(0)
-                                .child(new TextWidget<>(
-                                        Text.lang("gui.gtceu.machine.maintenance.configurable_duration.modify")))
-                                .child(new TextFieldWidget()
-                                        .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER,
-                                                () -> MAX_DURATION_MULTIPLIER)
-                                        .setDefaultNumber(1)
-                                        .value(durationSyncValue)
-                                        .addTooltipElement(Text.dynamic(() -> getDurationMultiplier() == 1.0 ?
-                                                Component.translatable(
-                                                        "gui.gtceu.machine.maintenance.configurable_duration.unchanged_description") :
-                                                Component.translatable(
-                                                        "gui.gtceu.machine.maintenance.configurable_duration.changed_description")))))
-                        .child(new TextWidget<>(Text.dynamic(() -> Component.translatable(
-                                "gui.gtceu.machine.maintenance.configurable_time",
-                                timeMultiplierSyncValue.getValue())))
-                                .leftRel(0)))
-                .child(Flow.row()
-                        .leftRel(0.5f)
-                        .coverChildren()
-                        .padding(5)
-                        .child(new ItemSlot()
-                                .slot(new ModularSlot(itemStackHandler, 0).changeListener(
-                                        (newItem, onlyAmountChanged, client, init) -> updateWidget.run()))
-                                .background(GTGuiTextures.SLOT, GTGuiTextures.DUCT_TAPE_OVERLAY))
-                        .child(new ButtonWidget<>()
-                                .background(GTGuiTextures.BUTTON_MAINTENANCE)
-                                .disableHoverBackground()
-                                .addTooltipElement(
-                                        Text.lang("machine.gtceu.maintenance_hatch_tool_slot.tooltip"))
-                                .syncHandler(syncHandler)))
-                .child(maintenanceStatusWidget));
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 180, 150);
+        group.addWidget(new LabelWidget(4, 4,
+                () -> hasMaintenanceProblems() ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString() :
+                        Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
+
+        int y = 20;
+        for (byte i = 0; i < 6; i++) {
+            if (((getMaintenanceProblems() >> i) & 1) != 0) continue;
+            var problem = GTUtil.getMaintenanceText(i);
+            group.addWidget(new LabelWidget(4, y, problem.getSecond().getString()));
+            y += 12;
+        }
+
+        group.addWidget(new LabelWidget(4, 100, isConfigurable ? "Duration multiplier: " + getDurationMultiplier() : "Maintenance"));
+        group.addWidget(new LabelWidget(4, 114, "Time multiplier: " + getTimeMultiplier()));
+        group.addWidget(new SlotWidget(itemStackHandler, 0, 144, 126, true, true)
+                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.DUCT_TAPE_OVERLAY)));
+        return group;
     }
 
     @Override

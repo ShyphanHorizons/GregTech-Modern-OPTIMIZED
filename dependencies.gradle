@@ -11,10 +11,12 @@ dependencies {
     jarJar(api(forge.configuration.get()))
 
     // Math Parser
-    compileOnly(libs.evalEx.get())
+    evalExSource(libs.evalEx.get())
+    localRuntime(files(tasks.named("wrapEvalExLib")))
+    jarJar(api(libs.evalEx.get()))
 
-    // MUI
-    jarJar(implementation(forge.mui.get()))
+    // LDLib 1.x UI framework
+    jarJar(api(forge.ldlib.get()))
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)

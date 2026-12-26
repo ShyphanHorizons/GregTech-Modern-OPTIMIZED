@@ -1,30 +1,19 @@
 package com.gregtechceu.gtceu.integration.ae2.machine.feature.multiblock;
 
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.IntInputWidget;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
 import appeng.api.stacks.GenericStack;
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import org.jetbrains.annotations.Nullable;
 
-public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
+public interface IMEStockingPart extends IAutoPullPart, IFancyUIMachine {
 
     default void addedToController(MultiblockControllerMachine controller, String name) {
         // ensure that no other stocking bus on this multiblock is configured to hold the same item.
@@ -77,46 +66,17 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
     void setTicksPerCycle(int newSize);
 
     @Override
-    default MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        IPanelHandler settingsPanelHandler = syncManager.syncedPanel("stocking_settings", true,
-                (sm, sh) -> PopupPanel.createPopupPanel("stocking_settings_panel", 140, 70)
-                        .child(Flow.col()
-                                .coverChildren()
-                                .childPadding(2)
-                                .child(Text.lang("gui.gtceu.machine.me.stocking.min_stack_size").asWidget())
-                                .child(new TextFieldWidget()
-                                        .size(120, 18)
-                                        .value(SyncHandlers.intNumber(this::getMinStackSize, this::setMinStackSize)
-                                                .allowC2S())
-                                        .setNumbers(1, Integer.MAX_VALUE))
-                                .child(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle").asWidget())
-                                .child(new TextFieldWidget()
-                                        .size(120, 18)
-                                        .value(SyncHandlers.intNumber(this::getTicksPerCycle, this::setTicksPerCycle)
-                                                .allowC2S())
-                                        .tooltip(t -> t.addLine(
-                                                Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip")))
-                                        .setNumbers(1, 200))
-                                .margin(5)));
-
-        return MachineUIPanelBuilder.panelBuilder(this.self())
-                .rightConfigurators(f -> {
-                    f.child(new ToggleButton()
-                            .value(new BooleanSyncValue(this::isAutoPull, this::setAutoPull).allowC2S())
-                            .stateOverlay(GTGuiTextures.BUTTON_AUTO_PULL)
-                            .tooltipAutoUpdate(true)
-                            .tooltip(r -> r.addLine(Text.lang("gui.gtceu.machine.me_stocking.auto_pull.toggle"))))
-                            .child(new ButtonWidget<>()
-                                    .size(18)
-                                    .onMousePressed((context, b) -> {
-                                        settingsPanelHandler.openPanel();
-                                        return true;
-                                    })
-                                    .overlay(new ItemDrawable(GTItems.TOOL_DATA_STICK.asItem()).asIcon().size(16))
-                                    .tooltip(new RichTooltip()
-                                            .addLine(
-                                                    Text.lang("gui.gtceu.machine.me.stocking.stocking_settings"))));
-
-                });
+    default Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        group.addWidget(new ToggleButtonWidget(4, 4, 20, 20, GuiTextures.TOGGLE_BUTTON_BACK,
+                this::isAutoPull, this::setAutoPull));
+        group.addWidget(new LabelWidget(28, 8, () -> "Auto pull: " + (isAutoPull() ? "enabled" : "disabled")));
+        group.addWidget(new LabelWidget(4, 32, "Minimum stock size"));
+        group.addWidget(new IntInputWidget(4, 46, 168, 20, this::getMinStackSize,
+                value -> setMinStackSize(Math.max(1, value))));
+        group.addWidget(new LabelWidget(4, 72, "Ticks per cycle"));
+        group.addWidget(new IntInputWidget(4, 86, 168, 20, this::getTicksPerCycle,
+                value -> setTicksPerCycle(Math.max(1, Math.min(200, value)))));
+        return group;
     }
 }

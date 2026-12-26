@@ -22,8 +22,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.MapCodec;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -188,10 +186,10 @@ public abstract class ItemModule {
         return InteractionResult.PASS;
     }
 
-    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
-        ItemModuleSettingsBuilder settings = new ItemModuleSettingsBuilder(psm, id);
+    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext) {
+        ItemModuleSettingsBuilder settings = new ItemModuleSettingsBuilder();
         return settings
-                .bool(Text.lang("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
+                .bool(Component.translatable("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
                         b -> setEnabled(moduleContext, b));
     }
 

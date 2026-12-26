@@ -5,50 +5,31 @@ import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
-import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
-import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.Icon;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.Widget;
-import brachy.modularui.widgets.ListWidget;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.*;
-import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
-import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -63,12 +44,9 @@ import java.util.function.Predicate;
  * The base class for all multiblock controllers.
  */
 @SuppressWarnings({ "UnusedReturnValue" })
-public class MultiblockControllerMachine extends MetaMachine {
+public class MultiblockControllerMachine extends MetaMachine implements IFancyUIMachine {
 
     public static final String DEFAULT_STRUCTURE = "main";
-
-    public static final int MULTI_UI_TEXT_PANEL_WIDTH = 190;
-    public static final int MULTI_UI_TEXT_PANEL_HEIGHT = 136;
 
     private final List<MultiblockPartMachine> parts = new ArrayList<>();
     private @Nullable ParallelHatchPartMachine parallelHatch = null;
@@ -509,53 +487,6 @@ public class MultiblockControllerMachine extends MetaMachine {
         }
     }
 
-    @Override
-    public InteractionResult onUse(ExtendedUseOnContext context) {
-        InteractionResult result = super.onUse(context);
-        if (result.consumesAction()) return result;
-
-        if (!isFormed() && context.getPlayer().isShiftKeyDown() &&
-                context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
-            if (isRemote()) {
-                Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                AbstractStructureHelper structureHelper = null;
-                IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
-                if (pattern instanceof BlockPattern blockPattern) {
-                    Int2IntMap slices = new Int2IntArrayMap();
-                    for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                        slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                    }
-                    structureHelper = AbstractStructureHelper.blockPattern(slices);
-                } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                    IntList dims = new IntArrayList();
-                    if (expandablePattern.getBoundsConstraints() != null) {
-                        expandablePattern.getBoundsConstraints().apply().stream()
-                                .mapToInt(Pair::left)
-                                .forEach(dims::add);
-                    }
-                    structureHelper = AbstractStructureHelper.expandable(dims);
-                }
-
-                if (structureHelper != null) {
-                    var info = new MultiblockSchemaInfo(this.getDefinition());
-                    info.setIgnorePreviewCount(true);
-                    structureHelper.populate(info, resultStructure, pattern,
-                            null,
-                            getFrontFacing(), getUpwardsFacing(),
-                            isFlipped());
-                    Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>();
-                    resultStructure.forEach((pos, state) -> blocks.put(pos.asLong(), state.getBlockState()));
-                    MutableSchema schema = new MutableSchema(blocks);
-                    BlockPos origin = this.getBlockPos().mutable().move(schema.getControllerPos().multiply(-1));
-                    PatternPreviewRenderer.INSTANCE.showPreviewCycleLevel(origin, schema,
-                            ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
-                }
-            }
-            return InteractionResult.sidedSuccess(isRemote());
-        }
-        return InteractionResult.PASS;
-    }
-
     /**
      *
      * @return Whether batching is enabled on this multiblock
@@ -566,43 +497,6 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     // TODO move to recipe logic
     public void setBatchEnabled(boolean batch) {}
-
-    public Widget<?> getMainTextPanel(PanelSyncManager syncManager) {
-        return getMainTextPanel(syncManager, MULTI_UI_TEXT_PANEL_WIDTH, MULTI_UI_TEXT_PANEL_HEIGHT);
-    }
-
-    public Widget<?> getMainTextPanel(PanelSyncManager syncManager, int width, int height) {
-        var parentWidget = new ParentWidget<>();
-        var listWidget = new ListWidget<>();
-        listWidget
-                .width(width - 6)
-                .height(height - 6)
-                .childSeparator(Icon.EMPTY_2PX)
-                .crossAxisAlignment(Alignment.CrossAxis.START)
-                .collapseDisabledChildren()
-                .posRel(Alignment.CenterLeft)
-                .left(3)
-                .top(3);
-        parentWidget.size(width, height)
-                .themeOverride(GTGuiTheme.MULTIBLOCK_DISPLAY.getId())
-                .background(GTGuiTextures.DISPLAY);
-
-        listWidget.child(GTMultiblockTextUtil.addUnformedWarning(this, syncManager));
-        listWidget.children(getWidgetsForDisplay(syncManager));
-        parentWidget.child(listWidget.left(3).top(3));
-        return parentWidget;
-    }
-
-    /**
-     * Can be overridden to just add widgets to the black box in the middle instead of overriding the whole UI.
-     * Don't forget to invoke {@code super.getWidgetsForDisplay} to add the default lines (progress, voltage, etc.).
-     *
-     * @param syncManager the sync manager
-     * @return list of widgets to be displayed inside the black box in the middle of a standard multiblock UI
-     */
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        return new ArrayList<>();
-    }
 
     public boolean allowCircuitSlots() {
         return true;

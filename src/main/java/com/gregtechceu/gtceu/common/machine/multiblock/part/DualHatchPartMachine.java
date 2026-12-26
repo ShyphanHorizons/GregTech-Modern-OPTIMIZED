@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -16,24 +15,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidType;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.SlotGroupWidget;
-import brachy.modularui.widgets.slot.FluidSlot;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Arrays;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class DualHatchPartMachine extends ItemBusPartMachine {
+public class DualHatchPartMachine extends ItemBusPartMachine implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
 
     public static final int INITIAL_TANK_CAPACITY = 16 * FluidType.BUCKET_VOLUME;
 
@@ -78,6 +66,25 @@ public class DualHatchPartMachine extends ItemBusPartMachine {
             tankSubs.unsubscribe();
             tankSubs = null;
         }
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int itemSlots = getInventory().getSlots();
+        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(itemSlots)));
+        int rows = (itemSlots + columns - 1) / columns;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 42 + (rows + 1) * 18);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Item and fluid hatch"));
+        for (int i = 0; i < itemSlots; i++) {
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(getInventory().storage, i,
+                    4 + (i % columns) * 18, 24 + (i / columns) * 18)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        }
+        for (int i = 0; i < tank.getTanks(); i++) {
+            group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(tank, i,
+                    4 + (i % columns) * 18, 24 + rows * 18, io.support(IO.IN), true));
+        }
+        return group;
     }
 
     ///////////////////////////////
@@ -157,26 +164,4 @@ public class DualHatchPartMachine extends ItemBusPartMachine {
     ///////////////////////////////
     // ********** GUI ***********//
     ///////////////////////////////
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        String slotGroupName = "inv_slot_group";
-        SlotGroup slotGroup = new SlotGroup(slotGroupName, getDualHatchInventorySize(getTier()));
-        syncManager.registerSlotGroup(slotGroup);
-
-        mainWidget.child(SlotGroupWidget.builder()
-                .matrix(Arrays.stream(GTMuiMachineUtil.createSquareMatrix(getDualHatchInventorySize(getTier()), 'I'))
-                        .map(s -> s + 'F')
-                        .toArray(String[]::new))
-                .key('I', i -> new ItemSlot()
-                        .slot(SyncHandlers.itemSlot(getInventory().storage, i)
-                                .slotGroup(slotGroup)
-                                .accessibility(io.support(IO.IN), true)))
-                .key('F', i -> new FluidSlot()
-                        .syncHandler(SyncHandlers.fluidSlot(tank.getStorages()[i])
-                                .canFillSlot(io.support(IO.IN))
-                                .canDrainSlot(true)))
-                .build().margin(7, 10).center());
-    }
 }

@@ -2,21 +2,22 @@ package com.gregtechceu.gtceu.api.recipe.gui;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 
-import brachy.modularui.api.drawable.Text;
+import net.minecraft.network.chat.Component;
+
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 @FunctionalInterface
 public interface RecipeUIModifier {
 
-    void buildRecipeUI(GTRecipe recipe, GTRecipeViewerWidget widget);
+    void buildRecipeUI(GTRecipe recipe, WidgetGroup widget);
 
-    /**
-     * A recipe ui modifier that adds a line of the text to the recipe UI
-     * 
-     * @param text Text to add
-     * @return Recipe ui modifier
-     */
-    static RecipeUIModifier textLine(Text text) {
-        return (recipe, widget) -> widget.textComponents.child(text.asWidget());
+    static RecipeUIModifier textLine(Component text) {
+        return (recipe, widget) -> {
+            int y = widget.getSize().height;
+            widget.addWidget(new LabelWidget(0, y, text.getString()));
+            widget.setSize(new com.lowdragmc.lowdraglib.utils.Size(widget.getSize().width, y + 10));
+        };
     }
 
     default RecipeUIModifier then(RecipeUIModifier... modifiers) {

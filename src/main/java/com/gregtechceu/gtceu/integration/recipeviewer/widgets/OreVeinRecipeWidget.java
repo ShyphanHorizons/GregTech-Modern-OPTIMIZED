@@ -6,11 +6,11 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -21,144 +21,195 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import it.unimi.dsi.fastutil.ints.IntList;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
-public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
+public class OreVeinRecipeWidget extends WidgetGroup {
 
-    private final String nameLang;
-    private final int weight;
-    private final @Nullable String range;
-    private final @Nullable Set<ResourceKey<Level>> dimensionFilter;
-    private final @Nullable String veinYield;
-    private final @Nullable String depleted;
-    public final static int WIDTH = 120;
-
-    private OreVeinRecipeWidget(int width, int height, String nameLang, int weight, @Nullable String range,
-                                @Nullable Set<ResourceKey<Level>> dimensionFilter, @Nullable String veinYield,
-                                @Nullable String depleted) {
-        size(width, height);
-        this.nameLang = nameLang;
-        this.weight = weight;
-        this.range = range;
-        this.dimensionFilter = dimensionFilter;
-        this.veinYield = veinYield;
-        this.depleted = depleted;
-    }
+    public static final int WIDTH = 120;
+    private static final int ICON_COLUMNS = 6;
+    private static final int ICON_STEP = 18;
 
     public OreVeinRecipeWidget(BedrockFluidDefinition fluid) {
-        this(WIDTH, 140, getFluidName(fluid), fluid.getWeight(), null, fluid.dimensionFilter, veinYield(fluid),
-                depletion(fluid));
-        drawUI(Flow.row().coverChildren().child(RecipeViewerSlotWidget.create(FluidStack.class)
-                .value(new FluidStack(fluid.getStoredFluid(), 1000)).recipeSlotRole(RecipeSlotRole.OUTPUT)));
+        super(0, 0, WIDTH, getBedrockFluidHeight(fluid));
+        addTitle(getFluidName(fluid));
+        int y = 18;
+
+        FluidStack fluidStack = new FluidStack(fluid.getStoredFluid(), 1000);
+        FluidTank tank = new FluidTank(1000);
+        tank.fill(fluidStack, FluidAction.EXECUTE);
+        addWidget(new TankWidget(tank, (WIDTH - 18) / 2, y, false, false)
+                .setIngredientIO(IngredientIO.OUTPUT)
+                .setRecipeViewerFluids(new FluidStack[] { fluidStack }));
+        y += 22;
+        y = addLine(y, "Weight: " + fluid.getWeight());
+        y = addLine(y, "Yield: " + veinYield(fluid));
+        y = addLine(y, "Depleted: " + depletion(fluid));
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, fluid.getDimensionFilter());
     }
 
     public OreVeinRecipeWidget(GTOreDefinition oreDefinition) {
-        this(WIDTH, 160, getOreName(oreDefinition), oreDefinition.weight(), range(oreDefinition),
-                oreDefinition.dimensionFilter(), null, null);
-
-        NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        List<Integer> chances = oreDefinition.veinGenerator().getAllChances();
-        containedOresAsItemStacks.addAll(getRawMaterialList(oreDefinition));
-
-        var slots = Flow.row().coverChildren();
-        for (int i = 0; i < containedOresAsItemStacks.size(); i++) {
-            RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(containedOresAsItemStacks.get(i))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(finalI))));
-            slots.child(oreSlot);
-        }
-        drawUI(slots);
+        super(0, 0, WIDTH, getOreHeight(oreDefinition));
+        addTitle(getOreName(oreDefinition));
+        int y = 18;
+        y = addItemIcons(y, getRawMaterialList(oreDefinition), oreDefinition.veinGenerator().getAllChances());
+        y = addLine(y + 2, "Spawn range: " + range(oreDefinition));
+        y = addLine(y, "Weight: " + oreDefinition.weight());
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, oreDefinition.dimensionFilter());
     }
 
     public OreVeinRecipeWidget(BedrockOreDefinition bedrockOre) {
-        this(WIDTH, 140, getBedrockOreName(bedrockOre), bedrockOre.weight(), null, bedrockOre.dimensionFilter(),
-                veinYield(bedrockOre), depletion(bedrockOre));
-
-        NonNullList<ItemStack> containedOresAsItemStacks = NonNullList.create();
-        IntList chances = bedrockOre.getAllChances();
-        containedOresAsItemStacks.addAll(getRawMaterialList(bedrockOre));
-
-        var slots = Flow.row().coverChildren();
-        for (int i = 0; i < containedOresAsItemStacks.size(); i++) {
-            RecipeViewerSlotWidget<ItemStack, ?> oreSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(containedOresAsItemStacks.get(i))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT);
-            int finalI = i;
-            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.getInt(finalI))));
-            slots.child(oreSlot);
-        }
-        drawUI(slots);
+        super(0, 0, WIDTH, getBedrockOreHeight(bedrockOre));
+        addTitle(getBedrockOreName(bedrockOre));
+        int y = 18;
+        List<Integer> chances = new ArrayList<>();
+        for (int chance : bedrockOre.getAllChances()) chances.add(chance);
+        y = addItemIcons(y, getRawMaterialList(bedrockOre), chances);
+        y = addLine(y + 2, "Weight: " + bedrockOre.weight());
+        y = addLine(y, "Yield: " + veinYield(bedrockOre));
+        y = addLine(y, "Depleted: " + depletion(bedrockOre));
+        addLine(y, "Dimensions:");
+        addDimensionIcons(y + 12, bedrockOre.dimensionFilter());
     }
 
-    private void drawUI(Flow contentsRow) {
-        var col = Flow.col().sizeRel(1f)
-                .child(Text.lang(nameLang).asWidget().marginBottom(3))
-                .child(contentsRow.marginBottom(3))
-                .childIf(range != null,
-                        () -> Text.lang("recipeviewer.gtceu.ore_vein_diagram.spawn_range").asWidget().marginBottom(1))
-                .childIf(range != null, () -> Text.str(Objects.requireNonNull(range)).asWidget().marginBottom(3))
-                .child(Text.lang("recipeviewer.gtceu.ore_vein_diagram.weight", weight).asWidget().marginBottom(3))
-                .childIf(veinYield != null,
-                        () -> Text.str(Objects.requireNonNull(veinYield)).asWidget().marginBottom(3))
-                .childIf(depleted != null, () -> Text.str(Objects.requireNonNull(depleted)).asWidget().marginBottom(3))
-                .child(Text.lang("recipeviewer.gtceu.ore_vein_diagram.dimensions").asWidget());
+    public static int getOreHeight(GTOreDefinition definition) {
+        return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                44 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
+    }
 
-        if (this.dimensionFilter != null) {
+    public static int getBedrockOreHeight(BedrockOreDefinition definition) {
+        return Math.max(160, 18 + iconRows(getRawMaterialList(definition).size()) * ICON_STEP +
+                56 + iconRows(getDimensionMarkers(definition.dimensionFilter()).length) * ICON_STEP);
+    }
 
-            Flow row = Flow.row().coverChildren().padding(2);
+    public static int getBedrockFluidHeight(BedrockFluidDefinition definition) {
+        return Math.max(140, 18 + 22 + 56 +
+                iconRows(getDimensionMarkers(definition.getDimensionFilter()).length) * ICON_STEP);
+    }
 
-            for (DimensionMarker dimMarker : getDimensionMarkers(dimensionFilter)) {
-                RecipeViewerSlotWidget<ItemStack, ?> dimSlot = RecipeViewerSlotWidget.create(ItemStack.class)
-                        .value(dimMarker.getIcon())
-                        .recipeSlotRole(RecipeSlotRole.CATALYST).background(IDrawable.NONE);
-                if (ConfigHolder.INSTANCE.compat.showDimensionTier) {
-                    dimSlot.overlay(
-                            Text.str("T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier)));
-                }
-                row.child(dimSlot);
+    private static int iconRows(int count) {
+        return Math.max(1, (count + ICON_COLUMNS - 1) / ICON_COLUMNS);
+    }
+
+    private void addTitle(String title) {
+        addWidget(new ImageWidget(5, 0, WIDTH - 10, 16,
+                new TextTexture(title).setType(TextTexture.TextType.LEFT_ROLL)
+                        .setWidth(WIDTH - 10)));
+    }
+
+    private int addLine(int y, String text) {
+        addWidget(new LabelWidget(5, y, text));
+        return y + 10;
+    }
+
+    private int addItemIcons(int y, List<ItemStack> stacks, List<Integer> chances) {
+        List<ItemStack> visibleStacks = stacks.stream()
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toList();
+        if (visibleStacks.isEmpty()) return y + ICON_STEP;
+
+        ItemStackHandler handler = new ItemStackHandler(visibleStacks.size());
+        for (int index = 0; index < visibleStacks.size(); index++) {
+            handler.setStackInSlot(index, visibleStacks.get(index));
+        }
+
+        for (int index = 0; index < visibleStacks.size(); index++) {
+            ItemStack stack = visibleStacks.get(index);
+            int row = index / ICON_COLUMNS;
+            int column = index % ICON_COLUMNS;
+            int rowCount = Math.min(ICON_COLUMNS, visibleStacks.size() - row * ICON_COLUMNS);
+            int x = (WIDTH - rowCount * ICON_STEP) / 2 + column * ICON_STEP;
+            int rowY = y + row * ICON_STEP;
+            SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setRecipeViewerIngredients(List.of(stack));
+            if (index < chances.size()) {
+                int chance = chances.get(index);
+                slot.setOnAddedTooltips((widget, tooltips) -> tooltips.add(
+                        Component.translatable("recipeviewer.gtceu.ore_vein_diagram.chance", chance)));
+            } else {
+                slot.setHoverTooltips(stack.getHoverName());
             }
-            col.child(row);
-        } else {
-            col.child(Text.str("Any").asWidget());
+            addWidget(slot);
         }
-        child(col);
+        return y + iconRows(visibleStacks.size()) * ICON_STEP;
     }
 
-    @SuppressWarnings("all")
+    private void addDimensionIcons(int y, @Nullable Set<ResourceKey<Level>> dimensions) {
+        if (dimensions == null || dimensions.isEmpty()) {
+            addWidget(new LabelWidget(5, y, "Any dimension"));
+            return;
+        }
+
+        DimensionMarker[] markers = getDimensionMarkers(dimensions);
+        ItemStackHandler handler = new ItemStackHandler(markers.length);
+        for (int index = 0; index < markers.length; index++) {
+            handler.setStackInSlot(index, markers[index].getIcon());
+        }
+
+        for (int index = 0; index < markers.length; index++) {
+            int row = index / ICON_COLUMNS;
+            int column = index % ICON_COLUMNS;
+            int rowCount = Math.min(ICON_COLUMNS, markers.length - row * ICON_COLUMNS);
+            int x = (WIDTH - rowCount * ICON_STEP) / 2 + column * ICON_STEP;
+            int rowY = y + row * ICON_STEP;
+            DimensionMarker marker = markers[index];
+            SlotWidget slot = new SlotWidget(handler, index, x, rowY, false, false)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setRecipeViewerIngredients(List.of(marker.getIcon()))
+                    .setBackgroundTexture(IGuiTexture.EMPTY);
+            Component markerName = marker.getOverrideName();
+            slot.setHoverTooltips(markerName == null ?
+                    Component.literal("Tier " + (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier)) :
+                    markerName);
+            if (com.gregtechceu.gtceu.config.ConfigHolder.INSTANCE.compat.showDimensionTier) {
+                slot.setOverlay(new TextTexture("T" +
+                        (marker.tier >= DimensionMarker.MAX_TIER ? "?" : marker.tier))
+                        .scale(0.75F).transform(-3F, 5F));
+            }
+            addWidget(slot);
+        }
+    }
+
     private static String range(GTOreDefinition oreDefinition) {
         HeightProvider height = oreDefinition.heightRange().height;
-        int minHeight = 0, maxHeight = 0;
         if (height instanceof UniformHeight uniform) {
-            minHeight = uniform.minInclusive.resolveY(null);
-            maxHeight = uniform.maxInclusive.resolveY(null);
+            return uniform.minInclusive + " - " + uniform.maxInclusive;
         }
-        return String.format("%d - %d", minHeight, maxHeight);
+        return height.toString();
     }
 
     public static List<ItemStack> getContainedOresAndBlocks(GTOreDefinition oreDefinition) {
         return oreDefinition.veinGenerator().getAllEntries().stream()
                 .flatMap(entry -> entry.map(state -> Stream.of(state.getBlock().asItem().getDefaultInstance()),
                         material -> {
-                            Set<ItemStack> ores = new HashSet<>();
+                            Set<ItemStack> ores = new LinkedHashSet<>();
                             ores.add(ChemicalHelper.get(TagPrefix.rawOre, material));
                             for (TagPrefix prefix : TagPrefix.ORES.keySet()) {
                                 ores.add(ChemicalHelper.get(prefix, material));
                             }
                             return ores.stream();
                         }))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
@@ -166,16 +217,19 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
         return oreDefinition.veinGenerator().getAllEntries().stream()
                 .map(entry -> entry.map(state -> state.getBlock().asItem().getDefaultInstance(),
                         material -> ChemicalHelper.get(TagPrefix.rawOre, material)))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
     public static List<ItemStack> getRawMaterialList(BedrockOreDefinition bedrockOreDefinition) {
         return bedrockOreDefinition.materials().stream()
                 .map(entry -> ChemicalHelper.get(TagPrefix.rawOre, entry.material()))
+                .filter(stack -> !stack.isEmpty())
                 .toList();
     }
 
     public static DimensionMarker[] getDimensionMarkers(Set<ResourceKey<Level>> dimensionFilter) {
+        if (dimensionFilter == null || dimensionFilter.isEmpty()) return new DimensionMarker[0];
         return dimensionFilter.stream()
                 .map(ResourceKey::location)
                 .map(loc -> GTRegistries.DIMENSION_MARKERS.getOptional(loc).orElse(
@@ -188,41 +242,35 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     public static String getOreName(GTOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
-        return id.toLanguageKey("ore_vein");
+        return Component.translatable(id.toLanguageKey("ore_vein")).getString();
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
-        return id.toLanguageKey("bedrock_fluid");
+        return Component.translatable(id.toLanguageKey("bedrock_fluid")).getString();
     }
 
     public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
-        return id.toLanguageKey("bedrock_ore");
+        return Component.translatable(id.toLanguageKey("bedrock_ore")).getString();
     }
 
     private static String veinYield(BedrockFluidDefinition fluidDefinition) {
-        int minYield = fluidDefinition.getMinimumYield();
-        int maxYield = fluidDefinition.getMaximumYield();
-        return String.format("%d - %dmB/s", minYield, maxYield);
+        return String.format("%d - %dmB/s", fluidDefinition.getMinimumYield(), fluidDefinition.getMaximumYield());
     }
 
     private static String depletion(BedrockFluidDefinition fluidDefinition) {
-        int depletion = fluidDefinition.getDepletedYield();
-        return String.format("%dmB/s", depletion);
+        return String.format("%dmB/s", fluidDefinition.getDepletedYield());
     }
 
     private static String veinYield(BedrockOreDefinition oreDefinition) {
         IntProvider yieldProvider = oreDefinition.yield();
-        int minYield = yieldProvider.getMinValue();
-        int maxYield = yieldProvider.getMaxValue();
-        return String.format("%d - %d", minYield, maxYield);
+        return String.format("%d - %d", yieldProvider.getMinValue(), yieldProvider.getMaxValue());
     }
 
     private static String depletion(BedrockOreDefinition oreDefinition) {
-        int depletion = oreDefinition.depletedYield();
-        return String.format("%d", depletion);
+        return String.format("%d", oreDefinition.depletedYield());
     }
 }

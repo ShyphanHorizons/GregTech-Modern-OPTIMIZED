@@ -18,16 +18,14 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefiniti
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
+import com.gregtechceu.gtceu.api.gui.factory.CoverUIFactory;
+import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.misc.forge.QuantumFluidHandlerItemStack;
-import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
-import com.gregtechceu.gtceu.api.mui.factory.MachineUIFactory;
-import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
-import com.gregtechceu.gtceu.api.mui.modular_item.ModularItemUIFactory;
 import com.gregtechceu.gtceu.api.multiblock.error.GTPatternErrors;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;
@@ -62,7 +60,6 @@ import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.GTDatagen;
 import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
@@ -112,7 +109,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-import brachy.modularui.factory.GuiManager;
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.factory.UIFactory;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.Arrays;
@@ -211,13 +209,10 @@ public class CommonProxy {
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MKII");
         FusionReactorMachine.registerFusionTier(GTValues.UV, "MKIII");
 
-        // MUI stuff
-        GuiManager.registerFactory(MachineUIFactory.INSTANCE);
-        GuiManager.registerFactory(CoverUIFactory.INSTANCE);
-        GuiManager.registerFactory(ModularItemUIFactory.INSTANCE);
-        GuiManager.registerFactory(ModularArmorUIFactory.INSTANCE);
-
-        GTGuiTheme.registerThemes();
+        // LDLib 1.x UI factories
+        UIFactory.register(MachineUIFactory.INSTANCE);
+        UIFactory.register(CoverUIFactory.INSTANCE);
+        UIFactory.register(HeldItemUIFactory.INSTANCE);
     }
 
     // Fire post material events after all other material registry events.

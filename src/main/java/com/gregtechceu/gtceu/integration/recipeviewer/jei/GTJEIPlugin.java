@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTFluids;
@@ -70,11 +71,19 @@ public class GTJEIPlugin implements IModPlugin {
             }
         }
         registry.addRecipeCategories(new ProgrammedCircuitJeiCategory(jeiHelpers));
+        registry.addRecipeCategories(new EquipmentFoundryJeiCategory(jeiHelpers));
     }
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         if (!GTCEu.Mods.isJEILoaded()) return;
+
+        GTRegistries.MACHINES.stream()
+                .filter(MultiblockMachineDefinition.class::isInstance)
+                .map(MultiblockMachineDefinition.class::cast)
+                .filter(MultiblockMachineDefinition::isRenderXEIPreview)
+                .forEach(definition -> registration.addRecipeCatalyst(definition.asStack(),
+                        MultiblockInfoJeiCategory.RECIPE_TYPE));
 
         GTRecipeJEICategory.registerRecipeCatalysts(registration);
         if (!ConfigHolder.INSTANCE.compat.hideOreProcessingDiagrams)
@@ -86,11 +95,11 @@ public class GTJEIPlugin implements IModPlugin {
         registration.addRecipeCatalyst(GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(),
                 GTRecipeJEICategory.TYPES.apply(GTRecipeTypes.CHEMICAL_RECIPES.getCategory()));
         registration.addRecipeCatalyst(IntCircuitBehaviour.stack(0), ProgrammedCircuitJeiCategory.RECIPE_TYPE);
+        EquipmentFoundryJeiCategory.registerRecipeCatalysts(registration);
     }
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        if (GTCEu.Mods.isEMILoaded()) return;
         GTCEu.LOGGER.info("JEI register");
         MultiblockInfoJeiCategory.registerRecipes(registration);
         GTRecipeJEICategory.registerRecipes(registration);
@@ -102,6 +111,7 @@ public class GTJEIPlugin implements IModPlugin {
             GTBedrockOreInfoCategory.registerRecipes(registration);
         registration.addRecipes(ProgrammedCircuitJeiCategory.RECIPE_TYPE,
                 List.of(new Object()));
+        EquipmentFoundryJeiCategory.registerRecipes(registration);
     }
 
     @Override

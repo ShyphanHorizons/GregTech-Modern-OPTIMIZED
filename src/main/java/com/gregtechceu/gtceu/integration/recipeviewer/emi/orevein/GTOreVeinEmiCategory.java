@@ -9,14 +9,14 @@ import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidge
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -32,7 +32,8 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
 
     public static void registerDisplays(EmiRegistry registry) {
         Minecraft.getInstance().level.registryAccess().registryOrThrow(GTRegistries.Keys.ORE_VEIN).holders()
-                .forEach(h -> registry.addRecipe(new GTEmiOreVein(h)));
+                .filter(holder -> holder.value().canGenerate())
+                .forEach(holder -> registry.addRecipe(new GTEmiOreVein(holder)));
     }
 
     public static void registerWorkStations(EmiRegistry registry) {
@@ -46,34 +47,46 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.ore_veins");
     }
 
-    public static class GTEmiOreVein extends ModularUIEmiRecipe {
+    public static class GTEmiOreVein extends ModularEmiRecipe<OreVeinRecipeWidget> {
 
         private final Holder<GTOreDefinition> oreDefinition;
 
         public GTEmiOreVein(Holder<GTOreDefinition> oreDefinition) {
-            super(Objects.requireNonNull(oreDefinition.getKey()).location().withPrefix("/ore_vein_diagram/"),
-                    () -> new OreVeinRecipeWidget(oreDefinition.value()));
+            super(() -> new OreVeinRecipeWidget(oreDefinition.value()));
             this.oreDefinition = oreDefinition;
-            calculateSize();
+        }
+
+        @Override
+        public ResourceLocation getId() {
+            return Objects.requireNonNull(oreDefinition.getKey()).location().withPrefix("/ore_vein_diagram/");
         }
 
         @Override
         public EmiRecipeCategory getCategory() {
-            return GTOreVeinEmiCategory.CATEGORY;
+            return CATEGORY;
+        }
+
+        @Override
+        public int getDisplayWidth() {
+            return OreVeinRecipeWidget.WIDTH;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return OreVeinRecipeWidget.getOreHeight(oreDefinition.value());
         }
 
         @Override
         public List<EmiIngredient> getInputs() {
             return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(oreDefinition.value().dimensionFilter()))
-                    .map(v -> (EmiIngredient) EmiStack.of(v.getIcon())).toList();
+                    .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override
-        public @NotNull List<EmiStack> getOutputs() {
-            return OreVeinRecipeWidget.getContainedOresAndBlocks(oreDefinition.value())
-                    .stream()
-                    .map(EmiStack::of)
-                    .toList();
+        public List<EmiStack> getOutputs() {
+            return OreVeinRecipeWidget.getContainedOresAndBlocks(oreDefinition.value()).stream()
+                    .filter(stack -> !stack.isEmpty())
+                    .map(EmiStack::of).toList();
         }
     }
 }

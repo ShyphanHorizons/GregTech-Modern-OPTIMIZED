@@ -5,30 +5,17 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.integration.ae2.gui.AEKeyStorageSyncHandler;
-import com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget;
-import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.DynamicLinkedSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.scroll.VerticalScrollData;
-import brachy.modularui.widgets.dynamic.DynamicWidget;
-import brachy.modularui.widgets.layout.Flow;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -92,59 +79,14 @@ public class MEOutputBusPartMachine extends MEBusPartMachine {
         }
     }
 
-    ///////////////////////////////
-    // ********** GUI ***********//
-    ///////////////////////////////
-
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        BooleanSyncValue isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
-
-        var flow = Flow.col().coverChildren();
-
-        flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gui.gtceu.machine.me_part.network.online") :
-                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
-                .asWidget().marginTop(2).marginBottom(4));
-
-        var storageSyncHandler = new AEKeyStorageSyncHandler(internalBuffer);
-        syncManager.syncValue("ae_output_display", storageSyncHandler);
-
-        int[] savedScroll = { 0 };
-        var dynamicHandler = new DynamicLinkedSyncHandler<>(storageSyncHandler)
-                .widgetProvider((sm, value) -> {
-                    var col = Flow.col().leftRel(0.5f).coverChildrenHeight();
-                    var list = value.getValue();
-                    if (list.isEmpty())
-                        return col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list_empty").asWidget());
-                    col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list").asWidget().margin(0, 2));
-                    col.child(new ScrollPreservingGrid(savedScroll)
-                            .size(167, 67)
-                            .scrollable(new VerticalScrollData())
-                            .gridOfSizeWidth(list.size(), 1, (x, y, index) -> {
-                                var widget = new AEStackDisplayWidget(list, index);
-                                var row = Flow.row()
-                                        .coverChildrenHeight()
-                                        .child(widget);
-                                var entry = list.get(index);
-                                return row
-                                        .child(Text.str(FormattingUtil.formatNumbers(entry.amount()) + "x")
-                                                .append(CommonComponents.SPACE)
-                                                .append(entry.what().getDisplayName())
-                                                .asWidget()
-                                                .width(140)
-                                                .marginLeft(3));
-                            }));
-                    return col;
-                });
-
-        flow.child(new DynamicWidget<>()
-                .syncHandler(dynamicHandler)
-                .size(167, 80));
-
-        mainWidget.child(flow);
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
+        group.addWidget(new LabelWidget(6, 8, () -> "ME network: " + (isOnline() ? "online" : "offline")));
+        group.addWidget(new LabelWidget(6, 24,
+                () -> "Buffered item types: " + internalBuffer.storage.size()));
+        group.addWidget(new LabelWidget(6, 38, "Contents are exported automatically when connected."));
+        return group;
     }
 
     // for Jade Provider

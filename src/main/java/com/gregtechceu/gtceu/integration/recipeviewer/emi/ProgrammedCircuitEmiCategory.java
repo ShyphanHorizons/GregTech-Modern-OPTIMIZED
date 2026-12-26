@@ -3,16 +3,15 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.ProgrammedCircuitRecipeWidget;
+import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTEmiSimpleRecipe;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import org.jetbrains.annotations.NotNull;
+import dev.emi.emi.api.widget.WidgetHolder;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -20,13 +19,16 @@ import java.util.stream.IntStream;
 public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
     public static final ProgrammedCircuitEmiCategory CATEGORY = new ProgrammedCircuitEmiCategory();
+    private static final int CIRCUIT_COUNT = 32;
+    private static final int COLUMNS = 8;
+    private static final int SLOT_SIZE = 18;
 
     public ProgrammedCircuitEmiCategory() {
         super(GTCEu.id("programmed_circuit"), EmiStack.of(GTItems.PROGRAMMED_CIRCUIT.asItem()));
     }
 
     public static void registerDisplays(EmiRegistry registry) {
-        registry.addRecipe(new ProgrammedCircuitEmiCategory.GTProgrammedCircuitWrapper());
+        registry.addRecipe(new GTProgrammedCircuitWrapper());
     }
 
     @Override
@@ -34,11 +36,11 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.programmed_circuit");
     }
 
-    public static class GTProgrammedCircuitWrapper extends ModularUIEmiRecipe {
+    public static class GTProgrammedCircuitWrapper extends GTEmiSimpleRecipe {
 
-        public GTProgrammedCircuitWrapper() {
-            super(GTCEu.id("/programmed_circuit"), ProgrammedCircuitRecipeWidget::new);
-            calculateSize();
+        @Override
+        public net.minecraft.resources.ResourceLocation getId() {
+            return GTCEu.id("programmed_circuit");
         }
 
         @Override
@@ -52,11 +54,27 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
-        public @NotNull List<EmiStack> getOutputs() {
-            return IntStream.range(0, 33)
-                    .mapToObj(IntCircuitBehaviour::stack)
-                    .map(EmiStack::of)
-                    .toList();
+        public List<EmiStack> getOutputs() {
+            return IntStream.rangeClosed(1, CIRCUIT_COUNT).mapToObj(IntCircuitBehaviour::stack).map(EmiStack::of).toList();
+        }
+
+        @Override
+        public int getDisplayWidth() {
+            return 150;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 80;
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
+                int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
+                int y = (circuit / COLUMNS) * SLOT_SIZE;
+                widgets.addSlot(EmiIngredient.of(List.of(EmiStack.of(IntCircuitBehaviour.stack(circuit + 1)))), x, y).drawBack(true);
+            }
         }
 
         @Override

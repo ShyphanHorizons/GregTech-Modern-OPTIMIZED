@@ -17,17 +17,13 @@ import com.gregtechceu.gtceu.api.transfer.item.ItemHandlerDelegate;
 import com.gregtechceu.gtceu.common.blockentity.ItemPipeBlockEntity;
 import com.gregtechceu.gtceu.common.cover.data.DistributionMode;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -36,13 +32,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -60,7 +49,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover, IControllable {
+public class ConveyorCover extends CoverBehavior implements IIOCover, IUICover, IControllable {
 
     // 8 32 128 512 1024
     public static final Int2IntFunction CONVEYOR_SCALING = tier -> 2 * (int) Math.pow(4, Math.min(tier, GTValues.LuV));
@@ -175,7 +164,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
     //////////////////////////////////////
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         subscriptionHandler.updateSubscription();
     }
 
@@ -340,53 +329,6 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
     //////////////////////////////////////
     // *********** GUI ***********//
     //////////////////////////////////////
-
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        EnumSyncValue<ManualIOMode> manualMode = new EnumSyncValue<>(ManualIOMode.class,
-                this::getManualIOMode, this::setManualIOMode).allowC2S();
-
-        EnumSyncValue<DistributionMode> distMode = new EnumSyncValue<>(DistributionMode.class,
-                this::getDistributionMode, this::setDistributionMode).allowC2S();
-
-        IntSyncValue transferRate = new IntSyncValue(this::getTransferRate, this::setTransferRate).allowC2S();
-        EnumSyncValue<IO> ioSync = new EnumSyncValue<>(IO.class, this::getIo, this::setIo).allowC2S();
-
-        syncManager.syncValue("io", ioSync);
-        syncManager.syncValue("manualMode", manualMode);
-        syncManager.syncValue("distribution", distMode);
-        syncManager.syncValue("throughput", transferRate);
-
-        if (createThroughputRow()) {
-            ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithButtons(transferRate, () -> 1, () -> maxItemTransferRate);
-            throughputInput.visitChildren(w -> {
-                if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
-                textFieldWidget
-                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate").withStyle(ChatFormatting.GRAY)));
-                return true;
-            });
-
-            column.child(throughputInput);
-        }
-
-        if (createFilterRow()) {
-            column.child(Flow.row()
-                    .coverChildrenHeight()
-                    .widthRel(1.0f)
-                    .child(GTMuiWidgets.createIOCycleButton(ioSync, false).left(0))
-                    .child(Text.lang(IO.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
-            column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
-                    f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
-        }
-
-        if (createDistributionModeRow()) {
-            GTMuiCoverUtil.addDistributionModeRow(column, distMode);
-        }
-        if (createManualIOModeRow()) {
-            GTMuiCoverUtil.addManualIORow(column, manualMode);
-        }
-    }
 
     protected boolean createThroughputRow() {
         return true;

@@ -9,26 +9,15 @@ import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import lombok.Getter;
 import lombok.Setter;
@@ -112,31 +101,6 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
 
     //////////////////////////////////////
     // *********** GUI ***********//
-
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        super.createCoverUIRows(column, data, syncManager, settings);
-
-        EnumSyncValue<VoidingMode> voidingMode = new EnumSyncValue<>(VoidingMode.class, this::getVoidingMode, this::setVoidingMode)
-                .allowC2S();
-        IntSyncValue voidingLimit = new IntSyncValue(this::getGlobalTransferSizeMillibuckets, this::setGlobalTransferSizeMillibuckets)
-                .allowC2S();
-        EnumSyncValue<BucketMode> bucketModeSync = new EnumSyncValue<>(BucketMode.class, this::getBucketMode, this::setBucketMode)
-                .allowC2S();
-
-        syncManager.syncValue("voidingMode", voidingMode);
-        syncManager.syncValue("voidingLimit", voidingLimit);
-
-        GTMuiCoverUtil.addVoidingModeRow(column, voidingMode);
-
-        ParentWidget<?> intInput = GTMuiWidgets.createIntInputWithBucketMode(voidingLimit, bucketModeSync, () -> Integer.MAX_VALUE,
-                (b, r) -> r.addLine(Component.translatable("cover.gtceu.fluid_voiding.amount_select",
-                        Component.translatable(b.tooltip)).withStyle(ChatFormatting.GRAY)))
-                .setEnabledIf($ -> shouldShowStackSize());
-
-        column.child(intInput);
-    }
 
     private boolean shouldShowStackSize() {
         if (this.voidingMode == VoidingMode.VOID_ANY)

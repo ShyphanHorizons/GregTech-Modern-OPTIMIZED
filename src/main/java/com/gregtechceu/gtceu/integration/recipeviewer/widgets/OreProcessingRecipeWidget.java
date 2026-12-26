@@ -1,161 +1,107 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.api.recipe.gui.ContentOverlay;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
-import brachy.modularui.integration.recipeviewer.entry.item.ItemEntryList;
-import brachy.modularui.widget.ParentWidget;
-import it.unimi.dsi.fastutil.ints.IntImmutableList;
-import it.unimi.dsi.fastutil.ints.IntSet;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 
 import java.util.List;
 
-public class OreProcessingRecipeWidget extends ParentWidget<OreProcessingRecipeWidget> {
+public class OreProcessingRecipeWidget extends WidgetGroup {
 
-    // XY positions of every item and fluid, in three enormous lists
-    protected final static IntImmutableList ITEM_INPUT_LOCATIONS = IntImmutableList.of(
-            3, 3,       // ore
-            23, 3,      // furnace (direct smelt)
-            3, 24,      // macerator (ore -> crushed)
-            23, 71,     // macerator (crushed -> impure)
-            50, 80,     // centrifuge (impure -> dust)
-            24, 25,     // ore washer
-            97, 71,     // thermal centrifuge
-            70, 80,     // macerator (centrifuged -> dust)
-            114, 48,    // macerator (crushed purified -> purified)
-            133, 71,    // centrifuge (purified -> dust)
-            3, 123,     // cauldron / simple washer (crushed)
-            41, 145,    // cauldron (impure)
-            102, 145,   // cauldron (purified)
-            24, 48,     // chem bath
-            155, 71,    // electro separator
-            101, 25     // sifter
-    );
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 166;
 
-    protected final static IntImmutableList ITEM_OUTPUT_LOCATIONS = IntImmutableList.of(
-            46, 3,      // smelt result: 0
-            3, 47,      // ore -> crushed: 2
-            3, 65,      // byproduct: 4
-            23, 92,     // crushed -> impure: 6
-            23, 110,    // byproduct: 8
-            50, 101,    // impure -> dust: 10
-            50, 119,    // byproduct: 12
-            64, 25,     // crushed -> crushed purified (wash): 14
-            82, 25,     // byproduct: 16
-            97, 92,     // crushed/crushed purified -> centrifuged: 18
-            97, 110,    // byproduct: 20
-            70, 101,    // centrifuged -> dust: 22
-            70, 119,    // byproduct: 24
-            137, 47,    // crushed purified -> purified: 26
-            155, 47,    // byproduct: 28
-            133, 92,    // purified -> dust: 30
-            133, 110,   // byproduct: 32
-            3, 105,     // crushed cauldron: 34
-            3, 145,     // -> purified crushed: 36
-            23, 145,    // impure cauldron: 38
-            63, 145,    // -> dust: 40
-            84, 145,    // purified cauldron: 42
-            124, 145,   // -> dust: 44
-            64, 48,     // crushed -> crushed purified (chem bath): 46
-            82, 48,     // byproduct: 48
-            155, 92,    // purified -> dust (electro separator): 50
-            155, 110,   // byproduct 1: 52
-            155, 128,   // byproduct 2: 54
-            119, 3,     // sifter outputs... : 56
-            137, 3,     // 58
-            155, 3,     // 60
-            119, 21,    // 62
-            137, 21,    // 64
-            155, 21     // 66
-    );
+    // These coordinates are the original GTCEu ore-processing flowchart positions.
+    private static final int[][] ITEM_INPUTS = {
+            { 3, 3 }, { 23, 3 }, { 3, 24 }, { 23, 71 }, { 50, 80 }, { 24, 25 }, { 97, 71 }, { 70, 80 },
+            { 114, 48 }, { 133, 71 }, { 3, 123 }, { 41, 145 }, { 102, 145 }, { 24, 48 }, { 155, 71 }, { 101, 25 }
+    };
+    private static final int[][] ITEM_OUTPUTS = {
+            { 46, 3 }, { 3, 47 }, { 3, 65 }, { 23, 92 }, { 23, 110 }, { 50, 101 }, { 50, 119 }, { 64, 25 },
+            { 82, 25 }, { 97, 92 }, { 97, 110 }, { 70, 101 }, { 70, 119 }, { 137, 47 }, { 155, 47 }, { 133, 92 },
+            { 133, 110 }, { 3, 105 }, { 3, 145 }, { 23, 145 }, { 63, 145 }, { 84, 145 }, { 124, 145 }, { 64, 48 },
+            { 82, 48 }, { 155, 92 }, { 155, 110 }, { 155, 128 }, { 119, 3 }, { 137, 3 }, { 155, 3 }, { 119, 21 },
+            { 137, 21 }, { 155, 21 }
+    };
+    private static final int[][] FLUID_INPUTS = { { 42, 25 }, { 42, 48 } };
 
-    protected final static IntImmutableList FLUID_LOCATIONS = IntImmutableList.of(
-            42, 25, // washer in
-            42, 48  // chem bath in
-    );
-
-    // Used to set intermediates as both input and output
-    protected final static IntSet FINAL_OUTPUT_INDICES = IntSet.of(
-            0, 4, 8, 10, 12, 16, 20, 22, 24, 28, 30, 32, 40, 44, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66);
+    private static final ResourceTexture BASE = new ResourceTexture("gtceu:textures/gui/arrows/oreby-base.png");
+    private static final ResourceTexture SMELT = new ResourceTexture("gtceu:textures/gui/arrows/oreby-smelt.png");
+    private static final ResourceTexture CHEM = new ResourceTexture("gtceu:textures/gui/arrows/oreby-chem.png");
+    private static final ResourceTexture SEPARATOR = new ResourceTexture("gtceu:textures/gui/arrows/oreby-sep.png");
+    private static final ResourceTexture SIFTER = new ResourceTexture("gtceu:textures/gui/arrows/oreby-sift.png");
 
     public OreProcessingRecipeWidget(Material material) {
-        size(176, 166);
-        setRecipe(new GTOreByProduct(material));
+        this(new GTOreByProduct(material));
     }
 
-    public void setRecipe(GTOreByProduct recipeWrapper) {
-        // only draw slot on inputs if it is the ore
-        boolean hasSifter = recipeWrapper.hasSifter();
+    private OreProcessingRecipeWidget(GTOreByProduct recipe) {
+        super(0, 0, WIDTH, HEIGHT);
+        addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, BASE));
+        if (recipe.hasDirectSmelt()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SMELT));
+        if (recipe.hasChemBath()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, CHEM));
+        if (recipe.hasSeparator()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SEPARATOR));
+        if (recipe.hasSifter()) addWidget(new ImageWidget(0, 0, WIDTH, HEIGHT, SIFTER));
 
-        child(GTGuiTextures.OREBY_BASE.asWidget().size(176, 166));
-        if (recipeWrapper.hasDirectSmelt()) {
-            child(GTGuiTextures.OREBY_SMELT.asWidget().size(176, 166));
-        }
-        if (recipeWrapper.hasChemBath()) {
-            child(GTGuiTextures.OREBY_CHEM.asWidget().size(176, 166));
-        }
-        if (recipeWrapper.hasSeparator()) {
-            child(GTGuiTextures.OREBY_SEP.asWidget().size(176, 166));
-        }
-        if (hasSifter) {
-            child(GTGuiTextures.OREBY_SIFT.asWidget().size(176, 166));
+        List<com.gregtechceu.gtceu.integration.recipeviewer.entry.item.ItemEntryList> inputs = recipe.getItemInputs();
+        for (int i = 0; i < ITEM_INPUTS.length && i < inputs.size(); i++) {
+            var entry = inputs.get(i);
+            if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
+            ItemStack stack = entry.getStacks().getFirst();
+            if (!stack.isEmpty()) addItem(ITEM_INPUTS[i], entry.getStacks(), stack.getHoverName(), IngredientIO.INPUT);
         }
 
-        List<ItemEntryList> itemInputs = recipeWrapper.itemInputs;
-        ParentWidget<?> itemStackGroup = new ParentWidget<>().sizeRel(1f);
-        for (int i = 0; i < ITEM_INPUT_LOCATIONS.size(); i += 2) {
-            itemStackGroup.child(RecipeViewerSlotWidget.create(ItemStack.class)
-                    .recipeSlotRole(RecipeSlotRole.INPUT)
-                    .pos(ITEM_INPUT_LOCATIONS.getInt(i), ITEM_INPUT_LOCATIONS.getInt(i + 1))
-                    .tooltipDynamic(recipeWrapper.getTooltip(i / 2))
-                    .value(itemInputs.get(i / 2))
-                    .background(i == 0 ? GuiTextures.SLOT_ITEM : IDrawable.NONE));
-        }
-
-        NonNullList<ItemStack> itemOutputs = recipeWrapper.itemOutputs;
-        for (int i = 0; i < ITEM_OUTPUT_LOCATIONS.size(); i += 2) {
-            int slotIndex = i / 2;
-            Content chance = recipeWrapper.getChance(i / 2 + itemInputs.size());
-            IDrawable overlay = null;
-            if (chance != null) {
-                overlay = new ContentOverlay(chance, false);
+        List<ItemStack> outputs = recipe.getItemOutputs();
+        for (int i = 0; i < ITEM_OUTPUTS.length && i < outputs.size(); i++) {
+            ItemStack stack = outputs.get(i);
+            if (stack == null || stack.isEmpty()) continue;
+            Content chance = recipe.getChance(i + inputs.size());
+            Component tooltip = stack.getHoverName();
+            if (chance != null && chance.maxChance() > 0) {
+                float percent = 100.0f * chance.chance() / chance.maxChance();
+                tooltip = Component
+                        .literal(stack.getHoverName().getString() + " (" + String.format(java.util.Locale.ROOT, "%.2f%%", percent) + ")");
             }
-            if (itemOutputs.get(slotIndex).isEmpty()) {
-                continue;
-            }
-
-            itemStackGroup.child(RecipeViewerSlotWidget.create(ItemStack.class)
-                    .pos(ITEM_OUTPUT_LOCATIONS.getInt(i), ITEM_OUTPUT_LOCATIONS.getInt(i + 1))
-                    .recipeSlotRole(RecipeSlotRole.OUTPUT)
-                    .tooltip(recipeWrapper.getTooltip(slotIndex + itemInputs.size()))
-                    .overlay(overlay)
-                    .value(itemOutputs.get(i / 2)));
+            addItem(ITEM_OUTPUTS[i], List.of(stack), tooltip, IngredientIO.OUTPUT);
         }
 
-        List<FluidEntryList> fluidInputs = recipeWrapper.fluidInputs;
-        ParentWidget<?> fluidStackGroup = new ParentWidget<>().sizeRel(1f);
-        for (int i = 0; i < FLUID_LOCATIONS.size(); i += 2) {
-            int slotIndex = i / 2;
-            if (!fluidInputs.get(slotIndex).isEmpty()) {
-                fluidStackGroup.child(RecipeViewerSlotWidget.create(FluidStack.class)
-                        .recipeSlotRole(RecipeSlotRole.INPUT)
-                        .pos(FLUID_LOCATIONS.getInt(i), FLUID_LOCATIONS.getInt(i + 1))
-                        .value(fluidInputs.get(slotIndex)));
+        List<com.gregtechceu.gtceu.integration.recipeviewer.entry.fluid.FluidEntryList> fluids = recipe.getFluidInputs();
+        for (int i = 0; i < FLUID_INPUTS.length && i < fluids.size(); i++) {
+            var entry = fluids.get(i);
+            if (entry == null || entry.isEmpty() || entry.getStacks().isEmpty()) continue;
+            var stack = entry.getStacks().getFirst();
+            if (!stack.isEmpty()) {
+                addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(null, 0,
+                        FLUID_INPUTS[i][0], FLUID_INPUTS[i][1], false, false)
+                        .setRecipeViewerFluids(entry.getStacks().toArray(
+                                net.neoforged.neoforge.fluids.FluidStack[]::new))
+                        .setIngredientIO(com.lowdragmc.lowdraglib.jei.IngredientIO.INPUT));
             }
         }
+    }
 
-        child(itemStackGroup);
-        child(fluidStackGroup);
+    private void addItem(int[] position, List<ItemStack> alternatives, Component tooltip, IngredientIO role) {
+        List<ItemStack> visible = alternatives.stream()
+                .filter(stack -> stack != null && !stack.isEmpty())
+                .map(ItemStack::copy)
+                .toList();
+        if (visible.isEmpty()) return;
+
+        ItemStackHandler handler = new ItemStackHandler(1);
+        handler.setStackInSlot(0, visible.getFirst());
+        SlotWidget slot = new SlotWidget(handler, 0, position[0], position[1], false, false)
+                .setIngredientIO(role)
+                .setRecipeViewerIngredients(visible);
+        slot.setHoverTooltips(tooltip);
+        addWidget(slot);
     }
 }

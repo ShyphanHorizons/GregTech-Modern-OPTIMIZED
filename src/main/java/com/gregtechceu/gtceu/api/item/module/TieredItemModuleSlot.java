@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.api.item.module;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.common.mui.drawable.BorderDrawable;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.ColorBorderTexture;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import lombok.Getter;
 
 import java.util.function.Function;
@@ -43,7 +43,7 @@ public class TieredItemModuleSlot extends ItemModuleSlot {
     }
 
     @Override
-    public IDrawable getSlotTexture() {
-        return new BorderDrawable(0xFF000000 | GTValues.VCM[getTier()], 1);
+    public IGuiTexture getSlotTexture() {
+        return new ColorBorderTexture(1, 0xFF000000 | GTValues.VCM[getTier()]);
     }
 }

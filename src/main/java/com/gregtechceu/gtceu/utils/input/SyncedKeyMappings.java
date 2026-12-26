@@ -1,13 +1,14 @@
 package com.gregtechceu.gtceu.utils.input;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public final class SyncedKeyMappings {
@@ -39,7 +40,7 @@ public final class SyncedKeyMappings {
             "keybind.gtceu.modular_item_gui", KeyConflictContext.IN_GAME,
             InputConstants.KEY_V).registerGlobalListener((player, key, isDown) -> {
                 if (isDown && player.containerMenu == player.inventoryMenu) {
-                    ModularArmorUIFactory.INSTANCE.open(player);
+                    HeldItemUIFactory.INSTANCE.openUI(player, InteractionHand.MAIN_HAND);
                 }
             });
     public static final SyncedKeyMapping STEP_ASSIST_ENABLE = SyncedKeyMapping.createConfigurable(

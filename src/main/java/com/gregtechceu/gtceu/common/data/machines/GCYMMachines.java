@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.data.machines;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -23,18 +22,10 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.DistillationTowe
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.gcym.*;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-
-import java.util.Collections;
 import java.util.Comparator;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -436,10 +427,10 @@ public class GCYMMachines {
             .lang("Alloy Blast Smelter")
             .tooltip(t -> {
                 t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.3"));
             })
             .rotationState(RotationState.ALL)
             .recipeType(ALLOY_BLAST_RECIPES)
@@ -463,24 +454,6 @@ public class GCYMMachines {
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/blast_alloy_smelter"))
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
-                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getTier));
-
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
-                                Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_AUTOCLAVE = REGISTRATE
@@ -797,10 +770,10 @@ public class GCYMMachines {
             .tooltip(t -> {
                 t.tooltip(GTCommonComponents.CAN_PARALLEL);
                 t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
-                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Component.translatable("machine.gtceu.electric_blast_furnace.tooltip.3"));
             })
             .rotationState(RotationState.ALL)
             .recipeType(BLAST_RECIPES)
@@ -842,24 +815,6 @@ public class GCYMMachines {
             })
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/rotary_hearth_furnace"))
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
-                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getTier));
-
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
-                                Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MEGA_VACUUM_FREEZER = REGISTRATE

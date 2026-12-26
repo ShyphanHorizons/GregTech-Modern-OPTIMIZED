@@ -1,22 +1,10 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.FluidSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -91,38 +79,6 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
     public void setIgnoreNbt(boolean ingoreNbt) {
         this.ignoreNbt = ingoreNbt;
         updateAndSaveFilter();
-    }
-
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        for (int i = 0; i < 9; i++) {
-            syncManager.syncValue("filter_slot_" + i,
-                    new FluidSlotSyncHandler(fluidStorageSlots[i]).controlsAmount(true).phantom(true));
-        }
-
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new FluidSlot().syncHandler("filter_slot_" + i));
-
-        BooleanSyncValue blacklist = new BooleanSyncValue(this::isBlackList, this::setBlackList).allowC2S();
-        syncManager.syncValue("blacklist", blacklist);
-
-        BooleanSyncValue ignoreNBT = new BooleanSyncValue(this::isIgnoreNbt, this::setIgnoreNbt).allowC2S();
-        syncManager.syncValue("ignoreNBT", ignoreNBT);
-
-        Flow filterConfigButtons = Flow.col()
-                .coverChildren()
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.blacklist").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
-                        .syncHandler("blacklist"))
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
-                        .syncHandler("ignoreNBT"));
-        return Flow.row()
-                .coverChildrenHeight()
-                .child(filterGrid.horizontalCenter())
-                .child(filterConfigButtons.marginLeft(118));
     }
 
     @Override

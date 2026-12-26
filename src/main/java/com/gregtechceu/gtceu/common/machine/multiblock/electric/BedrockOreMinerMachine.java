@@ -13,28 +13,16 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.BedrockOreMinerLogic;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.Icon;
-import brachy.modularui.utils.serialization.network.ByteBufAdapters;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widgets.ListWidget;
-import brachy.modularui.widgets.dynamic.DynamicWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -63,58 +51,17 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
     }
 
     @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        var veinMaterialList = new GenericListSyncHandler.Builder<RegistryFriendlyByteBuf, Component>()
-                .adapter(ByteBufAdapters.COMPONENT)
-                .getter(() -> {
-                    var materials = getRecipeLogic().getVeinMaterials();
-                    if (materials == null) return List.of();
-                    return materials.stream()
-                            .map(m -> (Component) m.material().getLocalizedName().withStyle(ChatFormatting.GREEN))
-                            .toList();
-                })
-                .build();
-
-        DynamicLinkedSyncHandler<RegistryFriendlyByteBuf, GenericListSyncHandler<RegistryFriendlyByteBuf, Component>> materialListWidgetHandler = new DynamicLinkedSyncHandler<>(
-                veinMaterialList)
-                .widgetProvider((psm, list) -> {
-                    var listWidget = new ListWidget<>()
-                            .widthRel(1)
-                            .childSeparator(Icon.EMPTY_2PX);
-                    var values = list.getValue();
-                    if (values.isEmpty()) {
-                        listWidget.child(Text.lang("gui.gtceu.machine.bedrock_miner.drilled_ore_entry",
-                                Component.translatable("gui.gtceu.machine.fluid_rig.no_fluid_in_area")
-                                        .withStyle(ChatFormatting.RED))
-                                .asWidget());
-                    }
-                    for (var value : values) {
-                        listWidget.child(
-                                Text.lang("gui.gtceu.machine.bedrock_miner.drilled_ore_entry", value).asWidget());
-                    }
-                    return listWidget;
-                });
-
-        IntSyncValue oreAmount = new IntSyncValue(() -> getRecipeLogic().getOreToProduce());
-
-        syncManager.syncValue("veinMaterials", veinMaterialList);
-        syncManager.syncValue("oreAmount", oreAmount);
-
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.bedrock_miner.ore_amount",
-                Component.literal(FormattingUtil.formatNumbers(
-                        oreAmount.getIntValue() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
-                        .withStyle(ChatFormatting.BLUE)))
-                .asWidget());
-
-        widgets.add(Text.lang("gui.gtceu.machine.bedrock_miner.drilled_ores_list").asWidget());
-
-        widgets.add(new DynamicWidget<>().syncHandler(materialListWidgetHandler));
-
-        return widgets;
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 72);
+        group.addWidget(new LabelWidget(4, 4, () -> "Bedrock ore output: " +
+                (getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s"));
+        group.addWidget(new LabelWidget(4, 22, () -> {
+            var materials = getRecipeLogic().getVeinMaterials();
+            if (materials == null || materials.isEmpty()) return "No vein detected";
+            return materials.stream().limit(3).map(m -> m.material().getLocalizedName().getString())
+                    .collect(java.util.stream.Collectors.joining(", "));
+        }));
+        return group;
     }
 
     public static int getDepletionChance(int tier) {
@@ -137,7 +84,7 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
         return 1;
     }
 
-    public static Block getCasingState(int tier) {
+    public static net.minecraft.world.level.block.Block getCasingState(int tier) {
         if (tier == GTValues.MV)
             return GTBlocks.CASING_STEEL_SOLID.get();
         if (tier == GTValues.HV)

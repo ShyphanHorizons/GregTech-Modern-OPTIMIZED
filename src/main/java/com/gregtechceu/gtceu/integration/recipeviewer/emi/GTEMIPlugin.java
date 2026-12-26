@@ -64,6 +64,12 @@ public class GTEMIPlugin implements EmiPlugin {
 
         // Recipes
         MultiblockInfoEmiCategory.registerDisplays(registry);
+        GTRegistries.MACHINES.stream()
+                .filter(MultiblockMachineDefinition.class::isInstance)
+                .map(MultiblockMachineDefinition.class::cast)
+                .filter(MultiblockMachineDefinition::isRenderXEIPreview)
+                .forEach(definition -> registry.addWorkstation(MultiblockInfoEmiCategory.CATEGORY,
+                        EmiStack.of(definition.getBlock())));
         GTRecipeEMICategory.registerDisplays(registry);
         if (!ConfigHolder.INSTANCE.compat.hideOreProcessingDiagrams)
             GTOreProcessingEmiCategory.registerDisplays(registry);

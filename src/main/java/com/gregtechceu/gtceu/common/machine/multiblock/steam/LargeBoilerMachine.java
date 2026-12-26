@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -17,36 +16,19 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.utils.Color;
-import brachy.modularui.utils.MouseData;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.StringSyncValue;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ButtonWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMuiMachine, IVoidable {
+public class LargeBoilerMachine extends WorkableMultiblockMachine implements IVoidable {
 
     public static final int TICKS_PER_STEAM_GENERATION = 5;
 
@@ -203,125 +185,6 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMu
      */
     public static ModifierFunction recipeModifier(MetaMachine machine, GTRecipe recipe) {
         return ModifierFunction.IDENTITY;
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        mainWidget.child(getMainTextPanel(syncManager)
-                .margin(4, 2));
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-        // Machine generic sync handlers
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-
-        // Large Boiler specific sync handlers
-        // These will not be called anywhere else, so we can create them directly instead of using
-        // getOrCreateSyncHandler
-
-        IntSyncValue currentTemperature = new IntSyncValue(this::getCurrentTemperature);
-        syncManager.syncValue("currentTemperature", currentTemperature);
-
-        IntSyncValue maxTemperature = new IntSyncValue(this::getMaxTemperature);
-        syncManager.syncValue("maxTemperature", maxTemperature);
-
-        IntSyncValue steamGenerated = new IntSyncValue(() -> this.steamGenerated);
-        syncManager.syncValue("steamGenerated", steamGenerated);
-
-        IntSyncValue throttle = new IntSyncValue(() -> this.throttle, this::setThrottle).allowC2S();
-        syncManager.syncValue("throttle", throttle);
-
-        widgets.add(Text.dynamic(() -> {
-            if (!isFormed.getBoolValue()) return Component.empty();
-            return Component.translatable("gui.gtceu.machine.large_boiler.temperature",
-                    GTCommonComponents.temperature(currentTemperature.getIntValue() + 274),
-                    GTCommonComponents.temperature(maxTemperature.getIntValue() + 274));
-        })
-                .asWidget()
-                .setEnabledIf((w) -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> {
-            if (!isFormed.getBoolValue()) return Component.empty();
-            return Component.translatable("gui.gtceu.machine.large_boiler.steam_output",
-                    steamGenerated.getIntValue() / TICKS_PER_STEAM_GENERATION);
-        })
-                .asWidget()
-                .setEnabledIf((w) -> isFormed.getBoolValue()));
-        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.large_boiler.throttle_modify"))
-                .asWidget().setEnabledIf((w) -> isFormed.getBoolValue()));
-        widgets.add(createIntInputWithButtons(throttle)
-                .setEnabledIf((w) -> isFormed.getBoolValue()));
-        return widgets;
-    }
-
-    public static ParentWidget<?> createIntInputWithButtons(IntSyncValue syncValue) {
-        StringSyncValue formattedValue = new StringSyncValue(syncValue::getStringValue, syncValue::setStringValue)
-                .allowC2S();
-
-        var textField = new TextFieldWidget() {
-
-            @Override
-            public boolean onMouseScrolled(double scrollX, double scrollY) {
-                int inc = (int) ((int) scrollX + scrollY) * (MouseData.create(-1).shift() ? 5 : 1);
-                int val = Mth.clamp(syncValue.getIntValue() + inc, 25, 100);
-                syncValue.setIntValue(val, true, true);
-                return true;
-            }
-        }
-                .left(18).right(18)
-                .setTextAlignment(Alignment.Center)
-                .setTextColor(Color.WHITE.darker(1))
-                .setNumbers(25, 100)
-                .value(formattedValue);
-
-        return Flow.row()
-                .coverChildrenHeight()
-                .marginBottom(2)
-                .widthRel(1.0f)
-                .child(new ButtonWidget<>()
-                        .left(0).width(18)
-                        .onMousePressed((context, button) -> {
-                            int val = syncValue.getIntValue() - getIncrementValue(MouseData.create(button));
-                            val = Mth.clamp(val, 25, 100);
-                            syncValue.setIntValue(val, true, true);
-                            return true;
-                        })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false))))
-                .child(textField)
-                .child(new ButtonWidget<>()
-                        .right(0).width(18)
-                        .onMousePressed((context, button) -> {
-                            int val = syncValue.getIntValue() + getIncrementValue(MouseData.create(button));
-                            val = Mth.clamp(val, 25, 100);
-                            syncValue.setIntValue(val, true, true);
-                            return true;
-                        })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true))));
-    }
-
-    private static Text createAdjustOverlay(boolean increment) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append(increment ? '+' : '-');
-        builder.append(getIncrementValue(MouseData.create(-1)));
-
-        float scale = 1f;
-        if (builder.length() == 3) {
-            scale = 0.8f;
-        } else if (builder.length() == 4) {
-            scale = 0.6f;
-        } else if (builder.length() > 4) {
-            scale = 0.5f;
-        }
-        return Text.str(builder.toString())
-                .color(Color.WHITE.main)
-                .scale(scale);
-    }
-
-    private static int getIncrementValue(MouseData data) {
-        return data.shift() ? 5 : 1;
     }
 
     public static class LargeBoilerRecipeLogic extends RecipeLogic {

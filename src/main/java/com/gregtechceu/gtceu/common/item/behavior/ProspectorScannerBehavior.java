@@ -2,13 +2,11 @@ package com.gregtechceu.gtceu.common.item.behavior;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
+import com.gregtechceu.gtceu.api.gui.widget.ProspectingMapWidget;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
-import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
+import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
-import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.widgets.prospector.ProspectorMapHandler;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.ChatFormatting;
@@ -21,17 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.BoolValue;
-import brachy.modularui.value.StringValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.dynamic.DynamicWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionItem, IAddInformation {
+public class ProspectorScannerBehavior implements IItemUIFactory, IAddInformation {
 
     private final int radius;
     private final long cost;
@@ -88,7 +77,7 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
             player.sendSystemMessage(Component.translatable("item.gtceu.behavior.prospector.not_enough_energy"));
             return InteractionResultHolder.sidedSuccess(heldItem, level.isClientSide);
         }
-        return IItemUIHolder.super.use(item, level, player, usedHand);
+        return IItemUIFactory.super.use(item, level, player, usedHand);
     }
 
     @Override
@@ -104,47 +93,11 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
     }
 
     @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> guiData, PanelSyncManager panelSyncManager,
-                                   UISettings settings) {
-        ProspectorMode<?> mode = getMode(guiData.getPlayer().getItemInHand(InteractionHand.MAIN_HAND));
-
-        StringValue searchValue = new StringValue("");
-        DynamicWidget<?> searchList = new DynamicWidget<>();
-
-        ProspectorMapHandler<?> mapHandler = new ProspectorMapHandler<>(mode, this.radius, 1, searchValue, searchList,
-                panelSyncManager, guiData.getPlayer());
-
+    public ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player player) {
+        ProspectorMode<?> mode = getMode(player.getItemInHand(InteractionHand.MAIN_HAND));
         int mapSize = (this.radius * 2 - 1) * 16 + 1;
-        return ModularPanel.defaultPanel("prospector_scanner", mapSize + 152, 200)
-                .margin(4)
-                .child(new ToggleButton()
-                        .size(18)
-                        .top(4).leftRelAnchor(0f, 1f)
-                        .decoration()
-                        .stateBackground(GTGuiTextures.PROGRESS_BAR_SOLAR_STEEL)
-                        .value(new BoolValue.Dynamic(mapHandler::isDarkMode,
-                                mapHandler::setDarkMode))
-                        .excludeAreaInRecipeViewer())
-                .child(Flow.row()
-                        .childPadding(10)
-                        .margin(6)
-                        .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
-                        .crossAxisAlignment(Alignment.CrossAxis.START)
-                        .child(mapHandler
-                                .verticalCenter().left(0))
-                        .child(Flow.col()
-                                .coverChildrenWidth(136)
-                                .top(0).right(0)
-                                .child(new TextFieldWidget()
-                                        .value(searchValue)
-                                        .right(0)
-                                        .widthRel(1f).height(16)
-                                        .autoUpdateOnChange(true))
-                                .child(searchList
-                                        .right(0)
-                                        .padding(2)
-                                        .expanded()
-                                        .widthRel(1f)
-                                        .background(GTGuiTextures.BACKGROUND_INVERSE))));
+        int width = mapSize + 152;
+        return new ModularUI(width, 200, holder, player)
+                .widget(new ProspectingMapWidget(0, 0, width, 200, this.radius, mode, 1));
     }
 }

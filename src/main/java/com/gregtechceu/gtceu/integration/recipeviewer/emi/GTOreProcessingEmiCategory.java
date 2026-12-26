@@ -12,8 +12,7 @@ import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreProcessingRecip
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
-import brachy.modularui.integration.emi.EmiStackConverter;
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -21,7 +20,6 @@ import dev.emi.emi.api.stack.EmiStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.UnaryOperator;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.ORE;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -35,9 +33,9 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
     }
 
     public static void registerDisplays(EmiRegistry registry) {
-        for (Material mat : GTRegistries.MATERIALS) {
-            if (mat.hasProperty(ORE) && !mat.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB)) {
-                registry.addRecipe(new GTEmiOreProcessingWrapper(mat));
+        for (Material material : GTRegistries.MATERIALS) {
+            if (material.hasProperty(ORE) && !material.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB)) {
+                registry.addRecipe(new GTEmiOreProcessingWrapper(material));
             }
         }
     }
@@ -46,8 +44,8 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
         List<MachineDefinition> registeredMachines = new ArrayList<>();
         GTRecipeType[] validTypes = new GTRecipeType[] {
                 MACERATOR_RECIPES.value(), ORE_WASHER_RECIPES.value(), THERMAL_CENTRIFUGE_RECIPES.value(),
-                CENTRIFUGE_RECIPES.value(),
-                CHEMICAL_BATH_RECIPES.value(), ELECTROMAGNETIC_SEPARATOR_RECIPES.value(), SIFTER_RECIPES.value()
+                CENTRIFUGE_RECIPES.value(), CHEMICAL_BATH_RECIPES.value(),
+                ELECTROMAGNETIC_SEPARATOR_RECIPES.value(), SIFTER_RECIPES.value()
         };
         for (MachineDefinition machine : GTEMIPlugin.SORTED_MACHINES) {
             for (GTRecipeType type : machine.getRecipeTypes()) {
@@ -66,17 +64,20 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.ore_processing");
     }
 
-    public static class GTEmiOreProcessingWrapper extends ModularUIEmiRecipe {
+    public static class GTEmiOreProcessingWrapper extends ModularEmiRecipe<OreProcessingRecipeWidget> {
 
-        final Material material;
-        final GTOreByProduct byProduct;
+        private final Material material;
+        private final GTOreByProduct byProduct;
 
         public GTEmiOreProcessingWrapper(Material material) {
-            super(material.getResourceLocation().withPrefix("/ore_proc/"),
-                    () -> new OreProcessingRecipeWidget(material));
+            super(() -> new OreProcessingRecipeWidget(material));
             this.material = material;
-            byProduct = new GTOreByProduct(material);
-            calculateSize();
+            this.byProduct = new GTOreByProduct(material);
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getId() {
+            return material.getResourceLocation().withPrefix("/ore_proc/");
         }
 
         @Override
@@ -85,21 +86,35 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
+        public int getDisplayWidth() {
+            return 176;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return 166;
+        }
+
+        @Override
         public List<EmiIngredient> getInputs() {
-            var items = byProduct.getItemInputs();
-            var fluids = byProduct.getFluidInputs();
             List<EmiIngredient> ingredients = new ArrayList<>();
-            ingredients.addAll(items.stream()
-                    .map(v -> EmiStackConverter.ITEM.convertTo(v, 1, UnaryOperator.identity())).toList());
-            ingredients.addAll(
-                    fluids.stream().map(v -> EmiStackConverter.FLUID.convertTo(v, 1, UnaryOperator.identity()))
-                            .toList());
+            for (var entry : byProduct.getItemInputs()) {
+                if (entry != null && !entry.isEmpty() && !entry.getStacks().isEmpty()) {
+                    ingredients.add(EmiIngredient.of(entry.getStacks().stream().map(EmiStack::of).toList()));
+                }
+            }
+            for (var entry : byProduct.getFluidInputs()) {
+                if (entry != null && !entry.isEmpty() && !entry.getStacks().isEmpty()) {
+                    ingredients.add(EmiIngredient.of(entry.getStacks().stream()
+                            .map(dev.emi.emi.api.neoforge.NeoForgeEmiStack::of).toList()));
+                }
+            }
             return ingredients;
         }
 
         @Override
         public List<EmiStack> getOutputs() {
-            return byProduct.getItemOutputs().stream().map(EmiStack::of).toList();
+            return byProduct.getItemOutputs().stream().filter(stack -> !stack.isEmpty()).map(EmiStack::of).toList();
         }
 
         @Override

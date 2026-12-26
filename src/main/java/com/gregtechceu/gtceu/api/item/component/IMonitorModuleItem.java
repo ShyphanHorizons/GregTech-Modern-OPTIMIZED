@@ -7,9 +7,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.monitor.MonitorG
 
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-
 public interface IMonitorModuleItem extends IItemComponent {
 
     default void tick(ItemStack stack, CentralMonitorMachine machine, MonitorGroup group) {}
@@ -17,9 +14,6 @@ public interface IMonitorModuleItem extends IItemComponent {
     default void tickInPlaceholder(ItemStack stack, PlaceholderContext context) {}
 
     IMonitorRenderer getRenderer(ItemStack stack, CentralMonitorMachine machine, MonitorGroup group);
-
-    IPanelHandler createModularPanel(ItemStack stack, CentralMonitorMachine machine, MonitorGroup group,
-                                     PanelSyncManager syncManager);
 
     default String getType() {
         return "unknown";

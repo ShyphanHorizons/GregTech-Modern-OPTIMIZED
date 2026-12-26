@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.mui.DescriptiveEnum;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -13,7 +12,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public enum FilterMode implements DescriptiveEnum {
+public enum FilterMode {
 
     FILTER_INSERT("filter_insert"),
     FILTER_EXTRACT("filter_extract"),

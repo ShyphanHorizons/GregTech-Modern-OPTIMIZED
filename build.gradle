@@ -75,6 +75,12 @@ configurations {
         canBeResolved = true
         transitive = false
     }
+
+    evalExSource {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
 }
 
 // Sodium Dev Runtime Nightmare (now with fewer war crimes).
@@ -98,6 +104,26 @@ tasks.register('stripSodiumShellLib', Jar) {
     }
 }
 
+tasks.register('wrapEvalExLib', Jar) {
+    archiveBaseName = 'evalex-neoforge-library'
+    destinationDirectory.set(layout.buildDirectory.dir('evalex-library'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.evalExSource.collect { zipTree(it) } })
+    exclude 'META-INF/MANIFEST.MF'
+    exclude 'META-INF/neoforge.mods.toml'
+    exclude 'META-INF/jarjar/**'
+    exclude 'META-INF/services/net.neoforged.neoforgespi.locating.IModFileCandidateLocator'
+    manifest {
+        attributes(
+                'FMLModType': 'LIBRARY',
+                'Automatic-Module-Name': 'com.ezylang.evalex'
+        )
+    }
+    doFirst {
+        manifest.attributes.keySet().retainAll(['Manifest-Version', 'FMLModType', 'Automatic-Module-Name'])
+    }
+}
+
 configurations.all {
     resolutionStrategy {
         force forge.jei.common.api.get()
@@ -114,6 +140,23 @@ apply from: "$rootDir/gradle/scripts/resources.gradle"
 apply from: "$rootDir/gradle/scripts/publishing.gradle"
 apply from: "$rootDir/gradle/scripts/spotless.gradle"
 apply from: "$rootDir/gradle/scripts/docs.gradle"
+
+// Explicitly wire Lombok for the Java compiler; generated accessors are part of the machine API.
+dependencies {
+    compileOnly "org.projectlombok:lombok:1.18.38"
+    annotationProcessor "org.projectlombok:lombok:1.18.38"
+    testCompileOnly "org.projectlombok:lombok:1.18.38"
+    testAnnotationProcessor "org.projectlombok:lombok:1.18.38"
+}
+
+tasks.named("runGameTestServer") {
+    doFirst {
+        def evalExArtifacts = sourceSets.test.runtimeClasspath.files.findAll {
+            it.name.toLowerCase().contains("evalex")
+        }
+        logger.lifecycle("GTCEU GameTest EvalEx runtime artifacts: ${evalExArtifacts}")
+    }
+}
 
 
 tasks.withType(JavaCompile).configureEach {

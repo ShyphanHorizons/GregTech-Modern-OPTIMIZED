@@ -13,8 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -61,11 +59,11 @@ public class SpeedItemModule extends TieredItemModule {
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext context, PanelSyncManager psm, int id) {
-        return super.getSettings(context, psm, id)
-                .bool(Text.lang("gui.gtceu.item_module.omnidirectional_sprint"), () -> isOmnidirectional(context),
+    public ItemModuleSettingsBuilder getSettings(ModuleContext context) {
+        return super.getSettings(context)
+                .bool(Component.translatable("gui.gtceu.item_module.omnidirectional_sprint"), () -> isOmnidirectional(context),
                         value -> context.setData(context.getData(SpeedModuleData.class).withOmnidirectional(value)))
-                .num(Text.lang("gui.gtceu.item_module.power"), () -> getStrength(context),
+                .num(Component.translatable("gui.gtceu.item_module.power"), () -> getStrength(context),
                         value -> setStrength(context, (float) value), 0, 1,
                         value -> "+%.2f%%".formatted(value * getTier() * 25));
     }

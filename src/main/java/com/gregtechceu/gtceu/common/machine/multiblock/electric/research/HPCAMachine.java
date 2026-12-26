@@ -18,38 +18,22 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ISyncManaged;
 import com.gregtechceu.gtceu.api.transfer.fluid.FluidHandlerList;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
-import com.gregtechceu.gtceu.common.machine.multiblock.part.hpca.HPCAComponentPartMachine;
 import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCAComponentTrait;
 import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCAComputationProviderTrait;
 import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCACoolantProviderTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widgets.layout.Grid;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import lombok.Getter;
@@ -242,137 +226,6 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                             .append(": ").append(EURecipeCapability.CAP.getName()));
         }
         return false;
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        if (isRemote()) {
-            hpcaHandler.clearClientComponents();
-            if (isFormed()) {
-                hpcaHandler.tryGatherClientComponents(getLevel(), getBlockPos(), getFrontFacing(), getUpwardsFacing(),
-                        isFlipped());
-            }
-        }
-
-        List<IWidget> widgets = new ArrayList<>();
-
-        LongSyncValue currentEUt = new LongSyncValue(hpcaHandler::getCurrentEUt);
-
-        BooleanSyncValue anyDamaged = new BooleanSyncValue(
-                () -> getComponents().stream().anyMatch(HPCAComponentTrait::isDamaged));
-        BooleanSyncValue missingComputation = new BooleanSyncValue(hpcaHandler.computationProviders::isEmpty);
-        IntSyncValue numBridges = new IntSyncValue(() -> hpcaHandler.numBridges);
-
-        IntSyncValue maxCoolingDemand = new IntSyncValue(hpcaHandler::getMaxCoolingDemand);
-        IntSyncValue maxCoolingAmount = new IntSyncValue(hpcaHandler::getMaxCoolingAmount);
-        IntSyncValue fluidCoolantDemand = new IntSyncValue(hpcaHandler::getMaxCoolantDemand);
-
-        IntSyncValue currentCWU = new IntSyncValue(() -> hpcaHandler.cachedCWUt);
-        IntSyncValue maxCWU = new IntSyncValue(hpcaHandler::getMaxCWUt);
-        DoubleSyncValue temperature = new DoubleSyncValue(this::getTemperature);
-
-        syncManager.syncValue("currentEUt", currentEUt);
-        syncManager.syncValue("anyDamaged", anyDamaged);
-        syncManager.syncValue("missingComputation", missingComputation);
-        syncManager.syncValue("numBridges", numBridges);
-        syncManager.syncValue("maxCoolingDemand", maxCoolingDemand);
-        syncManager.syncValue("maxCoolingAmount", maxCoolingAmount);
-        syncManager.syncValue("fluidCoolantDemand", fluidCoolantDemand);
-        syncManager.syncValue("currentCWU", currentCWU);
-        syncManager.syncValue("maxCWU", maxCWU);
-        syncManager.syncValue("temperature", temperature);
-
-        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
-                () -> Component.translatable("gui.gtceu.machine.running").withStyle(ChatFormatting.GREEN),
-                () -> Component.translatable("gui.gtceu.machine.hpca.warning_power").withStyle(ChatFormatting.RED)));
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager, currentEUt));
-        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.error_temperature").withStyle(ChatFormatting.RED)
-                .asWidget()
-                .setEnabledIf($ -> temperature.getDoubleValue() > 1000));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.error_damaged").withStyle(ChatFormatting.RED)
-                .asWidget()
-                .setEnabledIf($ -> anyDamaged.getBoolValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_structure_header")
-                .withStyle(ChatFormatting.YELLOW)
-                .asWidget()
-                .setEnabledIf(w -> numBridges.getIntValue() > 1 || missingComputation.getBoolValue() ||
-                        maxCoolingDemand.getIntValue() > maxCoolingAmount.getIntValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_multiple_bridges").withStyle(ChatFormatting.YELLOW)
-                .asWidget()
-                .setEnabledIf(w -> numBridges.getIntValue() > 1));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_no_computation").withStyle(ChatFormatting.YELLOW)
-                .asWidget()
-                .setEnabledIf(w -> missingComputation.getBoolValue()));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_low_cooling").withStyle(ChatFormatting.YELLOW)
-                .asWidget()
-                .setEnabledIf(w -> maxCoolingDemand.getIntValue() > maxCoolingAmount.getIntValue()));
-
-        // CWU/t
-        widgets.add(Text.dynamic(() -> {
-            Component cwutInfo = Component.literal(currentCWU.getIntValue() + " / " + maxCWU.getIntValue() + " CWU/t")
-                    .withStyle(ChatFormatting.AQUA);
-            return Component.translatable("gui.gtceu.machine.hpca.computation", cwutInfo);
-        }).asWidget());
-
-        // Temperature
-        widgets.add(Text.dynamic(() -> {
-            Component tempInfo = Component.literal(Math.round(temperature.getDoubleValue() / 10.0D) + " °C")
-                    .withStyle(getDisplayTemperatureColor(temperature.getDoubleValue()));
-            return Component.translatable("gui.gtceu.machine.hpca.temperature", tempInfo);
-        }).asWidget());
-
-        // Cooling
-        widgets.add(Text.dynamic(() -> {
-            var coolingAmount = maxCoolingAmount.getIntValue();
-            var coolingDemand = maxCoolingDemand.getDoubleValue();
-            ChatFormatting coolingColor = coolingAmount < coolingDemand ? ChatFormatting.RED : ChatFormatting.GREEN;
-
-            MutableComponent data = Component.literal(FormattingUtil.formatNumbers(coolingDemand)).withStyle(coolingColor);
-
-            return Component.translatable("gui.gtceu.machine.hpca.cooling_demand", data,
-                    FormattingUtil.formatNumbers(coolingAmount));
-        }).asWidget());
-
-        // Coolant Required
-        widgets.add(Text.dynamic(() -> {
-            MutableComponent data;
-
-            if (fluidCoolantDemand.getIntValue() > 0) {
-                data = GTCommonComponents.milliBuckets(fluidCoolantDemand.getIntValue())
-                        .withStyle(ChatFormatting.YELLOW);
-
-                Component coolantName = Component.translatable("gui.gtceu.machine.hpca.info.coolant_name")
-                        .withStyle(ChatFormatting.YELLOW);
-
-                data.append(CommonComponents.SPACE).append(coolantName);
-            } else {
-                data = Component.literal("0").withStyle(ChatFormatting.GREEN);
-            }
-            return Component.translatable("gui.gtceu.machine.hpca.info.max_coolant_required", data);
-        }).asWidget());
-
-        // Bridging
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.info.bridging_enabled").withStyle(ChatFormatting.GREEN)
-                .asWidget()
-                .setEnabledIf(w -> numBridges.getIntValue() > 0));
-
-        widgets.add(Text.lang("gui.gtceu.machine.hpca.info.bridging_disabled").withStyle(ChatFormatting.RED)
-                .asWidget()
-                .setEnabledIf(w -> numBridges.getIntValue() == 0));
-
-        widgets.add(new Grid()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> hpcaHandler.getComponentTexture(i).asWidget()
-                        .tooltip(hpcaHandler.getComponentTooltip(i)))
-                .horizontalCenter());
-
-        return widgets;
     }
 
     private static ChatFormatting getDisplayTemperatureColor(double temp) {
@@ -650,28 +503,6 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                 maxCoolant += coolantProvider.getMaxCoolantPerTick();
             }
             return maxCoolant;
-        }
-
-        public IDrawable getComponentTexture(int index) {
-            if (components.size() <= index) {
-                return GTGuiTextures.BLANK_TRANSPARENT;
-            }
-            if (components.get(index).getMachine() instanceof HPCAComponentPartMachine componentPartMachine)
-                return componentPartMachine.getComponentIcon();
-            return GTGuiTextures.BLANK_TRANSPARENT;
-        }
-
-        public RichTooltip getComponentTooltip(int index) {
-            if (!controller.isRemote() || components.size() <= index) {
-                return new RichTooltip();
-            }
-            if (components.get(index).getMachine() instanceof HPCAComponentPartMachine componentPartMachine) {
-                ItemStack stack = componentPartMachine.getDefinition().asStack();
-                RichTooltip tooltip = new RichTooltip();
-                stack.getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL).forEach(tooltip::addLine);
-                return tooltip;
-            }
-            return new RichTooltip();
         }
 
         public void tryGatherClientComponents(Level world, BlockPos pos, Direction frontFacing,

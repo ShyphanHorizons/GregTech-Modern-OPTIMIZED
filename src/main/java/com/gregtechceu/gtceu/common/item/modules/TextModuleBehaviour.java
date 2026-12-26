@@ -19,8 +19,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.value.sync.*;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -62,27 +60,6 @@ public class TextModuleBehaviour implements IMonitorModuleItem, IAddInformation 
         return new MonitorTextRenderer(
                 getText(stack),
                 Math.max(getScale(stack), .0001));
-    }
-
-    @Override
-    public IPanelHandler createModularPanel(ItemStack stack, CentralMonitorMachine machine, MonitorGroup group,
-                                            PanelSyncManager syncManager) {
-        PlaceholderContext ctx = getContext(stack, machine, group);
-        StringSyncValue code = SyncHandlers.string(
-                () -> getPlaceholderText(stack),
-                s -> setPlaceholderText(stack, s))
-                .allowC2S();
-        DoubleSyncValue scale = SyncHandlers.doubleNumber(
-                () -> getScale(stack),
-                s -> setScale(stack, s))
-                .allowC2S();
-        BooleanSyncValue pause = SyncHandlers.bool(() -> isPaused(stack), p -> setPaused(stack, p))
-                .allowC2S();
-        Runnable updateText = () -> updateText(stack, machine, group);
-        assert ctx.itemStackHandler() != null;
-        return PlaceholderHandler.createPlaceholderEditor("text_module_" + group.getName(), syncManager, ctx, code,
-                scale, null, pause,
-                updateText);
     }
 
     @Override

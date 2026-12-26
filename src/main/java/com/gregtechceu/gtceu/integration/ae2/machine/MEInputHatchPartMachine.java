@@ -2,14 +2,12 @@ package com.gregtechceu.gtceu.integration.ae2.machine;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.integration.ae2.gui.AEConfigWidget;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidSlot;
-import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAESlot;
-import com.gregtechceu.gtceu.integration.ae2.utils.AEUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.ChatFormatting;
@@ -22,20 +20,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.MEStorage;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -122,70 +114,29 @@ public class MEInputHatchPartMachine extends MEHatchPartMachine
         }
     }
 
-    ///////////////////////////////
-    // ********** GUI ***********//
-    ///////////////////////////////
-
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        BooleanSyncValue isOnlineValue = new BooleanSyncValue(this::isOnline, this::setOnline);
-        syncManager.syncValue("is_online", isOnlineValue);
-
-        registerConfigActions(syncManager);
-
-        var flow = Flow.col().coverChildren();
-
-        flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gui.gtceu.machine.me_part.network.online") :
-                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
-                .asWidget().marginTop(2).marginBottom(4));
-        flow.child(new AEConfigWidget(aeFluidHandler, CONFIG_SIZE, true)
-                .syncManager(syncManager)
-                .size(8 * 18, 2 * (18 * 2 + 2)));
-
-        mainWidget.child(flow.center());
-    }
-
-    protected void registerConfigActions(PanelSyncManager syncManager) {
-        syncManager.registerServerSyncedAction("ae_config_set", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            var slot = aeFluidHandler.getInventory()[index];
-            var player = syncManager.getPlayer();
-            ItemStack held = player.containerMenu.getCarried();
-            FluidUtil.getFluidContained(held).ifPresent(fluid -> {
-                slot.setConfig(AEUtil.fromFluidStack(fluid));
-            });
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_clear", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            aeFluidHandler.getInventory()[index].setConfig(null);
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_amount", packet -> {
-            int index = packet.readVarInt();
-            long amount = packet.readVarLong();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            var slot = aeFluidHandler.getInventory()[index];
-            if (slot.getConfig() != null && amount > 0) {
-                slot.setConfig(ExportOnlyAESlot.copy(slot.getConfig(), amount));
-            }
-        });
-
-        syncManager.registerServerSyncedAction("ae_config_set_ghost", packet -> {
-            int index = packet.readVarInt();
-            if (index < 0 || index >= CONFIG_SIZE) return;
-            boolean isFluidGhost = packet.readBoolean();
-            if (isFluidGhost) {
-                FluidStack fluid = FluidStack.STREAM_CODEC.decode(packet);
-                if (!fluid.isEmpty()) {
-                    aeFluidHandler.getInventory()[index].setConfig(AEUtil.fromFluidStack(fluid));
-                }
-            }
-        });
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 128);
+        group.addWidget(new LabelWidget(6, 4, () -> "ME network: " + (isOnline() ? "online" : "offline")));
+        group.addWidget(new LabelWidget(6, 18, "Configured fluid imports / available stock"));
+        for (int i = 0; i < aeFluidHandler.getTanks(); i++) {
+            int x = 4 + (i % 8) * 18;
+            int y = 34 + (i / 8) * 18;
+            group.addWidget(new TankWidget(aeFluidHandler, i, x, y, false, true));
+        }
+        group.addWidget(new LabelWidget(6, 82, "Copy or paste filters with a data stick."));
+        if (this instanceof MEStockingHatchPartMachine stockingHatch) {
+            group.addWidget(new LabelWidget(6, 98, () -> "Auto-pull: " + (stockingHatch.isAutoPull() ? "On" : "Off") +
+                    " | Minimum stock: " + stockingHatch.getMinStackSize() + " | Cycle: " + stockingHatch.getTicksPerCycle() + " ticks"));
+        }
+        if (circuitSlot.isEnabled()) {
+            group.addWidget(new LabelWidget(112, 82, "Circuit"));
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(
+                    circuitSlot.storage, 0, 148, 78, true, true)
+                    .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                            com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT)));
+        }
+        return group;
     }
 
     ////////////////////////////////

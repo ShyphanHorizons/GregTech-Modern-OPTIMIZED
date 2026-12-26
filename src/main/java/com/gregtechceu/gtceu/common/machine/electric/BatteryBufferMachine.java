@@ -7,39 +7,30 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.capability.IMonitorComponent;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.RichTooltip;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.layout.Flow;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +39,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class BatteryBufferMachine extends TieredEnergyMachine
-                                  implements IControllable, IMuiMachine, IMonitorComponent {
+                                  implements IControllable, IFancyUIMachine, IMonitorComponent {
 
     public static final long AMPS_PER_BATTERY_NORMAL = 2L;
     public static final long AMPS_PER_BATTERY_CHARGER = 4L;
@@ -134,49 +125,20 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     // ********** GUI ***********//
     //////////////////////////////////////
 
-    // TODO add EIO widget
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        String[] matrix;
-        if (inventorySize == 8) matrix = new String[] { "BBBB", "BBBB" };
-        else matrix = GTMuiMachineUtil.createSquareMatrix(inventorySize, 'B');
-
-        DoubleSyncValue energyPercentage = syncManager.getOrCreateSyncHandler("energyPercentage", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(this::getEnergyPercentage));
-
-        var flow = Flow.row().width(MachineUIPanel.DEFAULT_CONTENT_WIDTH).height(90);
-
-        flow.child(new ProgressWidget()
-                .texture(GTGuiTextures.PROGRESS_BAR_BOILER_EMPTY_STEEL,
-                        GTGuiTextures.PROGRESS_BAR_BOILER_HEAT, ProgressDrawable.Direction.UP)
-                .value(energyPercentage)
-                .marginLeft(5)
-                .size(18, 60)
-                .tooltipDynamic(this::getRichTooltip))
-                .tooltipAutoUpdate(true)
-                .child(GTMuiMachineUtil.createSlotGroupFromInventory(
-                        batteryInventory, "batteries",
-                        inventorySize, 'B',
-                        slot -> slot.background(GTGuiTextures.SLOT, GTGuiTextures.CHARGER_OVERLAY),
-                        syncManager,
-                        matrix)
-                        .center());
-
-        mainWidget.child(flow);
-    }
-
-    private void getRichTooltip(RichTooltip r) {
-        if (GTUtil.isShiftDown()) {
-            r.addLine(Component.literal(
-                    "%s/%s EU".formatted(
-                            energyContainer.getEnergyStored(), energyContainer.getEnergyCapacity())));
-        } else {
-            r.addLine(Component.literal(
-                    "%s/%s EU".formatted(
-                            FormattingUtil.formatNumberReadable(energyContainer.getEnergyStored()),
-                            FormattingUtil.formatNumberReadable(energyContainer.getEnergyCapacity()))));
+    public Widget createUIWidget() {
+        int columns = inventorySize == 8 ? 4 : (int) Math.ceil(Math.sqrt(inventorySize));
+        int rows = (int) Math.ceil((double) inventorySize / columns);
+        WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 22);
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Battery buffer"));
+        for (int i = 0; i < inventorySize; i++) {
+            int x = 4 + (i % columns) * 18;
+            int y = 18 + (i / columns) * 18;
+            group.addWidget(new SlotWidget(batteryInventory, i, x, y, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
         }
+        return group;
     }
 
     private double getEnergyPercentage() {
@@ -252,8 +214,8 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     }
 
     @Override
-    public IDrawable getIcon() {
-        return GTGuiTextures.BATTERY_OVERLAY;
+    public IGuiTexture getIcon() {
+        return GuiTextures.BATTERY_OVERLAY;
     }
 
     protected static class EnergyBatteryTrait extends NotifiableEnergyContainer {

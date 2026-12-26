@@ -3,66 +3,38 @@ package com.gregtechceu.gtceu.integration.recipeviewer.jei;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.ProgrammedCircuitRecipeWidget;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.stream.IntStream;
+public class ProgrammedCircuitJeiCategory extends GTJeiSimpleCategory<Object> {
 
-public class ProgrammedCircuitJeiCategory extends
-                                          ModularUIJeiCategory<Object> {
-
-    public final static RecipeType<Object> RECIPE_TYPE = new RecipeType<>(
+    public static final RecipeType<Object> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("programmed_circuit"), Object.class);
-
-    private final IDrawable icon;
+    private static final int CIRCUIT_COUNT = 32;
+    private static final int COLUMNS = 8;
+    private static final int SLOT_SIZE = 18;
 
     public ProgrammedCircuitJeiCategory(IJeiHelpers helpers) {
-        super($ -> new ProgrammedCircuitRecipeWidget(), $ -> GTCEu.id("programmed_circuit"));
-        icon = helpers.getGuiHelper().createDrawableItemStack(GTItems.PROGRAMMED_CIRCUIT.asStack());
+        super(helpers, RECIPE_TYPE, Component.translatable("recipeviewer.gtceu.category.programmed_circuit"),
+                GTItems.PROGRAMMED_CIRCUIT.asStack(), 150, 80);
     }
 
     @Override
-    public RecipeType<Object> getRecipeType() {
-        return RECIPE_TYPE;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("recipeviewer.gtceu.category.programmed_circuit");
-    }
-
-    @Override
-    public @Nullable IDrawable getIcon() {
-        return icon;
-    }
-
-    @Override
-    public int getMaxWidth() {
-        return 250;
-    }
-
-    @Override
-    public int getMaxHeight() {
-        return 250;
-    }
-
-    @Override
-    public void setupRecipeIngredients(IRecipeLayoutBuilder builder, Object recipe,
-                                       IFocusGroup focuses) {
-        IntStream.range(0, 33)
-                .mapToObj(IntCircuitBehaviour::stack)
-                .forEach(i -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, i));
+    public void setRecipe(IRecipeLayoutBuilder builder, Object recipe, IFocusGroup focuses) {
+        for (int circuit = 0; circuit < CIRCUIT_COUNT; circuit++) {
+            int x = 3 + (circuit % COLUMNS) * SLOT_SIZE;
+            int y = (circuit / COLUMNS) * SLOT_SIZE;
+            RecipeIngredientRole role = circuit == CIRCUIT_COUNT - 1 ?
+                    RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT;
+            builder.addSlot(role, x, y)
+                    .addIngredient(VanillaTypes.ITEM_STACK, IntCircuitBehaviour.stack(circuit + 1));
+        }
     }
 }

@@ -5,11 +5,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.Icon;
-import brachy.modularui.drawable.ItemDrawable;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.menu.ContextMenuButton;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -40,20 +35,16 @@ public class PartAbilityError extends PatternError {
 
     @Override
     public PatternErrorUI getPatternErrorUIModifier() {
-        return (parent) -> {
+        return parent -> {
             Collection<Block> blocks = PartAbility.VALUES.get(partAbilityName).getAllBlocks();
-            Flow row = Flow.row()
-                    .coverChildren();
-            row.child(Text.str("Missing one " + partAbilityName + ": ").asWidget());
-            row.child(new ContextMenuButton<>(partAbilityName)
-                    .menuList(l -> l
-                            .maxSize(40)
-                            .coverChildrenWidth()
-                            .collapseDisabledChildren()
-                            .childSeparator(Icon.EMPTY_2PX)
-                            .children(blocks, block -> new ItemDrawable(block.asItem()).asWidget()
-                                    .tooltip(r -> r.add(block.asItem().getDescription())))));
-            parent.child(row);
+            String candidates = blocks.stream()
+                    .map(block -> block.getName().getString())
+                    .distinct()
+                    .reduce((left, right) -> left + ", " + right)
+                    .orElse("");
+            PatternErrorUI.addText(parent,
+                    net.minecraft.network.chat.Component.literal("Missing one " + partAbilityName + ": " + candidates),
+                    0);
         };
     }
 

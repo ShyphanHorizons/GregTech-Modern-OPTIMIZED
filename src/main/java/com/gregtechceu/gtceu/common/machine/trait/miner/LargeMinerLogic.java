@@ -92,6 +92,14 @@ public class LargeMinerLogic extends MinerLogic {
         return 5;
     }
 
+    public boolean isChunkMode() {
+        return isChunkMode;
+    }
+
+    public boolean isSilkTouchMode() {
+        return isSilkTouchMode;
+    }
+
     public void setChunkMode(boolean isChunkMode) {
         if (!isWorking()) {
             this.isChunkMode = isChunkMode;

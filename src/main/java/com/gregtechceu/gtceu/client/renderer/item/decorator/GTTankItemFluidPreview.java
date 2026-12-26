@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 
-import brachy.modularui.drawable.GuiDraw;
+import com.lowdragmc.lowdraglib.gui.util.DrawerHelper;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import lombok.Getter;
@@ -95,13 +95,13 @@ public class GTTankItemFluidPreview implements IItemDecorator {
                 renderedCount < getMaxRenderCount(); index++) {
             FluidStack fluidInTank = fluidHandler.getFluidInTank(index);
             if (!fluidInTank.isEmpty()) {
-                GuiDraw.drawFluidTexture(
+                DrawerHelper.drawFluidForGui(
                         guiGraphics,
                         fluidInTank,
-                        x + OFFSET[renderedCount][0],
-                        y + OFFSET[renderedCount][1],
-                        8.0F,
-                        8.0F, 0);
+                        x + (int) OFFSET[renderedCount][0],
+                        y + (int) OFFSET[renderedCount][1],
+                        8,
+                        8);
                 renderedCount++;
             }
         }

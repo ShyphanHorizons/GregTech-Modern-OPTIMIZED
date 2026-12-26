@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IHazardParticleContainer;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
@@ -28,10 +28,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
 import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -44,11 +40,9 @@ import java.util.stream.IntStream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil.createSquareSlotGroupFromInventory;
-
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine {
+public class MufflerPartMachine extends TieredPartMachine implements IFancyUIMachine {
 
     @Getter
     private final int recoveryChance;
@@ -187,13 +181,18 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
     //////////////////////////////////////
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        mainWidget
-                .child(createSquareSlotGroupFromInventory(inventory, "muffler_inventory", syncManager, s -> {
-                    s.getSlot().accessibility(false, true);
-                    return s;
-                }).margin(10).center());
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(inventory.getSlots()))));
+        int rows = (inventory.getSlots() + columns - 1) / columns;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 44 + rows * 18);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                () -> "Pollution recovery: " + recoveryChance + "%"));
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(inventory, i,
+                    4 + (i % columns) * 18, 24 + (i / columns) * 18)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        }
+        return group;
     }
 
     private static class SableUtils {

@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
+import com.lowdragmc.lowdraglib.emi.ModularEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -33,10 +33,8 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
     }
 
     public static void registerDisplays(EmiRegistry registry) {
-        var fluids = Minecraft.getInstance().level.registryAccess()
-                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE);
-        fluids.holders()
-                .filter(ore -> ore.value().canGenerate())
+        var ores = Minecraft.getInstance().level.registryAccess().registryOrThrow(GTRegistries.Keys.BEDROCK_ORE);
+        ores.holders().filter(ore -> ore.value().canGenerate())
                 .forEach(ore -> registry.addRecipe(new GTBedrockOre(ore)));
     }
 
@@ -50,31 +48,45 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
         return Component.translatable("recipeviewer.gtceu.category.bedrock_ores");
     }
 
-    public static class GTBedrockOre extends ModularUIEmiRecipe {
+    public static class GTBedrockOre extends ModularEmiRecipe<OreVeinRecipeWidget> {
 
         private final Holder<BedrockOreDefinition> bedrockOre;
 
         public GTBedrockOre(Holder<BedrockOreDefinition> bedrockOre) {
-            super(Objects.requireNonNull(bedrockOre.getKey()).location().withPrefix("/bedrock_ore_diagram/"),
-                    () -> new OreVeinRecipeWidget(bedrockOre.value()));
+            super(() -> new OreVeinRecipeWidget(bedrockOre.value()));
             this.bedrockOre = bedrockOre;
-            calculateSize();
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getId() {
+            return Objects.requireNonNull(bedrockOre.getKey()).location().withPrefix("/bedrock_ore_diagram/");
         }
 
         @Override
         public EmiRecipeCategory getCategory() {
-            return GTBedrockOreEmiCategory.CATEGORY;
+            return CATEGORY;
+        }
+
+        @Override
+        public int getDisplayWidth() {
+            return OreVeinRecipeWidget.WIDTH;
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            return OreVeinRecipeWidget.getBedrockOreHeight(bedrockOre.value());
         }
 
         @Override
         public List<EmiIngredient> getInputs() {
             return Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(bedrockOre.value().dimensionFilter()))
-                    .map(v -> (EmiIngredient) EmiStack.of(v.getIcon())).toList();
+                    .map(marker -> EmiIngredient.of(List.of(EmiStack.of(marker.getIcon())))).toList();
         }
 
         @Override
         public List<EmiStack> getOutputs() {
-            return OreVeinRecipeWidget.getRawMaterialList(bedrockOre.value()).stream().map(EmiStack::of).toList();
+            return OreVeinRecipeWidget.getRawMaterialList(bedrockOre.value()).stream()
+                    .filter(stack -> !stack.isEmpty()).map(EmiStack::of).toList();
         }
     }
 }

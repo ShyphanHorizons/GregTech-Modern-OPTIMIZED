@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.slot.FluidSlot;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -88,22 +80,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
 
     protected @Nullable IFluidHandlerModifiable getOwnFluidHandler() {
         return coverHolder.getFluidHandlerCap(attachedSide, false);
-    }
-
-    @Override
-    protected IWidget createVirtualEntryWidget(PanelSyncManager manager, VirtualEntry entry, int w, int h, int index) {
-        if (!(entry instanceof VirtualTank tank)) return new ParentWidget<>().size(w, h);
-
-        manager.getOrCreateSyncHandler("ender_link_cover_fluid_slot", index, FluidSlotSyncHandler.class,
-                () -> SyncHandlers.fluidSlot(tank.getFluidTank()));
-
-        return new FluidSlot()
-                .syncHandler("ender_link_cover_fluid_slot", index)
-                .tooltipDynamic(r -> {
-                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
-                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.fluid").withStyle(ChatFormatting.GRAY));
-                })
-                .size(w, h);
     }
 
     private int doTransferFluids(int platformTransferLimit) {

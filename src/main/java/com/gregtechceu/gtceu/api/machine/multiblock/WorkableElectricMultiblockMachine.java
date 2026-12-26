@@ -6,7 +6,8 @@ import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
@@ -14,16 +15,13 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +34,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
-                                               implements IMuiMachine, ITieredMachine, IOverclockMachine, IVoidable {
+                                               implements IFancyUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
 
     // runtime
     protected @Nullable EnergyContainerList energyContainer;
@@ -88,20 +86,17 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     //////////////////////////////////////
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        mainWidget.child(getMainTextPanel(syncManager).margin(4, 2));
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager));
-        widgets.addAll(super.getWidgetsForDisplay(syncManager));
-        return widgets;
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
+        group.addWidget(super.createUIWidget());
+        RecipeMachineUIBuilder.addMultiblockIO(group, this);
+        group.addWidget(new LabelWidget(104, 4, () -> "Structure: " + (isFormed() ? "Formed" : "Incomplete")));
+        group.addWidget(new LabelWidget(104, 18, () -> "Recipe: " + getRecipeLogic().getStatus().name()));
+        group.addWidget(new LabelWidget(104, 32,
+                () -> "Progress: " + getProgress() + "/" + getMaxProgress()));
+        group.addWidget(new LabelWidget(104, 46, () -> "Energy tier: " + getTier()));
+        group.addWidget(new LabelWidget(104, 60, () -> "Maximum EU/t: " + getMaxVoltage()));
+        return group;
     }
 
     //////////////////////////////////////

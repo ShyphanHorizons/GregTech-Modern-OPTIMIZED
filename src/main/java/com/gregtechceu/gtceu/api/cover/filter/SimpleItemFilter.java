@@ -5,23 +5,10 @@ import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.data.GTItems;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.GuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.PhantomItemSlotSyncHandler;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -97,38 +84,6 @@ public class SimpleItemFilter extends Filter<ItemStack> {
     public void setIgnoreNbt(boolean ingoreNbt) {
         this.ignoreNbt = ingoreNbt;
         updateAndSaveFilter();
-    }
-
-    @Override
-    public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-        FilterItemStackHandler handler = new FilterItemStackHandler(matches, this);
-        Grid filterGrid = new Grid()
-                .coverChildren()
-                .gridOfSizeWidth(9, 3, (x, y, i) -> new PhantomItemSlot()
-                        .size(16)
-                        .syncHandler(new PhantomItemSlotSyncHandler(new ModularSlot(handler, i)
-                                .ignoreMaxStackSize(true).accessibility(true, false))));
-
-        BooleanSyncValue blacklist = new BooleanSyncValue(this::isBlackList, this::setBlackList).allowC2S();
-        syncManager.syncValue("blacklist", blacklist);
-
-        BooleanSyncValue ignoreNBT = new BooleanSyncValue(this::isIgnoreNbt, this::setIgnoreNbt).allowC2S();
-        syncManager.syncValue("ignoreNBT", ignoreNBT);
-
-        Flow filterConfigButtons = Flow.col()
-                .coverChildren()
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.blacklist").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
-                        .syncHandler("blacklist"))
-                .child(new ToggleButton()
-                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
-                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
-                        .syncHandler("ignoreNBT"));
-        return Flow.row()
-                .coverChildrenHeight()
-                .child(filterGrid.horizontalCenter())
-                .child(filterConfigButtons.marginLeft(118));
     }
 
     public static class FilterItemStackHandler extends CustomItemStackHandler {

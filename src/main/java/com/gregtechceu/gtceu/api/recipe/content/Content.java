@@ -8,10 +8,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 
-import brachy.modularui.screen.RichTooltip;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public record Content(Object content, int chance, int maxChance) {
 
@@ -68,25 +70,27 @@ public record Content(Object content, int chance, int maxChance) {
         return chance > 0 && chance < maxChance;
     }
 
-    public static void addChanceTooltips(RichTooltip tooltip, Content content, ChanceLogic logic) {
+    public static List<Component> chanceTooltips(Content content, ChanceLogic logic) {
+        List<Component> tooltip = new ArrayList<>();
         if (content.chance() < ChanceLogic.getMaxChancedValue()) {
             if (content.chance() == 0) {
-                tooltip.addLine(
+                tooltip.add(
                         Component.translatable("gui.gtceu.recipe_content.chance_nc").withStyle(ChatFormatting.RED));
             } else {
                 float baseChanceFloat = 100f * content.chance() / content.maxChance();
 
                 if (logic != ChanceLogic.NONE.value() && logic != ChanceLogic.OR.value()) {
-                    tooltip.addLine(Component.translatable("gui.gtceu.recipe_content.chance_no_boost_logic",
+                    tooltip.add(Component.translatable("gui.gtceu.recipe_content.chance_no_boost_logic",
                             FormattingUtil.formatNumber2Places(baseChanceFloat),
                             Component.translatable(logic.getLanguageKey())
                                     .withStyle(ChatFormatting.YELLOW)));
                 } else {
-                    tooltip.addLine(
+                    tooltip.add(
                             FormattingUtil.formatPercentage2Places("gui.gtceu.recipe_content.chance_no_boost",
                                     baseChanceFloat));
                 }
             }
         }
+        return tooltip;
     }
 }

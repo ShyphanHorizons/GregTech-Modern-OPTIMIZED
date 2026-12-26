@@ -12,8 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -52,9 +50,9 @@ public class AdvancedJetpackModule extends JetpackModule {
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext context, PanelSyncManager psm, int id) {
-        return super.getSettings(context, psm, id)
-                .bool(Text.lang("gui.gtceu.item_module.omnidirectional_sprint"), () -> isOmnidirectional(context),
+    public ItemModuleSettingsBuilder getSettings(ModuleContext context) {
+        return super.getSettings(context)
+                .bool(Component.translatable("gui.gtceu.item_module.omnidirectional_sprint"), () -> isOmnidirectional(context),
                         value -> context.setData(context.getData(ThrusterModuleData.class).withOmnidirectional(value)));
     }
 

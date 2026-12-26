@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeFluidContent;
 import com.gregtechceu.gtceu.api.machine.*;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
@@ -13,18 +13,12 @@ import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -33,17 +27,6 @@ import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.FluidSlot;
 import it.unimi.dsi.fastutil.objects.Object2LongArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import lombok.Getter;
@@ -53,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 public class QuantumTankMachine extends TieredMachine implements IControllable,
-                                IMuiMachine {
+                                IFancyUIMachine {
 
     public static Object2LongMap<MachineDefinition> TANK_CAPACITY = new Object2LongArrayMap<>();
 
@@ -200,51 +183,20 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     // *********** GUI ***********//
     //////////////////////////////////////
     // TODO: Needs AOI widget
+
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        LongSyncValue bucketSyncer = new LongSyncValue(this::getStoredAmount, (ignored) -> {});
-        syncManager.syncValue("bucket_amount", bucketSyncer);
-
-        mainWidget
-                .child(new ParentWidget<>()
-                        .background(GTGuiTextures.DISPLAY)
-                        .size(90, 63)
-                        .center()
-                        .child(Text.of(GTCommonComponents.FLUID_AMOUNT).asWidget()
-                                .color(0xffffff)
-                                .margin(8, 0, 8, 0))
-                        .child(Text.dynamic(
-                                () -> Component.literal(
-                                        FormattingUtil.formatBuckets(bucketSyncer.getLongValue()))
-                                        .withStyle(ChatFormatting.WHITE))
-                                .asWidget()
-                                .margin(8, 0, 18, 0))
-                        .child(Flow.row()
-                                .margin(4, 0, 41, 0)
-                                .coverChildren()
-                                .child(GTMuiWidgets.createAutoOutputFluidButton(autoOutput))
-                                .child(GTMuiWidgets.createToggleButton(this::isLocked, this::setLocked,
-                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.fluid_locking"))
-                                .child(GTMuiWidgets.createToggleButton(this::isVoiding, this::setVoiding,
-                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.fluid_voiding")))
-                        .child(Flow.column()
-                                .margin(68, 0, 23, 0)
-                                .coverChildren()
-                                .child(createFluidSlot(syncManager))
-                                .child(createPhantomLockedFluidSlot(syncManager))));
-    }
-
-    protected IWidget createFluidSlot(PanelSyncManager syncManager) {
-        syncManager.syncValue("fluid_slot",
-                SyncHandlers.fluidSlot(new FluidCacheTankWrapper(cache)).controlsAmount(false));
-        return new FluidSlot().syncHandler("fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
-    }
-
-    protected IWidget createPhantomLockedFluidSlot(PanelSyncManager syncManager) {
-        syncManager.syncValue("locked_fluid_slot",
-                new FluidSlotSyncHandler(lockedFluid).controlsAmount(false).phantom(true));
-        return new FluidSlot().syncHandler("locked_fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 82);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
+                () -> "Stored: " + storedAmount + " / " + maxAmount + " mB"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(cache, 0, 140, 24, true, true));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 54, 20, 20,
+                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isVoiding, this::setVoiding));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(28, 58, "Void excess"));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(100, 54, 20, 20,
+                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isLocked, this::setLocked));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(124, 58, "Lock"));
+        return group;
     }
 
     protected class FluidCache extends MachineTrait implements IFluidHandler {

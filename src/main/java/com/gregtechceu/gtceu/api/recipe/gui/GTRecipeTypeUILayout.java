@@ -1,103 +1,300 @@
 package com.gregtechceu.gtceu.api.recipe.gui;
 
-import com.gregtechceu.gtceu.api.capability.recipe.*;
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.SteamTexture;
+import com.gregtechceu.gtceu.api.gui.editor.IEditableUI;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.value.IDoubleValue;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.Widget;
-import brachy.modularui.widgets.ProgressWidget;
-import it.unimi.dsi.fastutil.ints.*;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import lombok.Getter;
-import org.apache.commons.lang3.NotImplementedException;
-import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 
-import java.util.*;
-import java.util.function.Function;
+import com.lowdragmc.lowdraglib.gui.editor.configurator.IConfigurableWidget;
+import com.lowdragmc.lowdraglib.gui.editor.data.Resources;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ProgressTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.utils.Position;
+import com.lowdragmc.lowdraglib.utils.Size;
+
+import java.io.DataInputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.DoubleSupplier;
 
 /**
- * Holds UI information for a recipe type UI.
+ * LDLib-backed recipe layout configuration. It deliberately stores layout data separately
+ * from recipe logic so the viewer and machine UI can render the same recipe definition.
  */
-public class GTRecipeTypeUILayout {
+public final class GTRecipeTypeUILayout {
 
-    @Getter
     private final GTRecipeType recipeType;
-    @Getter
-    private ProgressBarTextureSet progressBar;
-
-    @Getter
+    private final ProgressTexture progressBar;
+    private final SteamTexture steamProgressBar;
+    private final ProgressTexture.FillDirection steamMoveType;
+    private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities;
+    private final List<RecipeUIModifier> modifiers;
     private final ProgressWidgetSupplier progressWidgetSupplier;
-    private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilityInfo;
+    private final Object customRecipeTypeUI;
+    private CompoundTag customUICache;
 
-    @Getter
-    private final List<RecipeUIModifier> recipeUIModifiers;
-    @Getter
-    private final @Nullable CustomRecipeUIBuilder customUIBuilder;
-
-    public GTRecipeTypeUILayout(GTRecipeType recipeType, Map<RecipeCapability<?>, CapabilityUIInfo> capabilityInfo,
-                                List<RecipeUIModifier> recipeUIModifiers,
-                                ProgressWidgetSupplier progressWidgetSupplier,
-                                @Nullable CustomRecipeUIBuilder customUIBuilder) {
-        this.recipeType = recipeType;
-        this.capabilityInfo = capabilityInfo;
-        this.recipeUIModifiers = recipeUIModifiers;
-        this.progressWidgetSupplier = progressWidgetSupplier;
-        this.customUIBuilder = customUIBuilder;
+    private GTRecipeTypeUILayout(Builder builder) {
+        this.recipeType = builder.recipeType;
+        this.progressBar = builder.progressBar == null ? asProgressTexture(GuiTextures.PROGRESS_BAR_ARROW,
+                ProgressTexture.FillDirection.LEFT_TO_RIGHT) : builder.progressBar;
+        this.steamProgressBar = builder.steamProgressBar;
+        this.steamMoveType = builder.steamMoveType;
+        this.capabilities = builder.capabilities;
+        this.modifiers = List.copyOf(builder.modifiers);
+        this.progressWidgetSupplier = builder.progressWidgetSupplier;
+        this.customRecipeTypeUI = builder.customRecipeTypeUI;
     }
 
-    public CapabilityUIInfo capabilityInfo(RecipeCapability<?> cap) {
-        var info = capabilityInfo.computeIfAbsent(cap, CapabilityUIInfo::new);
-        if (info.layout == null) info.layout = this;
-        return info;
+    private static ProgressTexture asProgressTexture(IGuiTexture texture, ProgressTexture.FillDirection direction) {
+        if (texture instanceof ProgressTexture progressTexture) {
+            return progressTexture.setFillDirection(direction);
+        }
+        if (texture instanceof ResourceTexture resourceTexture) {
+            return new ProgressTexture(resourceTexture.getSubTexture(0, 0, 1, 0.5),
+                    resourceTexture.getSubTexture(0, 0.5, 1, 0.5)).setFillDirection(direction);
+        }
+        ResourceTexture fallback = GuiTextures.PROGRESS_BAR_ARROW;
+        return new ProgressTexture(fallback.getSubTexture(0, 0, 1, 0.5),
+                fallback.getSubTexture(0, 0.5, 1, 0.5)).setFillDirection(direction);
     }
 
-    public static class CapabilityUIInfo {
+    public GTRecipeType getRecipeType() {
+        return recipeType;
+    }
 
-        private final Map<IO, Int2ObjectOpenHashMap<IDrawable>> overlays = new Object2ObjectOpenHashMap<>();
+    public ProgressTexture getProgressBar() {
+        return progressBar;
+    }
 
-        private final Map<IO, MachineCapabilityGridBuilder> machineLayoutGridBuilders = new EnumMap<>(IO.class);
+    public List<RecipeUIModifier> getRecipeUIModifiers() {
+        return modifiers;
+    }
 
-        public @Nullable MachineCapabilityLayoutBuilder machineLayoutBuilder;
+    public ProgressWidgetSupplier getProgressWidgetSupplier() {
+        return progressWidgetSupplier;
+    }
 
-        public @Nullable CapabilityContentBuilder capabilityWidgetBuilder;
+    public Object getCustomRecipeTypeUI() {
+        return customRecipeTypeUI;
+    }
 
-        private final Map<IO, RecipeViewerCapabilityGridBuilder> recipeViewerLayoutGridBuilders = new EnumMap<>(
-                IO.class);
+    /**
+     * Loads the editable 7.0.2 recipe layout resource lazily. Recipe types are registered
+     * before client resources are available, so the resource lookup must not happen in
+     * the constructor.
+     */
+    public CompoundTag getCustomUI() {
+        if (customUICache != null) return customUICache;
 
-        public @Nullable RecipeViewerCapabilityLayoutBuilder recipeViewerLayoutBuilder;
-
-        private @UnknownNullability GTRecipeTypeUILayout layout;
-        private final RecipeCapability<?> cap;
-
-        private CapabilityUIInfo(RecipeCapability<?> cap) {
-            this.cap = cap;
+        ResourceManager resourceManager = null;
+        if (GTCEu.isClientSide()) {
+            resourceManager = Minecraft.getInstance().getResourceManager();
+        } else if (GTCEu.getMinecraftServer() != null) {
+            resourceManager = GTCEu.getMinecraftServer().getResourceManager();
         }
 
-        public IDrawable getOverlay(IO io, int index) {
-            return overlays.computeIfAbsent(io, $ -> new Int2ObjectOpenHashMap<>()).getOrDefault(index,
-                    IDrawable.EMPTY);
+        if (resourceManager == null) {
+            customUICache = new CompoundTag();
+            return customUICache;
         }
 
-        public String[] getMachineGrid(IO io, MetaMachine machine) {
-            if (machineLayoutGridBuilders.containsKey(io))
-                return machineLayoutGridBuilders.get(io).buildGrid(machine, layout);
-            var slots = layout.recipeType.getMaxSlots(cap, io);
-            return GTMuiWidgets.createGrid(slots, Math.min(3, slots), io.support(IO.OUT), 's');
+        try {
+            String layoutName = customRecipeTypeUI instanceof String name ? name : recipeType.id.getPath();
+            ResourceLocation resourceId = ResourceLocation.fromNamespaceAndPath(
+                    recipeType.id.getNamespace(),
+                    "ui/recipe_type/%s.rtui".formatted(layoutName));
+            var resource = resourceManager.getResource(resourceId).orElse(null);
+            if (resource == null) {
+                customUICache = new CompoundTag();
+            } else {
+                try (InputStream input = resource.open();
+                        DataInputStream data = new DataInputStream(input)) {
+                    customUICache = NbtIo.read(data, NbtAccounter.unlimitedHeap());
+                }
+            }
+        } catch (Exception ignored) {
+            customUICache = new CompoundTag();
+        }
+        if (customUICache == null) customUICache = new CompoundTag();
+        return customUICache;
+    }
+
+    public boolean hasCustomUI() {
+        return !getCustomUI().isEmpty();
+    }
+
+    public void reloadCustomUI() {
+        customUICache = null;
+    }
+
+    public IEditableUI<WidgetGroup, Void> createEditableUITemplate(boolean isSteam, boolean isHighPressure) {
+        return new IEditableUI.Normal<>(() -> {
+            if (!isSteam && hasCustomUI()) {
+                CompoundTag tag = getCustomUI();
+                try {
+                    WidgetGroup group = new WidgetGroup();
+                    IConfigurableWidget.deserializeNBT(group, tag.getCompound("root"),
+                            Resources.fromNBT(tag.getCompound("resources")), false,
+                            RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+                    group.setSelfPosition(new Position(0, 0));
+                    return group;
+                } catch (RuntimeException exception) {
+                    GTCEu.LOGGER.error("Failed to load legacy recipe UI for {}; using generated layout",
+                            recipeType.id, exception);
+                }
+            }
+            return createDefaultTemplate(isSteam, isHighPressure);
+        }, (template, ignored) -> {});
+    }
+
+    private WidgetGroup createDefaultTemplate(boolean steam, boolean highPressure) {
+        Size input = getInventoryGroupSize(IO.IN);
+        Size output = getInventoryGroupSize(IO.OUT);
+        int groupWidth = Math.max(input.width, output.width);
+        int groupHeight = Math.max(input.height, output.height);
+        WidgetGroup root = new WidgetGroup(0, 0, groupWidth * 2 + 40, groupHeight);
+        addDefaultSlots(root, false, steam, highPressure, (groupWidth - input.width) / 2, (groupHeight - input.height) / 2);
+        addDefaultSlots(root, true, steam, highPressure,
+                groupWidth + 40 + (groupWidth - output.width) / 2, (groupHeight - output.height) / 2);
+        ProgressTexture activeProgressBar = steam && steamProgressBar != null ?
+                asProgressTexture(steamProgressBar.get(highPressure), steamMoveType) : progressBar;
+        ProgressWidget progress = new ProgressWidget(ProgressWidget.JEIProgress,
+                groupWidth + 10, groupHeight / 2 - 10, 20, 20, activeProgressBar);
+        progress.setId("progress");
+        root.addWidget(progress);
+        return root;
+    }
+
+    private void addDefaultSlots(WidgetGroup root, boolean output, boolean steam, boolean highPressure, int offsetX,
+                                 int offsetY) {
+        IO io = output ? IO.OUT : IO.IN;
+        var itemCap = ItemRecipeCapability.CAP;
+        var fluidCap = FluidRecipeCapability.CAP;
+        int itemCount = output ? recipeType.getMaxOutputs(itemCap) : recipeType.getMaxInputs(itemCap);
+        int fluidCount = output ? recipeType.getMaxOutputs(fluidCap) : recipeType.getMaxInputs(fluidCap);
+        for (int i = 0; i < itemCount; i++) {
+            Position pos = getSlotPosition(io, itemCap, i);
+            SlotWidget slot = new SlotWidget();
+            slot.initTemplate();
+            slot.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
+            IGuiTexture slotBackground = steam ? GuiTextures.SLOT_STEAM.get(highPressure) : GuiTextures.SLOT;
+            IGuiTexture slotOverlay = capabilityInfo(itemCap).getOverlay(io, i);
+            if (slotOverlay != null) slotBackground = new GuiTextureGroup(slotBackground, slotOverlay);
+            slot.setBackgroundTexture(slotBackground);
+            slot.setId(itemCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
+            root.addWidget(slot);
+        }
+        for (int i = 0; i < fluidCount; i++) {
+            Position pos = getSlotPosition(io, fluidCap, i);
+            TankWidget tank = new TankWidget();
+            tank.initTemplate();
+            tank.setFillDirection(ProgressTexture.FillDirection.ALWAYS_FULL);
+            tank.setSelfPosition(new Position(offsetX + pos.x, offsetY + pos.y));
+            IGuiTexture tankBackground = GuiTextures.FLUID_SLOT;
+            IGuiTexture tankOverlay = capabilityInfo(fluidCap).getOverlay(io, i);
+            if (tankOverlay != null) tankBackground = new GuiTextureGroup(tankBackground, tankOverlay);
+            tank.setBackground(tankBackground);
+            tank.setId(fluidCap.getId().getPath() + (output ? "_out_" : "_in_") + i);
+            root.addWidget(tank);
+        }
+    }
+
+    /**
+     * Size of the legacy 7.0.2 recipe viewer layout. Each capability owns a
+     * separate three-column block, matching the machine recipe UI slot ordering.
+     */
+    public Size getRecipeViewerSize() {
+        WidgetGroup template = createEditableUITemplate(false, false).createDefault();
+        Size original = template.getSize();
+        int propertyHeight = (3 + recipeType.getDataInfos().size() + modifiers.size() * 4) * 10 + 5;
+        return new Size(Math.max(original.width, 150), original.height + propertyHeight);
+    }
+
+    public int getRecipeViewerProgressY() {
+        return createEditableUITemplate(false, false).createDefault().getSize().height / 2 - 10;
+    }
+
+    public int getOutputStartX() {
+        Size input = getInventoryGroupSize(IO.IN);
+        Size output = getInventoryGroupSize(IO.OUT);
+        return Math.max(input.width, output.width) + 40;
+    }
+
+    public int getPropertyHeightShift() {
+        return (3 + recipeType.getDataInfos().size()) * 10;
+    }
+
+    private Size getInventoryGroupSize(IO io) {
+        var slots = io == IO.IN ? recipeType.maxInputs : recipeType.maxOutputs;
+        int maxColumns = 0;
+        int totalRows = 0;
+        for (var entry : slots.object2IntEntrySet()) {
+            if (!entry.getKey().doRenderSlot) continue;
+            int count = entry.getIntValue();
+            maxColumns = Math.max(maxColumns, Math.min(count, 3));
+            totalRows += (count + 2) / 3;
+        }
+        return new Size(maxColumns * 18 + 8, totalRows * 18 + 8);
+    }
+
+    /** Position for a capability's indexed slot in the 7.0.2 three-column layout. */
+    public Position getSlotPosition(IO io, RecipeCapability<?> capability, int slotIndex) {
+        var slots = io == IO.IN ? recipeType.maxInputs : recipeType.maxOutputs;
+        int index = 0;
+        for (var entry : slots.object2IntEntrySet()) {
+            RecipeCapability<?> current = entry.getKey();
+            if (!current.doRenderSlot) continue;
+            int count = entry.getIntValue();
+            if (current == capability) {
+                int absolute = index + slotIndex;
+                return new Position((absolute % 3) * 18 + 4, (absolute / 3) * 18 + 4);
+            }
+            index += count;
+            index += (3 - (index % 3)) % 3;
+        }
+        return new Position(4, 4);
+    }
+
+    public CapabilityUIInfo capabilityInfo(RecipeCapability<?> capability) {
+        return capabilities.computeIfAbsent(capability, ignored -> new CapabilityUIInfo());
+    }
+
+    public static final class CapabilityUIInfo {
+
+        private final Map<IO, Map<Integer, IGuiTexture>> overlays = new EnumMap<>(IO.class);
+        private final Map<IO, MachineCapabilityGridBuilder> machineGridBuilders = new EnumMap<>(IO.class);
+
+        public IGuiTexture getOverlay(IO io, int index) {
+            return overlays.getOrDefault(io, Map.of()).get(index);
         }
 
-        public String[] getRecipeViewerGrid(IO io) {
-            if (recipeViewerLayoutGridBuilders.containsKey(io))
-                return recipeViewerLayoutGridBuilders.get(io).buildGrid(layout);
-            return GTMuiWidgets.createGrid(layout.recipeType.getMaxSlots(cap, io),
-                    Math.min(3, layout.recipeType.getMaxSlots(cap, io)), io.support(IO.OUT), 's');
+        public MachineCapabilityGridBuilder getMachineGridBuilder(IO io) {
+            return machineGridBuilders.get(io);
         }
     }
 
@@ -108,277 +305,103 @@ public class GTRecipeTypeUILayout {
     }
 
     @FunctionalInterface
-    public interface RecipeViewerCapabilityGridBuilder {
-
-        String[] buildGrid(GTRecipeTypeUILayout layout);
-    }
-
-    @FunctionalInterface
     public interface ProgressWidgetSupplier {
 
-        Widget<?> get(GTRecipeTypeUILayout layout, IDoubleValue<Double> value, @Nullable MetaMachine machine);
+        Widget get(GTRecipeTypeUILayout layout, DoubleSupplier progress, MetaMachine machine);
     }
 
-    @FunctionalInterface
-    public interface CustomRecipeUIBuilder {
+    public static final class Builder {
 
-        ParentWidget<?> buildMainRow(GTRecipeViewerWidget recipeWidget, GTRecipeTypeUILayout uiLayout, GTRecipe recipe);
-    }
-
-    public static class Builder {
-
-        private ProgressBarTextureSet progressBar = GTGuiTextures.PROGRESS_ARROW;
-
-        private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilityInfo = new Object2ObjectOpenHashMap<>();
         private final GTRecipeType recipeType;
-        private final List<RecipeUIModifier> recipeUIModifiers = new ObjectArrayList<>();
-        private @Nullable ProgressWidgetSupplier progressWidgetSupplier = null;
-
-        private @Nullable CustomRecipeUIBuilder customUIBuilder;
+        private ProgressTexture progressBar;
+        private SteamTexture steamProgressBar;
+        private ProgressTexture.FillDirection steamMoveType = ProgressTexture.FillDirection.LEFT_TO_RIGHT;
+        private final Map<RecipeCapability<?>, CapabilityUIInfo> capabilities = new java.util.HashMap<>();
+        private final List<RecipeUIModifier> modifiers = new ArrayList<>();
+        private ProgressWidgetSupplier progressWidgetSupplier;
+        private Object customRecipeTypeUI;
 
         public Builder(GTRecipeType recipeType) {
             this.recipeType = recipeType;
-
-            // Setup defaults
-
-            getCapInfo(ItemRecipeCapability.CAP).machineLayoutBuilder = MachineCapabilityLayoutBuilder.ITEM;
-            getCapInfo(FluidRecipeCapability.CAP).machineLayoutBuilder = MachineCapabilityLayoutBuilder.FLUID;
-
-            getCapInfo(ItemRecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.ITEM;
-            getCapInfo(FluidRecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.FLUID;
-            getCapInfo(
-                    CWURecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.COMPUTATION;
-            getCapInfo(EURecipeCapability.CAP).recipeViewerLayoutBuilder = RecipeViewerCapabilityLayoutBuilder.EU;
-
-            getCapInfo(ItemRecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.ITEM;
-            getCapInfo(FluidRecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.FLUID;
-            getCapInfo(CWURecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.COMPUTATION;
-            getCapInfo(EURecipeCapability.CAP).capabilityWidgetBuilder = CapabilityContentBuilder.EU;
         }
 
-        private CapabilityUIInfo getCapInfo(RecipeCapability<?> cap) {
-            return capabilityInfo.computeIfAbsent(cap, CapabilityUIInfo::new);
+        private CapabilityUIInfo info(RecipeCapability<?> capability) {
+            return capabilities.computeIfAbsent(capability, ignored -> new CapabilityUIInfo());
         }
 
-        /**
-         * Adds a slot overlay for a specific slot
-         *
-         * @param ioMode    The IO of the slot
-         * @param slotIndex The index of the slot.
-         * @param cap       The slot capability
-         * @param overlay   The slot overlay.
-         */
-        public Builder setSlotOverlay(IO ioMode, int slotIndex, RecipeCapability<?> cap, IDrawable overlay) {
-            getCapInfo(cap).overlays.computeIfAbsent(ioMode, $ -> new Int2ObjectOpenHashMap<>())
-                    .put(slotIndex, overlay);
+        public Builder setProgressBar(IGuiTexture texture) {
+            return setProgressBar(texture, ProgressTexture.FillDirection.LEFT_TO_RIGHT);
+        }
+
+        public Builder setProgressBar(IGuiTexture texture, ProgressTexture.FillDirection direction) {
+            this.progressBar = asProgressTexture(texture, direction);
             return this;
         }
 
-        /**
-         * Adds a slot overlay for an item slot
-         *
-         * @param ioMode    The IO of the slot
-         * @param slotIndex The index of the slot.
-         * @param overlay   The slot overlay.
-         */
-        public Builder setItemSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
-            return setSlotOverlay(ioMode, slotIndex, ItemRecipeCapability.CAP, overlay);
-        }
-
-        /**
-         * Adds a slot overlay for a fluid slot
-         *
-         * @param ioMode    The IO of the slot
-         * @param slotIndex The index of the slot.
-         * @param overlay   The slot overlay.
-         */
-        public Builder setFluidSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
-            return setSlotOverlay(ioMode, slotIndex, FluidRecipeCapability.CAP, overlay);
-        }
-
-        /**
-         * Adds a slot overlay for multiple slots.
-         *
-         * @param ioMode         The IO of the slot
-         * @param slotIndexStart The first slot to add the overlay to.
-         * @param slotIndexEnd   The last slot to add the overlay to.
-         * @param cap            The slot capability
-         * @param overlay        The slot overlay.
-         */
-        public Builder setSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd, RecipeCapability<?> cap,
-                                       IDrawable overlay) {
-            for (int i = slotIndexStart; i <= slotIndexEnd; i++) {
-                setSlotOverlay(ioMode, i, cap, overlay);
-            }
+        public Builder setSteamProgressBar(SteamTexture texture, ProgressTexture.FillDirection direction) {
+            this.steamProgressBar = texture;
+            this.steamMoveType = direction;
             return this;
         }
 
-        /**
-         * Adds a slot overlay for multiple item slots.
-         *
-         * @param ioMode         The IO of the slot
-         * @param slotIndexStart The first item slot to add the overlay to.
-         * @param slotIndexEnd   The last item slot to add the overlay to.
-         * @param overlay        The slot overlay.
-         */
-        public Builder setItemSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd, IDrawable overlay) {
-            return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, ItemRecipeCapability.CAP, overlay);
-        }
-
-        /**
-         * Adds a slot overlay for multiple fluid slots.
-         *
-         * @param ioMode         The IO of the slot
-         * @param slotIndexStart The first fluid slot to add the overlay to.
-         * @param slotIndexEnd   The last fluid slot to add the overlay to.
-         * @param overlay        The slot overlay.
-         */
-        public Builder setFluidSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd, IDrawable overlay) {
-            return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, FluidRecipeCapability.CAP, overlay);
-        }
-
-        /**
-         * Sets the progress bar texture
-         * 
-         * @param progressBar {@link ProgressBarTextureSet}, which holds progress texture info.
-         */
-        public Builder setProgressBar(ProgressBarTextureSet progressBar) {
-            this.progressBar = progressBar;
+        public Builder setProgressBarSupplier(ProgressWidgetSupplier supplier) {
+            this.progressWidgetSupplier = supplier;
             return this;
         }
 
-        /**
-         * Sets a supplier which returns a widget to be used as a progress bar
-         * 
-         * @param progressBarSupplier Progress widget supplier
-         */
-        public Builder setProgressBarSupplier(ProgressWidgetSupplier progressBarSupplier) {
-            this.progressWidgetSupplier = progressBarSupplier;
+        public Builder setSlotOverlay(IO io, int slot, RecipeCapability<?> capability, IGuiTexture texture) {
+            info(capability).overlays.computeIfAbsent(io, ignored -> new java.util.HashMap<>()).put(slot, texture);
             return this;
         }
 
-        /**
-         * For singleblock machines using this recipe type, sets a function that builds the ui for a specific capability
-         * type.
-         *
-         * @param cap     The capability type
-         * @param builder UI builder.
-         */
-        public Builder setMachineCapabilityLayoutBuilder(RecipeCapability<?> cap,
-                                                         MachineCapabilityLayoutBuilder builder) {
-            getCapInfo(cap).machineLayoutBuilder = builder;
+        public Builder setItemSlotOverlay(IO io, int slot, IGuiTexture texture) {
+            return setSlotOverlay(io, slot, com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP,
+                    texture);
+        }
+
+        public Builder setFluidSlotOverlay(IO io, int slot, IGuiTexture texture) {
+            return setSlotOverlay(io, slot, com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP,
+                    texture);
+        }
+
+        public Builder setSlotsOverlay(IO io, int first, int last, RecipeCapability<?> capability, IGuiTexture texture) {
+            for (int i = first; i <= last; i++) setSlotOverlay(io, i, capability, texture);
             return this;
         }
 
-        /**
-         * For singleblock machines using this recipe type, sets a function that builds the slot grid layout.
-         *
-         * @param cap         The capability type
-         * @param gridBuilder Function that returns a {@code String[]}, where 's' should be used to denote a slot.
-         */
-        public Builder setMachineLayoutGridBuilder(RecipeCapability<?> cap, IO io,
-                                                   MachineCapabilityGridBuilder gridBuilder) {
-            getCapInfo(cap).machineLayoutGridBuilders.put(io, gridBuilder);
+        public Builder setItemSlotsOverlay(IO io, int first, int last, IGuiTexture texture) {
+            return setSlotsOverlay(io, first, last,
+                    com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP, texture);
+        }
+
+        public Builder setFluidSlotsOverlay(IO io, int first, int last, IGuiTexture texture) {
+            return setSlotsOverlay(io, first, last,
+                    com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability.CAP, texture);
+        }
+
+        public Builder setMachineLayoutGridBuilder(RecipeCapability<?> capability, IO io,
+                                                   MachineCapabilityGridBuilder builder) {
+            info(capability).machineGridBuilders.put(io, builder);
             return this;
         }
 
-        /**
-         * Loads a recipe type UI from a file.<br>
-         * <b>Loading a recipe type UI from a file will override some other builder options.</b>
-         *
-         * @param fileName Filename
-         */
-        public Builder loadRecipeTypeUIFromFile(String fileName) {
-            throw new NotImplementedException();
+        public Builder setMachineCapabilityLayoutBuilder(RecipeCapability<?> capability, IO io,
+                                                         MachineCapabilityGridBuilder builder) {
+            return setMachineLayoutGridBuilder(capability, io, builder);
         }
 
-        /**
-         * Sets a custom function which returns a flow to be used as the recipe viewer UI.<br>
-         * <b>Using a custom UI builder will override some other builder options.</b>
-         * 
-         * @param customUIBuilder Custom UI builder
-         */
-        public Builder customRecipeTypeUI(CustomRecipeUIBuilder customUIBuilder) {
-            this.customUIBuilder = customUIBuilder;
+        public Builder addRecipeUIModifier(RecipeUIModifier modifier) {
+            modifiers.add(modifier);
             return this;
         }
 
-        /**
-         * For the recipe viewer UI, sets a function that builds the ui for a specific capability type.
-         *
-         * @param cap     The capability type
-         * @param builder UI builder.
-         */
-        public Builder setRecipeViewerLayoutCapabilityLayoutBuilder(RecipeCapability<?> cap,
-                                                                    RecipeViewerCapabilityLayoutBuilder builder) {
-            getCapInfo(cap).recipeViewerLayoutBuilder = builder;
-            return this;
-        }
-
-        /**
-         * For the recipe viewer UI, sets a function that builds the slot grid layout.
-         *
-         * @param cap         The capability type
-         * @param gridBuilder Function that returns a {@code String[]}, where 's' should be used to denote a slot.
-         */
-        public Builder setRecipeViewerLayoutGridBuilder(RecipeCapability<?> cap, IO io,
-                                                        RecipeViewerCapabilityGridBuilder gridBuilder) {
-            getCapInfo(cap).recipeViewerLayoutGridBuilders.put(io, gridBuilder);
-            return this;
-        }
-
-        /**
-         * Sets a function that builds the slot grid layout for both machine and recipe viewer UI
-         * 
-         * @param cap         The capability
-         * @param io          IO
-         * @param gridBuilder Function that returns a {@code String[]}, where 's' should be used to denote a slot.
-         */
-        public Builder setLayoutGridBuilder(RecipeCapability<?> cap, IO io,
-                                            Function<GTRecipeTypeUILayout, String[]> gridBuilder) {
-            setRecipeViewerLayoutGridBuilder(cap, io, gridBuilder::apply);
-            setMachineLayoutGridBuilder(cap, io, (m, l) -> gridBuilder.apply(l));
-            return this;
-        }
-
-        /**
-         * Adds a {@link RecipeUIModifier}, which modifies the recipe viewer UI after creation. Useful for adding extra
-         * information to recipe viewer recipes.
-         * 
-         * @param recipeUIModifier Recipe UI modifier.
-         * @see RecipeUIModifier
-         */
-        public Builder addRecipeUIModifier(RecipeUIModifier recipeUIModifier) {
-            recipeUIModifiers.add(recipeUIModifier);
-            return this;
-        }
-
-        /**
-         * Defines a function used to map recipe contents to their slots.<br>
-         * This should only be used for custom capabilities.
-         * 
-         * @param cap            Recipe capability
-         * @param contentBuilder Capability content builder
-         */
-        public Builder setCapabilityContentBuilder(RecipeCapability<?> cap, CapabilityContentBuilder contentBuilder) {
-            getCapInfo(cap).capabilityWidgetBuilder = contentBuilder;
+        public Builder customRecipeTypeUI(Object ui) {
+            customRecipeTypeUI = ui;
             return this;
         }
 
         public GTRecipeTypeUILayout build() {
-            var progressWidgetSupplier = this.progressWidgetSupplier;
-            if (progressWidgetSupplier == null) {
-                progressWidgetSupplier = (l, v, m) -> new ProgressWidget()
-                        .value(v)
-                        .name("progressBar")
-                        .texture(progressBar.get(m), progressBar.fillDirection())
-                        .size(progressBar.progressSize());
-            }
-
-            var layout = new GTRecipeTypeUILayout(recipeType, capabilityInfo, recipeUIModifiers, progressWidgetSupplier,
-                    customUIBuilder);
-            layout.progressBar = progressBar;
-            return layout;
+            return new GTRecipeTypeUILayout(this);
         }
     }
 }

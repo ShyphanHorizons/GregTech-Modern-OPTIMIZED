@@ -4,8 +4,9 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
@@ -17,7 +18,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
 import com.gregtechceu.gtceu.common.item.behavior.TurbineRotorBehaviour;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -29,14 +29,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,7 +38,7 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class RotorHolderPartMachine extends TieredPartMachine implements IMuiMachine {
+public class RotorHolderPartMachine extends TieredPartMachine implements IFancyUIMachine {
 
     public static final int SPEED_INCREMENT = 1;
     public static final int SPEED_DECREMENT = 3;
@@ -241,22 +233,16 @@ public class RotorHolderPartMachine extends TieredPartMachine implements IMuiMac
     // ********** GUI ***********//
     //////////////////////////////////////
 
-    // TODO MUI: Might need EIO widget? Not sure
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var slot = new ItemSlot()
-                .slot(new ModularSlot(inventory.storage, 0).slotGroup(new SlotGroup("rotor", 1)))
-                .background(GTGuiTextures.SLOT, GTGuiTextures.TURBINE_OVERLAY).center();
-
-        var rotorSync = new IntSyncValue(this::getRotorSpeed);
-        rotorSync.setChangeListener(() -> {
-            boolean canEdit = rotorSync.getIntValue() == 0;
-            slot.getSlot().accessibility(canEdit, canEdit);
-        });
-        syncManager.syncValue("rotor_speed", rotorSync);
-
-        mainWidget.child(slot);
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 42, 42);
+        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(4, 4, 34, 34);
+        container.addWidget(new com.gregtechceu.gtceu.api.gui.widget.BlockableSlotWidget(inventory.storage, 0, 4, 4)
+                .setIsBlocked(() -> rotorSpeed != 0)
+                .setBackground(GuiTextures.SLOT, GuiTextures.TURBINE_OVERLAY));
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
     }
 
     //////////////////////////////////////

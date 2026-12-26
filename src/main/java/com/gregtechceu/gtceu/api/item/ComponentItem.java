@@ -1,11 +1,9 @@
 package com.gregtechceu.gtceu.api.item;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.capability.ElectricItem;
 import com.gregtechceu.gtceu.api.item.component.*;
-import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -32,10 +30,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.neoforged.neoforge.common.ItemAbility;
 
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
+import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +43,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class ComponentItem extends Item implements IComponentItem, IItemUIHolder {
+public class ComponentItem extends Item implements IComponentItem, HeldItemUIFactory.IHeldItemUIHolder {
 
     @Getter
     protected List<IItemComponent> components;
@@ -395,21 +391,18 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
     }
 
     @Override
-    public @Nullable ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager,
-                                             UISettings settings) {
+    public @Nullable ModularUI createUI(Player entityPlayer, HeldItemUIFactory.HeldItemHolder holder) {
         for (IItemComponent component : getComponents()) {
-            if (component instanceof IItemUIHolder uiHolder) {
-                return uiHolder.buildUI(data, syncManager, settings);
+            if (component instanceof IItemUIFactory uiFactory) {
+                return uiFactory.createUI(holder, entityPlayer);
             }
         }
-        GTCEu.LOGGER.error("Tried to get UI of {} item when it does not have one!", data.getUsedItemStack());
         return null;
     }
 
-    @Override
     public boolean shouldOpenUI() {
         for (IItemComponent component : getComponents()) {
-            if (component instanceof IItemUIHolder holder) return holder.shouldOpenUI();
+            if (component instanceof IItemUIFactory) return true;
         }
         return false;
     }

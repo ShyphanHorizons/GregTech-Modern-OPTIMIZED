@@ -29,6 +29,10 @@ public class CategoryIcon {
         this.texture = Either.right(stack);
     }
 
+    public Either<ResourceLocation, ItemStack> getTexture() {
+        return texture;
+    }
+
     public Object get() {
         if (wrappedValue != null) return wrappedValue;
         if (GTCEu.Mods.isEMILoaded()) {
