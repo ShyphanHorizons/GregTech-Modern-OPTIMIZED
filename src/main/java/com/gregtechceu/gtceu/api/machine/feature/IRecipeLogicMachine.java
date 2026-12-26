@@ -22,7 +22,7 @@ import java.util.Set;
 /**
  * A machine can handle recipes.
  */
-public interface IRecipeLogicMachine extends IRecipeCapabilityHolder, IMachineFeature, IWorkable, IVoidable {
+public interface IRecipeLogicMachine extends IRecipeCapabilityHolder, IUIMachine, IWorkable, IVoidable {
 
     Set<MachineDefinition> MACHINES_LOGGING_FAILURES = new HashSet<>();
 
