@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.ores.OreGenerator;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.OrePlacer;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.network.packets.SPacketStartProspectionShare;
+import com.gregtechceu.gtceu.integration.kjs.GTRecipeJsonExportCommand;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -66,6 +67,9 @@ public class GTCommands {
     // spotless:off
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(literal("gtceu")
+                .then(literal("export")
+                        .requires(ctx -> ctx.hasPermission(LEVEL_ADMINS))
+                        .executes(ctx -> GTRecipeJsonExportCommand.export(ctx.getSource())))
                 .then(literal("place_vein")
                         .requires(ctx -> ctx.hasPermission(LEVEL_ADMINS))
                         .then(argument("vein", ResourceKeyArgument.key(GTRegistries.Keys.ORE_VEIN))
