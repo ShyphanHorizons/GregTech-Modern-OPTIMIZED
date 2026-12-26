@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.machine.feature;
 
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.gregtechceu.gtceu.api.gui.fancy.*;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.fancyconfigurator.CombinedDirectionalFancyConfigurator;
@@ -56,6 +57,12 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
      * Create the core widget of this machine.
      */
     default Widget createUIWidget() {
+        // Recipe-capable machines without a custom editable UI use the shared
+        // recipe layout. Machine classes with a specialized createUIWidget()
+        // (for example multiblock controllers) retain their own implementation.
+        if (this instanceof IRecipeLogicMachine recipeMachine) {
+            return RecipeMachineUIBuilder.createWidget(recipeMachine);
+        }
         var group = new WidgetGroup(0, 0, 100, 100);
         if (isRemote()) {
             group.addWidget(new ImageWidget((100 - 48) / 2, 60, 48, 16, GuiTextures.SCENE));
