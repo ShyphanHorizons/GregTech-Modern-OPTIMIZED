@@ -55,7 +55,7 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
         @Override
         public List<EmiStack> getOutputs() {
-            return IntStream.rangeClosed(1, CIRCUIT_COUNT).mapToObj(IntCircuitBehaviour::stack).map(EmiStack::of).toList();
+            return IntStream.rangeClosed(0, CIRCUIT_COUNT).mapToObj(IntCircuitBehaviour::stack).map(EmiStack::of).toList();
         }
 
         @Override
