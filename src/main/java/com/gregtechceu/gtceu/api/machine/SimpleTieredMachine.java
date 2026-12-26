@@ -1,8 +1,12 @@
 package com.gregtechceu.gtceu.api.machine;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
@@ -10,12 +14,14 @@ import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+
 import java.util.*;
 
 /**
  * All simple single machines are implemented here.
  */
-public class SimpleTieredMachine extends WorkableTieredMachine {
+public class SimpleTieredMachine extends WorkableTieredMachine implements IFancyUIMachine {
 
     public SimpleTieredMachine(BlockEntityCreationInfo info, int tier, RecipeLogic recipeLogic,
                                Int2IntFunction tankScalingFunction) {
@@ -32,6 +38,20 @@ public class SimpleTieredMachine extends WorkableTieredMachine {
 
     public SimpleTieredMachine(BlockEntityCreationInfo info, int tier) {
         this(info, tier, GTMachineUtils.defaultTankSizeFunction);
+    }
+
+    @Override
+    public Widget createMainPage(FancyMachineUIWidget widget) {
+        var editableUI = self().getDefinition().getEditableUI();
+        if (editableUI == null || editableUI.getUiPath().equals(GTCEu.id("general_machine"))) {
+            return createUIWidget();
+        }
+        return IFancyUIMachine.super.createMainPage(widget);
+    }
+
+    @Override
+    public Widget createUIWidget() {
+        return RecipeMachineUIBuilder.createWidget(this);
     }
 
     @Override
