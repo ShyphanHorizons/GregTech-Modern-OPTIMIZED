@@ -2,11 +2,11 @@ package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +27,6 @@ import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,9 +38,11 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 /**
  * LDLib 1.x port of the 7.0.2 multiblock pattern preview.
  *
- * <p>The preview is generated from the active multiblock pattern and its
+ * <p>
+ * The preview is generated from the active multiblock pattern and its
  * structure helper. It keeps the original scene, layer selector, horizontal
- * required-block list, and predicate candidate inspection workflow.</p>
+ * required-block list, and predicate candidate inspection workflow.
+ * </p>
  */
 public class PatternPreviewWidget extends WidgetGroup {
 
