@@ -105,7 +105,6 @@ public class GTRecipePreviewWidget extends WidgetGroup {
             bindFluidSlots(recipeGroup, "fluid_out_", all(recipe.getOutputContents(FluidRecipeCapability.CAP),
                     recipe.getTickOutputContents(FluidRecipeCapability.CAP)));
         }
-        addWidget(itemOverlayLayer);
 
         int infoY = recipeGroup.getSize().height + 5;
         if (!recipe.data.getBoolean("hide_duration")) {
@@ -153,6 +152,9 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                             "Left click: higher tier; right click: lower tier; middle click: reset. Shift: perfect overclock.")));
             addWidget(tierLabel);
         }
+        // Must be the final child layer: recipe modifiers and layout image widgets
+        // are allowed to draw over the template, never over ingredient icons.
+        addWidget(itemOverlayLayer);
     }
 
     private void changeTier(int button, boolean shiftClick) {
@@ -249,36 +251,36 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setXEIChance(chance);
             if (slot instanceof SlotWidget gtSlot) {
-                // Pass the SizedIngredient alternatives as the flat ItemStack list expected by JEI.
+                // Keep the original widget registered for JEI's ingredient hit-testing.
                 gtSlot.setRecipeViewerIngredients(java.util.Arrays.asList(stacks));
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
-            } else if (stacks.length > 0) {
-                // Legacy .rtui files deserialize vanilla LDLib SlotWidgets. Those slots
-                // can expose JEI ingredients but do not participate in GTCEu's recipe
-                // viewer rendering/tooltip bridge. Put a real GTCEu slot directly above
-                // each such slot so the item is visibly drawn by LDLib's normal slot
-                // renderer, while retaining the original slot as the layout hit target.
-                ItemStackHandler visibleHandler = new ItemStackHandler(1) {
-                    @Override
-                    public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
-                        if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
-                        int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
-                        return stacks[cycleIndex].copy();
-                    }
-                };
-                Position position = widget.getPosition();
-                SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0,
-                        groupOffsetX + position.x, position.y, false, false)
-                        .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
-                        .setCanTakeItems(false)
-                        .setCanPutItems(false)
-                        .setDrawHoverTips(true)
-                        .setXEIChance(chance)
-                        .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
-                        .setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
-                visibleSlot.setId("gtce_forced_item_" + idPrefix + index);
-                overlayLayer.addWidget(visibleSlot);
             }
+
+            // Always draw the actual ingredient through a GTCEu slot in a root-level
+            // overlay. The .rtui template can contain image widgets above its slots,
+            // and even GTCEu slot subclasses inside that template can consequently be
+            // hidden. This independent slot is appended after the complete template
+            // and all recipe modifiers, while the original slot remains the hit target.
+            ItemStackHandler visibleHandler = new ItemStackHandler(1) {
+                @Override
+                public net.minecraft.world.item.ItemStack getStackInSlot(int slotIndex) {
+                    if (slotIndex != 0 || stacks.length == 0) return net.minecraft.world.item.ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % stacks.length);
+                    return stacks[cycleIndex].copy();
+                }
+            };
+            Position position = widget.getPosition();
+            SlotWidget visibleSlot = new SlotWidget(visibleHandler, 0,
+                    groupOffsetX + position.x, position.y, false, false)
+                    .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
+                    .setCanTakeItems(false)
+                    .setCanPutItems(false)
+                    .setDrawHoverTips(true)
+                    .setXEIChance(chance)
+                    .setRecipeViewerIngredients(java.util.Arrays.asList(stacks))
+                    .setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
+            visibleSlot.setId("gtce_visible_item_" + idPrefix + index);
+            overlayLayer.addWidget(visibleSlot);
         }
     }
 
