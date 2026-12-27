@@ -103,6 +103,11 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
         return false;
     }
 
+    @Override
+    public void addedToController(MultiblockControllerMachine controller) {
+        super.addedToController(controller, this.substructureName);
+    }
+
     //////////////////////////////////////
     // ****** Initialization ******//
     //////////////////////////////////////
