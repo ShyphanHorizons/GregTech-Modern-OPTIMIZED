@@ -178,6 +178,10 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                             "Left click: higher tier; right click: lower tier; middle click: reset. Shift: perfect overclock.")));
             addWidget(tierLabel);
         }
+        // Recipe modifiers may extend the information panel; keep both layers
+        // sized to the final content while preserving the overlay as the last draw layer.
+        backgroundLayer.setSize(getSize());
+        itemOverlayLayer.setSize(getSize());
         // Must be the final child layer: recipe modifiers and layout image widgets
         // are allowed to draw over the template, never over ingredient icons.
         addWidget(itemOverlayLayer);
