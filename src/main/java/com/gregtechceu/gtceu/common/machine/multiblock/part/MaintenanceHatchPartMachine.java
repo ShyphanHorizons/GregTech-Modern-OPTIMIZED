@@ -41,7 +41,6 @@ import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
@@ -442,11 +441,9 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                             if (componentData.equals("sub")) {
                                 durationMultiplier = Mth.clamp(durationMultiplier - DURATION_ACTION_AMOUNT,
                                         MIN_DURATION_MULTIPLIER, MAX_DURATION_MULTIPLIER);
-                                syncDataHolder.markClientSyncFieldDirty("durationMultiplier");
                             } else if (componentData.equals("add")) {
                                 durationMultiplier = Mth.clamp(durationMultiplier + DURATION_ACTION_AMOUNT,
                                         MIN_DURATION_MULTIPLIER, MAX_DURATION_MULTIPLIER);
-                                syncDataHolder.markClientSyncFieldDirty("durationMultiplier");
                             }
                         }
                     })));
