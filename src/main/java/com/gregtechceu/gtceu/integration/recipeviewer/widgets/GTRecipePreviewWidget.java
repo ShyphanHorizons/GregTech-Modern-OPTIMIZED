@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -110,6 +111,28 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         }
 
         int infoY = recipeGroup.getSize().height + 5;
+        if (recipe.recipeType.isHasResearchSlot()) {
+            List<ItemStack> researchItems = getResearchItems(recipe);
+            SlotWidget researchSlot = new SlotWidget(new ItemStackHandler(1) {
+                @Override
+                public ItemStack getStackInSlot(int slotIndex) {
+                    if (slotIndex != 0 || researchItems.isEmpty()) return ItemStack.EMPTY;
+                    int cycleIndex = (int) ((System.currentTimeMillis() / 1200L) % researchItems.size());
+                    return researchItems.get(cycleIndex).copy();
+                }
+            }, 0, 4, infoY, false, false)
+                    .setBackgroundTexture(GuiTextures.SLOT)
+                    .setIngredientIO(IngredientIO.RENDER_ONLY)
+                    .setCanTakeItems(false)
+                    .setCanPutItems(false)
+                    .setDrawHoverTips(true)
+                    .setRecipeViewerIngredients(researchItems);
+            researchSlot.setId("gtce_visible_research");
+            itemOverlayLayer.addWidget(new LabelWidget(26, infoY + 4,
+                    Component.translatable("recipe_condition.gtceu.research")));
+            itemOverlayLayer.addWidget(researchSlot);
+            infoY += 22;
+        }
         if (!recipe.data.getBoolean("hide_duration")) {
             durationLabel = new LabelWidget(4, infoY, Component.empty());
             addWidget(durationLabel);
@@ -217,6 +240,19 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         if (tierLabel != null) {
             tierLabel.setComponent(Component.literal(GTValues.VNF[tier]));
         }
+    }
+
+    private static List<ItemStack> getResearchItems(GTRecipe recipe) {
+        List<ItemStack> items = new ArrayList<>();
+        for (var condition : recipe.conditions) {
+            if (condition instanceof ResearchCondition researchCondition) {
+                for (var entry : researchCondition.data) {
+                    ItemStack dataItem = entry.dataItem();
+                    if (!dataItem.isEmpty()) items.add(dataItem.copy());
+                }
+            }
+        }
+        return List.copyOf(items);
     }
 
     private static List<Content> all(List<Content> normal, List<Content> tick) {
