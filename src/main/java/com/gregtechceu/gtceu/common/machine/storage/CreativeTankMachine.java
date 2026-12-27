@@ -122,13 +122,13 @@ public class CreativeTankMachine extends QuantumTankMachine {
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
                 7, 45, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
-                9, 47, 152, 10, () -> String.valueOf(mBPerCycle), this::setmBPerCycle)
+                9, 47, 152, 10, () -> String.valueOf(mBPerCycle), text -> setmBPerCycle(text.isEmpty() ? 1 : Integer.parseInt(text)))
                 .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 28, "gtceu.creative.tank.mbpc"));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
                 7, 82, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
-                9, 84, 152, 10, () -> String.valueOf(ticksPerCycle), this::setTicksPerCycle)
+                9, 84, 152, 10, () -> String.valueOf(ticksPerCycle), text -> setTicksPerCycle(text.isEmpty() ? 1 : Integer.parseInt(text)))
                 .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 65, "gtceu.creative.tank.tpc"));
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SwitchWidget(
