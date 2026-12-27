@@ -18,7 +18,7 @@ public abstract class TieredItemModule extends ItemModule implements ITieredItem
     @Getter
     private final int tier;
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     private @Nullable Holder<ItemModule>[] otherTierModules;
 
     private final ResourceLocation baseLocation;
