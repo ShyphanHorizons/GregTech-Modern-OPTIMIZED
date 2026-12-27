@@ -185,6 +185,12 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         return this;
     }
 
+    /** Returns defensive copies of all alternatives for native JEI slot registration. */
+    public List<ItemStack> getRecipeViewerIngredients() {
+        if (recipeViewerIngredients == null) return Collections.emptyList();
+        return recipeViewerIngredients.stream().map(ItemStack::copy).toList();
+    }
+
     private Object convertIngredient(ItemStack itemStack) {
         if (recipeViewerIngredients != null && GTCEu.Mods.isJEILoaded() && !itemStack.isEmpty()) {
             return JEICallWrapper.getJEIStackClickable(itemStack, getPosition(), getSize());
