@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
@@ -18,7 +19,13 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.fancy.FancyMachineUIWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
@@ -34,7 +41,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
-                                               implements IFancyUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
+                                               implements IFancyUIMachine, IDisplayUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
 
     // runtime
     protected @Nullable EnergyContainerList energyContainer;
@@ -86,18 +93,39 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     //////////////////////////////////////
 
     @Override
+    public void addDisplayText(List<Component> textList) {
+        var logic = getRecipeLogic();
+        textList.add(Component.literal(isFormed() ? "Structure formed" : "Structure incomplete"));
+        textList.add(Component.literal("Working: " + (logic.isWorkingEnabled() ? "Enabled" : "Disabled")));
+        textList.add(Component.literal("Status: " + logic.getStatus().getSerializedName()));
+        textList.add(Component.literal("Energy tier: " + getTier() + " (" + getMaxVoltage() + " EU/t)"));
+        textList.add(Component.literal("Progress: " + getProgress() + "/" + getMaxProgress()));
+        GTRecipe lastRecipe = logic.getLastRecipe();
+        if (lastRecipe != null) {
+            textList.add(Component.literal("Recipe: " + lastRecipe.recipeType.registryName));
+        }
+        getDefinition().getAdditionalDisplay().accept(this, textList);
+        IDisplayUIMachine.super.addDisplayText(textList);
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return new ModularUI(198, 208, this, player).widget(new FancyMachineUIWidget(this, 198, 208));
+    }
+
+    @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
-        group.addWidget(super.createUIWidget());
-        RecipeMachineUIBuilder.addMultiblockIO(group, this);
-        group.addWidget(new LabelWidget(104, 4, () -> "Structure: " + (isFormed() ? "Formed" : "Incomplete")));
-        group.addWidget(new LabelWidget(104, 18, () -> "Recipe: " + getRecipeLogic().getStatus().name()));
-        group.addWidget(new LabelWidget(104, 32,
-                () -> "Progress: " + getProgress() + "/" + getMaxProgress()));
-        group.addWidget(new LabelWidget(104, 46, () -> "Energy tier: " + getTier()));
-        group.addWidget(new LabelWidget(104, 60, () -> "Maximum EU/t: " + getMaxVoltage()));
+        WidgetGroup group = new WidgetGroup(0, 0, 190, 125);
+        group.addWidget(new DraggableScrollableWidgetGroup(4, 4, 182, 117).setBackground(getScreenTexture())
+                .addWidget(new LabelWidget(4, 5, self().getBlockState().getBlock().getDescriptionId()))
+                .addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
+                        .textSupplier(this.getLevel().isClientSide ? null : this::addDisplayText)
+                        .setMaxWidthLimit(200)
+                        .clickHandler(this::handleDisplayClick)));
+        group.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
         return group;
     }
+
 
     //////////////////////////////////////
     // ******** OVERCLOCK *********//
