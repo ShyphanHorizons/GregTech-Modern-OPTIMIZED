@@ -223,10 +223,12 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
             }
             return ingredients;
         }
-        if (slotReference == null || slotReference.getItem().isEmpty()) return Collections.emptyList();
+        // Recipe preview handlers can be attached before LDLib creates its Slot reference.
+        // Resolve the ingredient from the handler directly so JEI/EMI still receive it.
         var handler = getHandler();
         if (handler == null) return Collections.emptyList();
         ItemStack realStack = getRealStack(handler.getItem());
+        if (realStack.isEmpty()) return Collections.emptyList();
         return List.of(convertIngredient(realStack));
     }
 
