@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 public class ItemLang {
 
     public static void init(GTLangProvider provider) {
+        generateRealItemNames(provider);
         initItemTooltips(provider);
         generateBehaviorKeys(provider);
     }
@@ -206,4 +207,48 @@ public class ItemLang {
         provider.add("tooltip.gtceu.spoilage.spoils_into", "Spoils into: %s");
         provider.add("tooltip.gtceu.spoilage.creation_tick", "Created on overworld tick %s");
     }
+    private static void generateRealItemNames(GTLangProvider provider) {
+        provider.add("item.gtceu.activity_detector_cover", "Activity Detector");
+        provider.add("item.gtceu.advanced_activity_detector_cover", "Advanced Activity Detector");
+        provider.add("item.gtceu.advanced_energy_detector_cover", "Advanced Energy Detector");
+        provider.add("item.gtceu.advanced_fluid_detector_cover", "Advanced Fluid Detector");
+        provider.add("item.gtceu.advanced_item_detector_cover", "Advanced Item Detector");
+        provider.add("item.gtceu.chipped_glass_gem", "Chipped Glass Crystal");
+        provider.add("item.gtceu.chipped_sugar_gem", "Small Sugar Cubes");
+        provider.add("item.gtceu.computer_monitor_cover", "Computer Monitor");
+        provider.add("item.gtceu.ender_fluid_link_cover", "Ender Fluid Link");
+        provider.add("item.gtceu.ender_item_link_cover", "Ender Item Link");
+        provider.add("item.gtceu.ender_redstone_link_cover", "Ender Redstone Link");
+        provider.add("item.gtceu.energy_detector_cover", "Energy Detector");
+        provider.add("item.gtceu.ev_solar_panel", "Extreme Voltage Solar Panel");
+        provider.add("item.gtceu.exquisite_glass_gem", "Exquisite Glass Crystal");
+        provider.add("item.gtceu.flawed_glass_gem", "Flawed Glass Crystal");
+        provider.add("item.gtceu.flawed_sugar_gem", "Tiny Sugar Cube");
+        provider.add("item.gtceu.flawless_glass_gem", "Flawless Glass Crystal");
+        provider.add("item.gtceu.fluid_detector_cover", "Fluid Detector");
+        provider.add("item.gtceu.glass_gem", "Glass Crystal");
+        provider.add("item.gtceu.hv_solar_panel", "High Voltage Solar Panel");
+        provider.add("item.gtceu.item_detector_cover", "Item Detector");
+        provider.add("item.gtceu.iv_solar_panel", "Insane Voltage Solar Panel");
+        provider.add("item.gtceu.lapotron_crystal", "Lapotron Crystal");
+        provider.add("item.gtceu.luv_solar_panel", "Ludicrous Voltage Solar Panel");
+        provider.add("item.gtceu.lv_solar_panel", "Low Voltage Solar Panel");
+        provider.add("item.gtceu.machine_controller_cover", "Machine Controller");
+        provider.add("item.gtceu.maintenance_detector_cover", "Maintenance Detector");
+        provider.add("item.gtceu.mv_solar_panel", "Medium Voltage Solar Panel");
+        provider.add("item.gtceu.platinum_sludge_residue_dust", "Platinum Sludge Residue");
+        provider.add("item.gtceu.shutter_module_cover", "Shutter Module");
+        provider.add("item.gtceu.small_fullers_earth_dust", "Small Pile of Fullers Earth");
+        provider.add("item.gtceu.small_platinum_group_sludge_dust", "Small Clump of Platinum Group Sludge");
+        provider.add("item.gtceu.small_platinum_sludge_residue_dust", "Small Pile of Platinum Sludge Residue");
+        provider.add("item.gtceu.solar_panel", "Solar Panel");
+        provider.add("item.gtceu.tiny_fullers_earth_dust", "Tiny Pile of Fullers Earth");
+        provider.add("item.gtceu.tiny_platinum_group_sludge_dust", "Tiny Clump of Platinum Group Sludge");
+        provider.add("item.gtceu.tiny_platinum_sludge_residue_dust", "Tiny Pile of Platinum Sludge Residue");
+        provider.add("item.gtceu.ulv_solar_panel", "Ultra Low Voltage Solar Panel");
+        provider.add("item.gtceu.uv_solar_panel", "Ultimate Voltage Solar Panel");
+        provider.add("item.gtceu.wireless_transmitter_cover", "Wireless Transmitter");
+        provider.add("item.gtceu.zpm_solar_panel", "Zero Point Module Solar Panel");
+    }
+
 }
