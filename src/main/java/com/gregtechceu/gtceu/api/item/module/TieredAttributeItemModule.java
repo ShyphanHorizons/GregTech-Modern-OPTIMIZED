@@ -20,7 +20,7 @@ public abstract class TieredAttributeItemModule extends AttributeItemModule impl
     @Getter
     private final int tier;
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     private @Nullable Holder<ItemModule>[] otherTierModules;
 
     private final ResourceLocation baseLocation;
