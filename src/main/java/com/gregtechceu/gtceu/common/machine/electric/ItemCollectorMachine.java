@@ -258,7 +258,8 @@ public class ItemCollectorMachine extends TieredEnergyMachine
     public Widget createUIWidget() {
         int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(output.getSize()))));
         int rows = (output.getSize() + columns - 1) / columns;
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
+        int width = Math.max(176, 30 + columns * 18);
+        WidgetGroup group = new WidgetGroup(0, 0, width, 76 + rows * 18);
         var battery = getTraitHolder().getTrait(BatterySlotTrait.class);
         if (battery != null) {
             group.addWidget(new SlotWidget(battery.getStorage(), 0, 4, 2)
