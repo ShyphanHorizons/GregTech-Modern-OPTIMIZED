@@ -67,7 +67,6 @@ public class CreativeChestMachine extends QuantumChestMachine {
     }
 
     @Override
-    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 131);
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.PhantomSlotWidget(cache, 0, 36, 6)
