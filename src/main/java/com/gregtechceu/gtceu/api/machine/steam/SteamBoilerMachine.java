@@ -354,4 +354,39 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
         }
         return new ArrayList<>();
     }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+            net.minecraft.world.entity.player.Player player) {
+        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(176, 166, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_STEAM.get(isHighPressure))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        6, 6, getBlockState().getBlock().getDescriptionId()))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.ProgressWidget(
+                        this::getTemperaturePercent, 96, 26, 10, 54)
+                        .setProgressTexture(
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure),
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_HEAT)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setDynamicHoverTips(pct -> net.minecraft.network.chat.Component.translatable(
+                                "gtceu.multiblock.large_boiler.temperature",
+                                currentTemperature + 274, getMaxTemperature() + 274).getString()))
+                .widget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                        waterTank, 0, 83, 26, 10, 54, false, true)
+                        .setShowAmount(false)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure)))
+                .widget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                        steamTank, 0, 70, 26, 10, 54, true, false)
+                        .setShowAmount(false)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure)))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                        43, 44, 18, 18, com.gregtechceu.gtceu.api.gui.GuiTextures.CANISTER_OVERLAY_STEAM.get(isHighPressure)))
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
+                        7, 84, true));
+    }
+
+
 }
