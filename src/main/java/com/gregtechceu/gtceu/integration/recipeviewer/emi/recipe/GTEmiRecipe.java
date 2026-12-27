@@ -78,7 +78,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
                     .map(stack -> EmiStack.of(stack).setChance(chance(content))).toList();
             Position fallback = offset(layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i), recipeOffset);
             Position pos = slotPosition(recipeWidget, "item_in_" + i, fallback);
-            widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
+            widgets.addSlot(EmiIngredient.of(alternatives), pos.x - 2, pos.y + 2).drawBack(false);
         }
         for (int i = 0; i < fluidInputs.size(); i++) {
             Content content = fluidInputs.get(i);
