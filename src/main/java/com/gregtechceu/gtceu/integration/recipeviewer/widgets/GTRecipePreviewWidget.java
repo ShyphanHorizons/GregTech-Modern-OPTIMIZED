@@ -111,7 +111,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         }
 
         int infoY = recipeGroup.getSize().height + 5;
-        if (recipe.recipeType.isHasResearchSlot()) {
+        if (recipe.recipeType.hasResearchSlot()) {
             List<ItemStack> researchItems = getResearchItems(recipe);
             SlotWidget researchSlot = new SlotWidget(new ItemStackHandler(1) {
                 @Override
