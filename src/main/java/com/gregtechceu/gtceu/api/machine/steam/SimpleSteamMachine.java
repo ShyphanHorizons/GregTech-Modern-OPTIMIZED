@@ -220,13 +220,15 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
                 com.gregtechceu.gtceu.api.gui.GuiTextures.INDICATOR_NO_STEAM.get(isHighPressure))
                 .setPredicate(recipeLogic::isWaiting));
 
-        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(width, 166, this, player)
+        int inventoryY = Math.max(84, recipeGroup.getSize().height + 8);
+        int uiHeight = Math.max(166, inventoryY + 82);
+        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(width, uiHeight, this, player)
                 .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_STEAM.get(isHighPressure))
                 .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
                         5, 5, getBlockState().getBlock().getDescriptionId()))
                 .widget(recipeGroup)
                 .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
                         player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
-                        (width - 162) / 2, 84, true));
+                        (width - 162) / 2, inventoryY, true));
     }
 }
