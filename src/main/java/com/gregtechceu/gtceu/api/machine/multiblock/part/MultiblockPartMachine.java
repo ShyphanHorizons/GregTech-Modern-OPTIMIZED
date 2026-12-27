@@ -63,8 +63,25 @@ public class MultiblockPartMachine extends MetaMachine {
     @UnmodifiableView
     public SortedSet<MultiblockControllerMachine> getControllers() {
         synchronized (controllers) {
-            // Necessary to rebuild the set of controllers on client-side
-            if (controllers.size() != controllerPositions.size()) {
+            // Controller positions can arrive before their controller block entities during
+            // world/chunk loading. A size-only check leaves the client permanently without
+            // the controller when both sync fields arrive in that order. Compare the actual
+            // resolved positions and retry while any controller is not loaded yet.
+            boolean needsRefresh = controllers.size() != controllerPositions.size();
+            if (!needsRefresh) {
+                Set<BlockPos> resolvedPositions = new HashSet<>();
+                for (MultiblockControllerMachine controller : controllers) {
+                    if (controller == null || controller.isRemoved()) {
+                        needsRefresh = true;
+                        break;
+                    }
+                    resolvedPositions.add(controller.getBlockPos());
+                }
+                if (!needsRefresh && !resolvedPositions.containsAll(controllerPositions)) {
+                    needsRefresh = true;
+                }
+            }
+            if (needsRefresh) {
                 onControllersUpdated();
             }
             return Collections.unmodifiableSortedSet(new ReferenceLinkedOpenHashSet<>(controllers));
