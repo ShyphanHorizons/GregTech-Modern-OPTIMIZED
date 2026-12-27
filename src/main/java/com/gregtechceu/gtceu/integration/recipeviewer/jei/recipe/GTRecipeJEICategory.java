@@ -7,13 +7,12 @@ import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWidget;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
-import com.lowdragmc.lowdraglib.gui.ingredient.IRecipeIngredientSlot;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.RecipeTypes;
@@ -21,7 +20,6 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -73,29 +71,32 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
-        // LDLib's automatic category mapper uses the flattened widget index as the
-        // JEI X coordinate (and -1 as Y). That is not the widget's screen position,
-        // so slots drift to the left edge instead of following the .rtui layout.
-        // Register each populated ingredient at its actual root-relative widget bounds.
+        // Use JEI's native item slots, like the vanilla crafting category. The
+        // preview widget still owns the .rtui background and all non-item rendering;
+        // JEI draws these ingredient icons after the category background, above any
+        // image/overlay widgets in the LDLib tree.
         GTRecipePreviewWidget preview = new GTRecipePreviewWidget(recipe);
         for (Widget widget : preview.getContainedWidgets(false)) {
-            if (!(widget instanceof IRecipeIngredientSlot ingredientSlot)) continue;
+            if (!(widget instanceof SlotWidget slot)) continue;
 
-            IngredientIO io = ingredientSlot.getIngredientIo();
-            RecipeIngredientRole role = switch (io) {
-                case INPUT -> RecipeIngredientRole.INPUT;
-                case OUTPUT -> RecipeIngredientRole.OUTPUT;
-                case CATALYST -> RecipeIngredientRole.CATALYST;
-                case RENDER_ONLY -> null;
-            };
-            if (role == null) continue;
+            String id = slot.getId();
+            if (id == null) continue;
+            RecipeIngredientRole role;
+            if (id.startsWith("gtce_visible_item_item_in_")) {
+                role = RecipeIngredientRole.INPUT;
+            } else if (id.startsWith("gtce_visible_item_item_out_")) {
+                role = RecipeIngredientRole.OUTPUT;
+            } else {
+                continue;
+            }
 
-            Object ingredient = ingredientSlot.getJEIIngredient();
-            if (ingredient == null) continue;
-
-            var position = widget.getPosition();
-            builder.addSlot(role, position.x, position.y)
-                    .addIngredientsUnsafe(List.of(ingredient));
+            var ingredients = slot.getRecipeViewerIngredients();
+            if (ingredients == null || ingredients.isEmpty()) continue;
+            var position = slot.getPosition();
+            var jeiSlot = builder.addSlot(role, position.x, position.y);
+            for (var ingredient : ingredients) {
+                jeiSlot.addItemStack(ingredient);
+            }
         }
     }
 
