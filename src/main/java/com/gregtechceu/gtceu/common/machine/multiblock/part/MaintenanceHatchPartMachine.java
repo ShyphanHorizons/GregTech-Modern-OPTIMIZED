@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +33,11 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
+import com.lowdragmc.lowdraglib.gui.texture.TextTexture;
+import com.lowdragmc.lowdraglib.gui.util.ClickData;
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
@@ -416,22 +422,64 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
     public Widget createUIWidget() {
         WidgetGroup group = new WidgetGroup(0, 0, 180, 150);
         group.addWidget(new LabelWidget(4, 4,
-                () -> hasMaintenanceProblems() ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString() :
-                        Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
+                () -> hasMaintenanceProblems()
+                        ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString()
+                        : Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
+        group.addWidget(new RepairButtonWidget());
 
-        int y = 20;
+        int y = 24;
         for (byte i = 0; i < 6; i++) {
             if (((getMaintenanceProblems() >> i) & 1) != 0) continue;
             var problem = GTUtil.getMaintenanceText(i);
-            group.addWidget(new LabelWidget(4, y, problem.getSecond().getString()));
+            group.addWidget(new ImageWidget(4, y, 16, 16, new ItemStackTexture(problem.getFirst())));
+            group.addWidget(new LabelWidget(24, y + 4, problem.getSecond().getString()));
             y += 12;
         }
 
-        group.addWidget(new LabelWidget(4, 100, isConfigurable ? "Duration multiplier: " + getDurationMultiplier() : "Maintenance"));
-        group.addWidget(new LabelWidget(4, 114, "Time multiplier: " + getTimeMultiplier()));
+        if (isConfigurable) {
+            group.addWidget(new ButtonWidget(4, 112, 18, 18,
+                    new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("-")),
+                    clickData -> setDurationMultiplier(Math.max(MIN_DURATION_MULTIPLIER,
+                            getDurationMultiplier() - DURATION_ACTION_AMOUNT))));
+            group.addWidget(new LabelWidget(26, 116, () -> String.format(java.util.Locale.ROOT,
+                    "Duration multiplier: %.2f", getDurationMultiplier())));
+            group.addWidget(new ButtonWidget(116, 112, 18, 18,
+                    new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("+")),
+                    clickData -> setDurationMultiplier(Math.min(MAX_DURATION_MULTIPLIER,
+                            getDurationMultiplier() + DURATION_ACTION_AMOUNT))));
+        } else {
+            group.addWidget(new LabelWidget(4, 116, "Maintenance"));
+        }
+        group.addWidget(new LabelWidget(4, 136,
+                () -> String.format(java.util.Locale.ROOT, "Time multiplier: %.2f", getTimeMultiplier())));
         group.addWidget(new SlotWidget(itemStackHandler, 0, 144, 126, true, true)
                 .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.DUCT_TAPE_OVERLAY)));
         return group;
+    }
+
+    /**
+     * The old maintenance panel repaired problems using the player inventory on
+     * click. The action is executed server-side so tools and duct tape are never
+     * consumed only on the client.
+     */
+    private class RepairButtonWidget extends ButtonWidget {
+
+        private RepairButtonWidget() {
+            super(158, 2, 18, 18, GuiTextures.MAINTENANCE_ICON, clickData -> {});
+            setHoverTooltips(List.of(Component.translatable("gui.gtceu.machine.maintenance.repair")));
+        }
+
+        @Override
+        public void handleClientAction(int id, RegistryFriendlyByteBuf buffer) {
+            if (id == 1) {
+                ClickData.readFromBuf(buffer);
+                if (gui != null && gui.entityPlayer != null) {
+                    fixMaintenanceProblems(gui.entityPlayer);
+                }
+            } else {
+                super.handleClientAction(id, buffer);
+            }
+        }
     }
 
     @Override
