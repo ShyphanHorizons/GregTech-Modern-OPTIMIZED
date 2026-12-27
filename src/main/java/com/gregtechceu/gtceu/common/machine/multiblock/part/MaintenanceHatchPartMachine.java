@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -428,7 +429,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                     .addWidget(new ComponentPanelWidget(4, 5, list -> {
                         list.add(getTextWidgetText("duration", this::getDurationMultiplier));
                         list.add(getTextWidgetText("time", this::getTimeMultiplier));
-                        Component buttonText = Component.translatable("gtceu.maintenance.configurable_duration.modify");
+                        MutableComponent buttonText = Component.translatable("gtceu.maintenance.configurable_duration.modify");
                         buttonText.append(" ");
                         buttonText.append(ComponentPanelWidget.withButton(Component.literal("[-]"), "sub"));
                         buttonText.append(" ");
