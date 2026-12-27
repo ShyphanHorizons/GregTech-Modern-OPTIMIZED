@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
+import com.gregtechceu.gtceu.api.gui.widget.PhantomFluidWidget;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
@@ -26,12 +28,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
@@ -235,32 +238,76 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IFancy
 
     @Override
     public Widget createUIWidget() {
-        int columns = Math.min(9, slots);
-        int rows = (slots + columns - 1) / columns;
-        int contentWidth = Math.max(176, columns * 18 + 8);
-        int tankBottom = 38 + rows * 18;
-        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, tankBottom + 44);
-        group.addWidget(new LabelWidget(4, 4, () -> {
-            FluidStack fluid = tank.getFluidInTank(0);
-            return fluid.isEmpty() ? "Empty" : fluid.getHoverName().getString();
-        }));
-        group.addWidget(new LabelWidget(4, 20, () -> getFormattedFluidAmount(tank.getFluidInTank(0)) + " mB"));
-        for (int i = 0; i < slots; i++) {
-            group.addWidget(new TankWidget(tank, i, 4 + (i % columns) * 18, 38 + (i / columns) * 18,
-                    io.support(IO.IN), io.support(IO.OUT)));
+        if (slots == 1) {
+            WidgetGroup group = new WidgetGroup(0, 0, 89, 63);
+            group.addWidget(new ImageWidget(4, 4, 81, 55, GuiTextures.DISPLAY));
+
+            TankWidget tankWidget;
+            if (io == IO.OUT && tank instanceof LockableFluidTank lockableTank) {
+                group.addWidget(new PhantomFluidWidget(lockableTank.getLockedFluid(), 0, 67, 40, 18, 18,
+                        () -> lockableTank.getLockedFluid().getFluid(), fluid -> {
+                            if (!tank.getFluidInTank(0).isEmpty()) return;
+                            if (fluid == null || fluid.isEmpty()) {
+                                lockableTank.setLocked(false);
+                            } else {
+                                lockableTank.setLocked(true, fluid.copyWithAmount(1));
+                            }
+                        }).setShowAmount(false).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
+
+                group.addWidget(new ToggleButtonWidget(7, 40, 18, 18,
+                        GuiTextures.BUTTON_LOCK, lockableTank::isLocked, lockableTank::setLocked)
+                        .setTooltipText("gtceu.gui.fluid_lock.tooltip")
+                        .setShouldUseBaseBackground())
+                        .addWidget(tankWidget = new TankWidget(tank.getStorages()[0], 67, 22, 18, 18,
+                                true, io.support(IO.IN))
+                                .setShowAmount(true).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
+            } else {
+                group.addWidget(tankWidget = new TankWidget(tank.getStorages()[0], 67, 22, 18, 18,
+                        true, io.support(IO.IN))
+                        .setShowAmount(true).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
+            }
+
+            group.addWidget(new LabelWidget(8, 8, "gtceu.gui.fluid_amount"))
+                    .addWidget(new LabelWidget(8, 18, () -> getFluidAmountText(tankWidget)))
+                    .addWidget(new LabelWidget(8, 28, () -> getFluidNameText(tankWidget).getString()));
+            group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+            return group;
         }
 
-        int controlsY = tankBottom + 4;
-        if (tank instanceof FilteredFluidTank filteredTank) {
-            group.addWidget(new LabelWidget(4, controlsY + 4, "Fluid filter"));
-            group.addWidget(new SlotWidget(filteredTank.getFilterHandler().getFilterSlot(), 0, 76, controlsY, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        int rowSize = (int) Math.sqrt(slots);
+        int colSize = rowSize;
+        if (slots == 8) {
+            rowSize = 4;
+            colSize = 2;
         }
-        if (circuitSlot.isEnabled()) {
-            group.addWidget(new LabelWidget(4, controlsY + 22, "Circuit"));
-            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 76, controlsY + 18, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        WidgetGroup group = new WidgetGroup(0, 0, 18 * rowSize + 16, 18 * colSize + 16);
+        WidgetGroup container = new WidgetGroup(4, 4, 18 * rowSize + 8, 18 * colSize + 8);
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                container.addWidget(new TankWidget(tank, index++, 4 + x * 18, 4 + y * 18,
+                        true, io.support(IO.IN)).setBackground(GuiTextures.FLUID_SLOT));
+            }
         }
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
         return group;
     }
-}
+
+    private Component getFluidNameText(TankWidget tankWidget) {
+        FluidStack fluid = tank.getFluidInTank(tankWidget.getTank());
+        if (!fluid.isEmpty()) return fluid.getHoverName();
+        if (tank instanceof LockableFluidTank lockableTank && !lockableTank.getLockedFluid().getFluid().isEmpty()) {
+            return lockableTank.getLockedFluid().getFluid().getHoverName();
+        }
+        return Component.empty();
+    }
+
+    private String getFluidAmountText(TankWidget tankWidget) {
+        FluidStack fluid = tank.getFluidInTank(tankWidget.getTank());
+        if (!fluid.isEmpty()) return getFormattedFluidAmount(fluid);
+        if (tank instanceof LockableFluidTank lockableTank && !lockableTank.getLockedFluid().getFluid().isEmpty()) {
+            return "0";
+        }
+        return "";
+    }}
