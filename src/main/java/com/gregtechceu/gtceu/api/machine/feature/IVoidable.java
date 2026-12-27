@@ -3,8 +3,12 @@ package com.gregtechceu.gtceu.api.machine.feature;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.EnumSelectorWidget;
 
 import net.minecraft.util.StringRepresentable;
+
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import lombok.Getter;
@@ -29,7 +33,7 @@ public interface IVoidable extends IMachineFeature {
         return VoidingMode.VOID_NONE;
     }
 
-    enum VoidingMode implements StringRepresentable {
+    enum VoidingMode implements StringRepresentable, EnumSelectorWidget.SelectableEnum {
 
         VOID_NONE("common.gtceu.voiding_mode.none", cap -> false),
         VOID_ITEMS("common.gtceu.voiding_mode.item", cap -> cap == ItemRecipeCapability.CAP),
@@ -55,6 +59,11 @@ public interface IVoidable extends IMachineFeature {
         @Override
         public @NotNull String getSerializedName() {
             return tooltip;
+        }
+
+        @Override
+        public IGuiTexture getIcon() {
+            return GuiTextures.BUTTON_VOID_MULTIBLOCK.getSubTexture(0, ordinal() * 0.25, 1, 0.25);
         }
     }
 }
