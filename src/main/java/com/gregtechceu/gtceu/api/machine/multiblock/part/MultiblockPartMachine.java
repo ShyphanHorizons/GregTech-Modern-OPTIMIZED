@@ -82,7 +82,7 @@ public class MultiblockPartMachine extends MetaMachine {
                 }
             }
             if (needsRefresh) {
-                onControllersUpdated();
+                refreshControllers();
             }
             return Collections.unmodifiableSortedSet(new ReferenceLinkedOpenHashSet<>(controllers));
         }
@@ -117,6 +117,15 @@ public class MultiblockPartMachine extends MetaMachine {
     // Not sure if necessary, but added to match the Controller class
     @ClientFieldChangeListener(fieldName = "controllerPositions")
     public void onControllersUpdated() {
+        refreshControllers();
+        // The controller positions may arrive after this part's chunk was rendered.
+        // Rebuild its model data so getFormedAppearance() is evaluated with the new links.
+        if (isRemote()) {
+            triggerEvent(1, 0);
+        }
+    }
+
+    private void refreshControllers() {
         synchronized (controllers) {
             controllers.clear();
             for (BlockPos blockPos : controllerPositions) {
