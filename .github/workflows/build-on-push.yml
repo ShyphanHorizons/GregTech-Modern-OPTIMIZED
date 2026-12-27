@@ -5,6 +5,7 @@ on:
     branches:
       - perf/8.0.0-rendering-optimizations
       - work/ldlib1-ui-restore
+      - work/gtaugmentation-kjs-merge
   pull_request:
     types: [opened, synchronize, reopened]
     paths: ['**']
@@ -32,6 +33,7 @@ jobs:
               - 'gradle.properties'
               - 'gradlew*'
               - 'gradle/**'
+              - '.github/workflows/build-on-push.yml'
       - name: Setup Build
         if: steps.filter.outputs.code == 'true'
         uses: ./.github/actions/build_setup
