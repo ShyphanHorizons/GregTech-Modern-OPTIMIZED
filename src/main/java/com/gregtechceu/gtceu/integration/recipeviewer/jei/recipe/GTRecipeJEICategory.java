@@ -86,7 +86,14 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
         for (Widget widget : widgets) {
             if (!(widget instanceof SlotWidget slot)) continue;
             String id = slot.getId();
-            if (id != null && (id.startsWith("gtce_visible_item_item_in_") ||
+            if ("gtce_visible_research".equals(id)) {
+                var position = slot.getPosition();
+                var researchSlot = builder.addSlot(RecipeIngredientRole.CATALYST, position.x, position.y)
+                        .setBackground(slotBackground, 0, 0);
+                for (var ingredient : slot.getRecipeViewerIngredients()) {
+                    researchSlot.addItemStack(ingredient);
+                }
+            } else if (id != null && (id.startsWith("gtce_visible_item_item_in_") ||
                     id.startsWith("gtce_visible_item_item_out_"))) {
                 ingredientSlots.put(id, slot);
             }
