@@ -11,13 +11,12 @@ import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyConfiguratorButton;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
 import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
-import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
-import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -52,7 +51,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
-                                               implements IFancyUIMachine, IDisplayUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
+                                               implements IDisplayUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
 
     // runtime
     protected @Nullable EnergyContainerList energyContainer;
@@ -174,7 +173,8 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
 
     @Override
     public List<IFancyUIProvider> getSubTabs() {
-        return getParts().stream().filter(Objects::nonNull).map(IFancyUIProvider.class::cast).toList();
+        return getParts().stream().filter(Objects::nonNull).filter(IFancyUIProvider.class::isInstance)
+                .map(IFancyUIProvider.class::cast).toList();
     }
 
     @Override
@@ -189,13 +189,14 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
                     .setTooltipsSupplier(pressed -> List.of(
                             Component.translatable("gtceu.machine.batch_" + (pressed ? "enabled" : "disabled")))));
         }
-        IFancyUIMachine.super.attachConfigurators(panel);
+        super.attachConfigurators(panel);
     }
 
     @Override
     public void attachTooltips(TooltipsPanel panel) {
-        for (IMultiPart part : getParts()) {
-            part.attachFancyTooltipsToController(this, panel);
+        for (var part : getParts()) {
+            part.getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
+                    .map(IFancyTooltip.class::cast).forEach(panel::attachTooltips);
         }
     }
 
