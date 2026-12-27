@@ -104,7 +104,6 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
         if (lastRecipe != null) {
             textList.add(Component.literal("Recipe: " + lastRecipe.getType().toString()));
         }
-        getDefinition().getAdditionalDisplay().accept(this, textList);
         IDisplayUIMachine.super.addDisplayText(textList);
     }
 
