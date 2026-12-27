@@ -69,9 +69,9 @@ public class CreativeChestMachine extends QuantumChestMachine {
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 131);
-        var phantomSlot = new com.lowdragmc.lowdraglib.gui.widget.PhantomSlotWidget(cache, 0, 36, 6)
-                .setClearSlotOnRightClick(true)
-                .setMaxStackSize(1);
+        var phantomSlot = new com.lowdragmc.lowdraglib.gui.widget.PhantomSlotWidget(cache, 0, 36, 6);
+        phantomSlot.setClearSlotOnRightClick(true);
+        phantomSlot.setMaxStackSize(1);
         phantomSlot.setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT);
         phantomSlot.setChangeListener(this::onItemChanged);
         group.addWidget(phantomSlot);
