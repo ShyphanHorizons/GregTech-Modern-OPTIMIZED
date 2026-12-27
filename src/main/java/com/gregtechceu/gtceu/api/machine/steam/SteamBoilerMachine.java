@@ -357,7 +357,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
 
     @Override
     public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
-            net.minecraft.world.entity.player.Player player) {
+                                                                   net.minecraft.world.entity.player.Player player) {
         return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(176, 166, this, player)
                 .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_STEAM.get(isHighPressure))
                 .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
@@ -387,6 +387,4 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                         player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
                         7, 84, true));
     }
-
-
 }

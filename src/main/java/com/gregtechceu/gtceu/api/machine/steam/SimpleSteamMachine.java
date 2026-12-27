@@ -165,7 +165,7 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
 
     @Override
     public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
-            net.minecraft.world.entity.player.Player player) {
+                                                                   net.minecraft.world.entity.player.Player player) {
         var recipeType = getRecipeType();
         var layout = recipeType.getUiLayout();
         int inputWidth = 0;
@@ -229,6 +229,4 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
                         player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
                         (width - 162) / 2, 84, true));
     }
-
-
 }
