@@ -164,4 +164,37 @@ public class DualHatchPartMachine extends ItemBusPartMachine implements com.greg
     ///////////////////////////////
     // ********** GUI ***********//
     ///////////////////////////////
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int slots = getInventory().getSlots();
+        int tanks = (int) Math.sqrt(slots);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(
+                0, 0, 18 * (tanks + 1) + 16, 18 * tanks + 16);
+        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(
+                4, 4, 18 * (tanks + 1) + 8, 18 * tanks + 8);
+
+        int index = 0;
+        for (int y = 0; y < tanks; y++) {
+            for (int x = 0; x < tanks; x++) {
+                container.addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(
+                        getInventory().storage, index++, 4 + x * 18, 4 + y * 18, true, io.support(IO.IN))
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT)
+                        .setIngredientIO(io == IO.IN
+                                ? com.lowdragmc.lowdraglib.jei.IngredientIO.INPUT
+                                : com.lowdragmc.lowdraglib.jei.IngredientIO.OUTPUT));
+            }
+        }
+
+        index = 0;
+        for (int y = 0; y < tanks; y++) {
+            container.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                    tank.getStorages()[index++], 4 + tanks * 18, 4 + y * 18, true, io.support(IO.IN))
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT));
+        }
+
+        container.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
+    }
+
 }
