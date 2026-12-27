@@ -102,7 +102,7 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
         textList.add(Component.literal("Progress: " + getProgress() + "/" + getMaxProgress()));
         GTRecipe lastRecipe = logic.getLastRecipe();
         if (lastRecipe != null) {
-            textList.add(Component.literal("Recipe: " + lastRecipe.recipeType.registryName));
+            textList.add(Component.literal("Recipe: " + lastRecipe.getType().toString()));
         }
         getDefinition().getAdditionalDisplay().accept(this, textList);
         IDisplayUIMachine.super.addDisplayText(textList);
