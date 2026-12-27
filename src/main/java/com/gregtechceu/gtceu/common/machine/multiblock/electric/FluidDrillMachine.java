@@ -55,28 +55,39 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
 
     @Override
     public void addDisplayText(java.util.List<Component> textList) {
-        super.addDisplayText(textList);
-        if (!isFormed()) return;
+        if (!isFormed()) {
+            var tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+            return;
+        }
+        long maxVoltage = getMaxVoltage();
+        int voltageTier = com.gregtechceu.gtceu.utils.GTUtil.getFloorTierByVoltage(maxVoltage);
+        textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick",
+                maxVoltage, com.gregtechceu.gtceu.api.GTValues.VNF[voltageTier]));
 
         if (getRecipeLogic().getVeinFluid() != null) {
             var drilledFluid = getRecipeLogic().getVeinFluid();
             Component fluidInfo = drilledFluid.getFluidType().getDescription().copy()
-                    .withStyle(ChatFormatting.GREEN);
+                    .withStyle(net.minecraft.ChatFormatting.GREEN);
             textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", fluidInfo)
-                    .withStyle(ChatFormatting.GRAY));
-
-            Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            Component amountInfo = Component.literal(com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatNumbers(
                     getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/s")
-                    .withStyle(ChatFormatting.BLUE);
+                    .withStyle(net.minecraft.ChatFormatting.BLUE);
             textList.add(Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount", amountInfo)
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
         } else {
             Component noFluid = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
-                    .withStyle(ChatFormatting.RED);
+                    .withStyle(net.minecraft.ChatFormatting.RED);
             textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", noFluid)
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }
+
 
     public static int getDepletionChance(int tier) {
         if (tier == GTValues.MV)
