@@ -67,15 +67,37 @@ public class CreativeChestMachine extends QuantumChestMachine {
     }
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 150);
-        group.addWidget(super.createUIWidget());
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 108, "Items per cycle"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.IntInputWidget(100, 104, 70, 20,
-                this::getItemsPerCycle, value -> itemsPerCycle = Math.max(1, value)));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 132, "Ticks per cycle"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.IntInputWidget(100, 128, 70, 20,
-                this::getTicksPerCycle, value -> ticksPerCycle = Math.max(1, value)));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 131);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.PhantomSlotWidget(cache, 0, 36, 6)
+                .setClearSlotOnRightClick(true)
+                .setMaxStackSize(1)
+                .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT)
+                .setChangeListener(this::onItemChanged));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 9, "gtceu.creative.chest.item"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                7, 48, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
+                9, 50, 152, 10, () -> String.valueOf(itemsPerCycle), this::setItemsPerCycle)
+                .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 28, "gtceu.creative.chest.ipc"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                7, 85, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
+                9, 87, 152, 10, () -> String.valueOf(ticksPerCycle), this::setTicksPerCycle)
+                .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 65, "gtceu.creative.chest.tpc"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SwitchWidget(
+                7, 101, 162, 20, (clickData, value) -> setWorkingEnabled(value))
+                .setTexture(
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                new com.lowdragmc.lowdraglib.gui.texture.TextTexture("gtceu.creative.activity.off")),
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                new com.lowdragmc.lowdraglib.gui.texture.TextTexture("gtceu.creative.activity.on")))
+                .setPressed(isWorkingEnabled()));
         return group;
     }
 
