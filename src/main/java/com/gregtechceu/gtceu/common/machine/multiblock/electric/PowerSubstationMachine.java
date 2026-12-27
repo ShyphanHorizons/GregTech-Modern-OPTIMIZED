@@ -345,6 +345,9 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
                 .textSupplier(getLevel() != null && getLevel().isClientSide ? null : this::addDisplayText)
                 .setMaxWidthLimit(150)
                 .clickHandler(this::handleDisplayClick));
+        for (Widget additionalWidget : getDefinition().getAdditionalDisplay().getAdditionalWidgets(this)) {
+            if (additionalWidget != null) screen.addWidget(additionalWidget);
+        }
         group.addWidget(screen);
         group.setBackground(GuiTextures.BACKGROUND_INVERSE);
         return group;
