@@ -57,36 +57,26 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
 
     @Override
     public void addDisplayText(java.util.List<Component> textList) {
-        if (isFormed()) {
-            int energyTier = getEnergyTier();
-            long maxVoltage = GTValues.V[energyTier];
-            String voltageName = GTValues.VNF[energyTier];
-            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+        super.addDisplayText(textList);
+        if (!isFormed()) return;
 
-            if (getRecipeLogic().getVeinFluid() != null) {
-                var drilledFluid = getRecipeLogic().getVeinFluid();
-                Component fluidInfo = drilledFluid.getFluidType().getDescription().copy()
-                        .withStyle(ChatFormatting.GREEN);
-                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", fluidInfo)
-                        .withStyle(ChatFormatting.GRAY));
+        if (getRecipeLogic().getVeinFluid() != null) {
+            var drilledFluid = getRecipeLogic().getVeinFluid();
+            Component fluidInfo = drilledFluid.getFluidType().getDescription().copy()
+                    .withStyle(ChatFormatting.GREEN);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", fluidInfo)
+                    .withStyle(ChatFormatting.GRAY));
 
-                Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
-                        getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/s")
-                        .withStyle(ChatFormatting.BLUE);
-                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount", amountInfo)
-                        .withStyle(ChatFormatting.GRAY));
-            } else {
-                Component noFluid = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
-                        .withStyle(ChatFormatting.RED);
-                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", noFluid)
-                        .withStyle(ChatFormatting.GRAY));
-            }
+            Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+                    getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/s")
+                    .withStyle(ChatFormatting.BLUE);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount", amountInfo)
+                    .withStyle(ChatFormatting.GRAY));
         } else {
-            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
-                    .withStyle(ChatFormatting.GRAY);
-            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
-                    .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip))));
+            Component noFluid = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
+                    .withStyle(ChatFormatting.RED);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", noFluid)
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 
