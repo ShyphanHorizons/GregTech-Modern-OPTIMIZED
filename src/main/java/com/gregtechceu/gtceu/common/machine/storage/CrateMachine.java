@@ -106,4 +106,35 @@ public class CrateMachine extends MetaMachine implements com.gregtechceu.gtceu.a
             components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(inventory.storage.getStacks()));
         }
     }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+            net.minecraft.world.entity.player.Player player) {
+        int xOffset = rowLength >= 18 ? 162 : 0;
+        int yOverflow = rowLength;
+        int yOffset = inventorySize > 3 * yOverflow ?
+                (inventorySize - 3 * yOverflow - (inventorySize - 3 * yOverflow) % yOverflow) /
+                        yOverflow * 18 : 0;
+        var modular = new com.lowdragmc.lowdraglib.gui.modular.ModularUI(
+                176 + xOffset, 166 + yOffset, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND)
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        5, 5, getBlockState().getBlock().getDescriptionId()))
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                        7 + xOffset / 2, 82 + yOffset, true));
+        int x = 0;
+        int y = 0;
+        for (int slot = 0; slot < inventorySize; slot++) {
+            modular.widget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(
+                    inventory, slot, x * 18 + 7, y * 18 + 17)
+                    .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+            x++;
+            if (x == yOverflow) {
+                x = 0;
+                y++;
+            }
+        }
+        return modular;
+    }
 }
