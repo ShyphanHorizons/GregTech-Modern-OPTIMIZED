@@ -108,6 +108,11 @@ public class MultiblockControllerMachine extends MetaMachine implements IFancyUI
         for (var pos : partPositions) {
             if (getMachine(getLevel(), pos) instanceof MultiblockPartMachine part) {
                 parts.add(part);
+                // The controller may finish loading after the part's initial render update.
+                // Explicitly invalidate the part model once the controller knows its parts.
+                if (isRemote()) {
+                    part.triggerEvent(1, 0);
+                }
             }
         }
     }
