@@ -28,6 +28,12 @@ import com.gregtechceu.gtceu.common.recipe.condition.VentCondition;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.utils.Position;
+
+
 import lombok.Getter;
 
 import java.util.*;
