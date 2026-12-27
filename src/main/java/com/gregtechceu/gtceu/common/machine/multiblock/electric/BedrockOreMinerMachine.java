@@ -54,41 +54,31 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
 
     @Override
     public void addDisplayText(java.util.List<Component> textList) {
-        if (isFormed()) {
-            int energyTier = getEnergyTier();
-            long maxVoltage = GTValues.V[energyTier];
-            String voltageName = GTValues.VNF[energyTier];
-            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+        super.addDisplayText(textList);
+        if (!isFormed()) return;
 
-            var drilledOres = getRecipeLogic().getVeinMaterials();
-            if (drilledOres != null && !drilledOres.isEmpty()) {
-                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
-                        .withStyle(ChatFormatting.GREEN));
-                for (var entry : drilledOres) {
-                    Component oreName = entry.material().getLocalizedName().withStyle(ChatFormatting.GREEN);
-                    textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", oreName)
-                            .withStyle(ChatFormatting.GRAY));
-                }
-
-                Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
-                        getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
-                        .withStyle(ChatFormatting.BLUE);
-                textList.add(Component.translatable("gtceu.multiblock.ore_rig.ore_amount", amountInfo)
-                        .withStyle(ChatFormatting.GRAY));
-            } else {
-                Component noOre = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
-                        .withStyle(ChatFormatting.RED);
-                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
-                        .withStyle(ChatFormatting.GREEN));
-                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", noOre)
+        var drilledOres = getRecipeLogic().getVeinMaterials();
+        if (drilledOres != null && !drilledOres.isEmpty()) {
+            textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
+                    .withStyle(ChatFormatting.GREEN));
+            for (var entry : drilledOres) {
+                Component oreName = entry.material().getLocalizedName().withStyle(ChatFormatting.GREEN);
+                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", oreName)
                         .withStyle(ChatFormatting.GRAY));
             }
+
+            Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+                    getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
+                    .withStyle(ChatFormatting.BLUE);
+            textList.add(Component.translatable("gtceu.multiblock.ore_rig.ore_amount", amountInfo)
+                    .withStyle(ChatFormatting.GRAY));
         } else {
-            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
-                    .withStyle(ChatFormatting.GRAY);
-            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
-                    .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip))));
+            Component noOre = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
+                    .withStyle(ChatFormatting.RED);
+            textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
+                    .withStyle(ChatFormatting.GREEN));
+            textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", noOre)
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 
