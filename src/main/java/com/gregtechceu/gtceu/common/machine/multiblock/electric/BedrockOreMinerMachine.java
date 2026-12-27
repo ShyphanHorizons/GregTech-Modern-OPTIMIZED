@@ -52,33 +52,44 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
 
     @Override
     public void addDisplayText(java.util.List<Component> textList) {
-        super.addDisplayText(textList);
-        if (!isFormed()) return;
+        if (!isFormed()) {
+            var tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+            return;
+        }
+        long maxVoltage = getMaxVoltage();
+        int voltageTier = com.gregtechceu.gtceu.utils.GTUtil.getFloorTierByVoltage(maxVoltage);
+        textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick",
+                maxVoltage, com.gregtechceu.gtceu.api.GTValues.VNF[voltageTier]));
 
         var drilledOres = getRecipeLogic().getVeinMaterials();
-        if (drilledOres != null && !drilledOres.isEmpty()) {
+        if (drilledOres != null) {
             textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
-                    .withStyle(ChatFormatting.GREEN));
+                    .withStyle(net.minecraft.ChatFormatting.GREEN));
             for (var entry : drilledOres) {
-                Component oreName = entry.material().getLocalizedName().withStyle(ChatFormatting.GREEN);
+                Component oreName = entry.material().getLocalizedName().withStyle(net.minecraft.ChatFormatting.GREEN);
                 textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", oreName)
-                        .withStyle(ChatFormatting.GRAY));
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
             }
-
-            Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+            Component amountInfo = Component.literal(com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatNumbers(
                     getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
-                    .withStyle(ChatFormatting.BLUE);
+                    .withStyle(net.minecraft.ChatFormatting.BLUE);
             textList.add(Component.translatable("gtceu.multiblock.ore_rig.ore_amount", amountInfo)
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
         } else {
             Component noOre = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
-                    .withStyle(ChatFormatting.RED);
+                    .withStyle(net.minecraft.ChatFormatting.RED);
             textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
-                    .withStyle(ChatFormatting.GREEN));
+                    .withStyle(net.minecraft.ChatFormatting.GREEN));
             textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", noOre)
-                    .withStyle(ChatFormatting.GRAY));
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }
+
 
     public static int getDepletionChance(int tier) {
         if (tier == GTValues.MV)
