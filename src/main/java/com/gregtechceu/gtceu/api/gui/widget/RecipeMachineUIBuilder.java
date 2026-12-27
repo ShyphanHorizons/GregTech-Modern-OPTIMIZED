@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
@@ -170,28 +169,13 @@ public final class RecipeMachineUIBuilder {
 
     private static void addMachineControls(WidgetGroup root, IRecipeLogicMachine machine,
                                            int width, int y) {
-        var traitHolder = machine.self().getTraitHolder();
-        BatterySlotTrait battery = traitHolder.getTrait(BatterySlotTrait.class);
-        ProgrammableCircuitSlotTrait circuit = traitHolder.getTrait(ProgrammableCircuitSlotTrait.class);
-        int controlCount = (battery == null ? 0 : 1) +
-                (circuit == null || !circuit.isEnabled() ? 0 : 1);
-        if (controlCount == 0) return;
+        BatterySlotTrait battery = machine.self().getTraitHolder().getTrait(BatterySlotTrait.class);
+        if (battery == null) return;
 
-        int startX = (width - controlCount * 22 + 4) / 2;
-        if (battery != null) {
-            root.addWidget(new SlotWidget(battery.getStorage(), 0, startX, y, true, true)
-                    .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
-                            GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
-            startX += 22;
-        }
-        if (circuit != null && circuit.isEnabled()) {
-            GhostCircuitSlotWidget circuitWidget = new GhostCircuitSlotWidget();
-            circuitWidget.setCircuitInventory(circuit.storage);
-            circuitWidget.setSelfPosition(startX, y);
-            circuitWidget.setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
-                    GuiTextures.SLOT, GuiTextures.INT_CIRCUIT_OVERLAY));
-            root.addWidget(circuitWidget);
-        }
+        int startX = (width - 22 + 4) / 2;
+        root.addWidget(new SlotWidget(battery.getStorage(), 0, startX, y, true, true)
+                .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                        GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
     }
 
     private static String recipeInfo(IRecipeLogicMachine machine) {
