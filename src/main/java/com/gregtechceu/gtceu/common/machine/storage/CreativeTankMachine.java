@@ -112,16 +112,36 @@ public class CreativeTankMachine extends QuantumTankMachine {
     // TODO
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 112);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Creative tank"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(cache, 0, 142, 20, true, true));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 32, "mB per cycle"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.IntInputWidget(100, 28, 70, 20,
-                this::getMBPerCycle, this::setmBPerCycle));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 58, "Ticks per cycle"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.IntInputWidget(100, 54, 70, 20,
-                this::getTicksPerCycle, this::setTicksPerCycle));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 131);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.PhantomFluidWidget(
+                cache, 0, 36, 6, 18, 18, this::getStored, this::updateStored)
+                .setShowAmount(false)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 9, "gtceu.creative.tank.fluid"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                7, 45, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
+                9, 47, 152, 10, () -> String.valueOf(mBPerCycle), this::setmBPerCycle)
+                .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 28, "gtceu.creative.tank.mbpc"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                7, 82, 154, 14, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TextFieldWidget(
+                9, 84, 152, 10, () -> String.valueOf(ticksPerCycle), this::setTicksPerCycle)
+                .setMaxStringLength(11).setNumbersOnly(1, Integer.MAX_VALUE));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(7, 65, "gtceu.creative.tank.tpc"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SwitchWidget(
+                7, 101, 162, 20, (clickData, value) -> setWorkingEnabled(value))
+                .setTexture(
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                new com.lowdragmc.lowdraglib.gui.texture.TextTexture("gtceu.creative.activity.off")),
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                new com.lowdragmc.lowdraglib.gui.texture.TextTexture("gtceu.creative.activity.on")))
+                .setPressed(isWorkingEnabled()));
         return group;
     }
 
