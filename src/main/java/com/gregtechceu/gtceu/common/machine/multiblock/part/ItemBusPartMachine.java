@@ -4,9 +4,11 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -14,33 +16,26 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 public class ItemBusPartMachine extends TieredIOPartMachine
-                                implements IDistinctPart, IMuiMachine, IPaintable {
+                                implements IDistinctPart, IFancyUIMachine, IPaintable {
 
     @Getter
     @SaveField
@@ -128,7 +123,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     @Override
     public void onMachineDestroyed() {
         if (filterHandler.isFilterPresent())
-            Block.popResource(getLevel(), getBlockPos(), filterHandler.getFilterItem());
+            net.minecraft.world.level.block.Block.popResource(getLevel(), getBlockPos(), filterHandler.getFilterItem());
         super.onMachineDestroyed();
     }
 
@@ -160,7 +155,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     //////////////////////////////////////
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         super.onNeighborChanged(block, fromPos, isMoving);
         updateInventorySubscription();
     }
@@ -251,44 +246,36 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     //////////////////////////////////////
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        int rowSize = (int) Math.sqrt(getInventorySize(tier));
-
-        SlotGroup group = new SlotGroup("item_inv", rowSize, 0, true);
-        Grid grid = new Grid()
-                .coverChildren()
-                .margin(7, 5)
-                .gridOfSizeHeight(rowSize * rowSize, rowSize, (x, y, index) -> new ItemSlot()
-                        .slot(SyncHandlers.itemSlot(inventory.storage, index)
-                                .slotGroup(group)
-                                .changeListener((oldStack, newStack, client, init) -> {
-                                    // TODO uncomment once mui updated
-                                    /*
-                                     * if (ItemStack.isSameItem(oldStack, newStack)) {
-                                     * inventory.onContentsChanged();
-                                     * }
-                                     */
-                                })
-                                .accessibility(inventory.handlerIO.support(IO.IN), true)));
-
-        if (io == IO.OUT) {
-            if (getInventorySize(tier) == 1) {
-                mainWidget.child(grid.center());
-                Flow filterRow = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
-                GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings, null);
-                mainWidget.child(filterRow.bottomRel(0).horizontalCenter());
-                return;
-            }
-            Flow filterRow = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
-            mainWidget.child(Flow.col()
-                    .coverChildren()
-                    .center()
-                    .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                    .child(grid)
-                    .child(GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings)));
-        } else {
-            mainWidget.child(grid.center());
+    public Widget createUIWidget() {
+        int slots = inventory.getSlots();
+        int rowSize = (int) Math.sqrt(slots);
+        int colSize = rowSize;
+        if (slots == 8) {
+            rowSize = 4;
+            colSize = 2;
         }
+
+        WidgetGroup group = new WidgetGroup(0, 0, 18 * rowSize + 16, 18 * colSize + 16);
+        WidgetGroup container = new WidgetGroup(4, 4, 18 * rowSize + 8, 18 * colSize + 8);
+        if (io == IO.OUT) {
+            group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 71 + (18 * rowSize) / 2,
+                    35 + 9 * rowSize, true, true)
+                    .setBackgroundTexture(GuiTextures.SLOT)
+                    .setHoverTooltips(Component.translatable("cover.item_filter.title")));
+        }
+
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                container.addWidget(new SlotWidget(inventory, index++, 4 + x * 18, 4 + y * 18,
+                        true, io.support(IO.IN))
+                        .setBackgroundTexture(GuiTextures.SLOT)
+                        .setIngredientIO(io == IO.IN ? IngredientIO.INPUT : IngredientIO.OUTPUT));
+            }
+        }
+
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
     }
 }

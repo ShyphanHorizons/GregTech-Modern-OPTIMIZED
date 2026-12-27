@@ -19,13 +19,9 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.common.valueprovider.*;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.core.component.DataComponentPatch;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.*;
 
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidTagList;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.experimental.ExtensionMethod;
 import org.jetbrains.annotations.Nullable;
@@ -350,44 +346,6 @@ public class FluidRecipeCapability extends RecipeCapability<SizedFluidIngredient
                 }
             }
         }
-    }
-
-    // Maps fluids to a FluidEntryList for XEI: either a FluidTagList or a FluidStackList
-    public static FluidEntryList mapIngredientToEntryList(SizedFluidIngredient ingredient) {
-        int amount;
-        if (ingredient.ingredient() instanceof IRangedIngredient provider) {
-            amount = provider.getMaxRoll();
-        } else {
-            amount = ingredient.amount();
-        }
-
-        if (ingredient.ingredient() instanceof IntersectionFluidIngredient intersection) {
-            return mapIntersection(intersection, amount);
-        } else if (ingredient.ingredient() instanceof TagFluidIngredient tag) {
-            return FluidTagList.of(tag.tag(), amount, DataComponentPatch.EMPTY);
-        } else if (ingredient.ingredient() instanceof DataComponentFluidIngredient component) {
-            var key = component.fluids().unwrapKey();
-            if (key.isPresent()) {
-                return FluidTagList.of(key.get(), amount, component.components().asPatch());
-            }
-        }
-        return FluidStackList.of(Arrays.asList(ingredient.getFluids()));
-    }
-
-    // Map intersection ingredients to the items inside, as recipe viewers don't support them.
-    private static FluidEntryList mapIntersection(final IntersectionFluidIngredient intersection, int amount) {
-        List<FluidIngredient> children = intersection.children();
-        if (children.isEmpty()) return new FluidStackList();
-
-        var childList = mapIngredientToEntryList(new SizedFluidIngredient(children.getFirst(), amount));
-        FluidStackList stackList = new FluidStackList();
-        for (var stack : childList.getStacks()) {
-            if (children.stream().skip(1).allMatch(child -> child.test(stack))) {
-                if (amount > 0) stackList.add(stack.copyWithAmount(amount));
-                else stackList.add(stack.copy());
-            }
-        }
-        return stackList;
     }
 
     public interface ICustomParallel {

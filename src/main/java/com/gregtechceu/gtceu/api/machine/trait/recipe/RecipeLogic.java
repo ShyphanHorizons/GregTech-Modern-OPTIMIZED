@@ -37,7 +37,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
 
@@ -123,7 +122,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Getter
     @SaveField
     protected int duration;
-    @Getter(onMethod_ = @VisibleForTesting)
+    @Getter
     protected boolean recipeDirty;
     @SaveField
     @Getter

@@ -186,9 +186,7 @@ public abstract class LevelRendererMixin {
         boolean renderColoredOutline = false;
 
         // Avoid the material registry lookup unless material coloring is enabled.
-        MaterialEntry materialEntry = rendererCfg.coloredMaterialBlockOutline
-                ? ChemicalHelper.getMaterialEntry(state.getBlock())
-                : null;
+        MaterialEntry materialEntry = rendererCfg.coloredMaterialBlockOutline ? ChemicalHelper.getMaterialEntry(state.getBlock()) : null;
         if (rendererCfg.coloredMaterialBlockOutline && materialEntry != null) {
             renderColoredOutline = true;
             rgb = materialEntry.material().getMaterialRGB();

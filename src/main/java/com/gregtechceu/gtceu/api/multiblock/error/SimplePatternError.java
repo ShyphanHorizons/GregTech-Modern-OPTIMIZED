@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -45,7 +45,9 @@ public class SimplePatternError extends PatternError {
                     // builder.append(COMMA_SEPERATOR_LITERAL);
                 }
             }
-            lines.forEach(comp -> parent.child(Text.of(comp).asWidget()));
+            for (int i = 0; i < lines.size(); i++) {
+                parent.addWidget(new LabelWidget(0, i * 12, lines.get(i).getString()));
+            }
         };
     }
 

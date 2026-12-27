@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.*;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -16,7 +15,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.*;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -35,18 +33,9 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.drawable.progress.ProgressDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ProgressWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.FluidSlot;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,7 +47,7 @@ import java.util.List;
  * The base class for steam boilers
  */
 public abstract class SteamBoilerMachine extends SteamWorkableMachine
-                                         implements IMuiMachine, IDataInfoProvider {
+                                         implements IFancyUIMachine, IDataInfoProvider {
 
     @SaveField
     public final NotifiableFluidTank waterTank;
@@ -119,7 +108,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
     //////////////////////////////////////
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         super.onNeighborChanged(block, fromPos, isMoving);
         updateAutoOutputSubscription();
     }
@@ -313,41 +302,14 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
     //////////////////////////////////////
 
     @Override
-    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return MachineUIPanelBuilder.defaultSteamMachinePanelBuilder(this);
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        UITexture progressTexture = isHighPressure() ? GTGuiTextures.PROGRESS_BAR_BOILER_EMPTY_STEEL :
-                GTGuiTextures.PROGRESS_BAR_BOILER_EMPTY_BRONZE;
-
-        DoubleSyncValue tempPercentage = syncManager.getOrCreateSyncHandler("tempPercentage", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(this::getTemperaturePercent));
-
-        mainWidget.child(Flow.row()
-                .top(12)
-                .left(50)
-                .coverChildren()
-                .childPadding(10)
-                .child(new FluidSlot()
-                        .syncHandler(new FluidSlotSyncHandler(waterTank.getStorages()[0]))
-                        .size(14, 54)
-                        .alwaysShowFull(true))
-                .child(new FluidSlot()
-                        .syncHandler(new FluidSlotSyncHandler(steamTank.getStorages()[0])
-                                .canFillSlot(false).canDrainSlot(true))
-                        .alwaysShowFull(true)
-                        .size(14, 54))
-                .child(new ProgressWidget()
-                        .texture(progressTexture,
-                                GTGuiTextures.PROGRESS_BAR_BOILER_HEAT, ProgressDrawable.Direction.UP)
-                        .size(14, 54)
-                        .value(tempPercentage)
-                        .tooltipAutoUpdate(true)
-                        .tooltipDynamic((r) -> r.addLine(Text
-                                .lang("material.gtceu.fluid_property.temperature", getCurrentTemperature())))));
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 90);
+        group.addWidget(new LabelWidget(6, 8, () -> "Boiler temperature: " + getCurrentTemperature() + " K"));
+        group.addWidget(new LabelWidget(6, 24, () -> "Maximum temperature: " + getMaxTemperature() + " K"));
+        group.addWidget(new LabelWidget(6, 40, () -> "Water: " + waterTank.getFluidInTank(0).getAmount() + " mB"));
+        group.addWidget(new LabelWidget(6, 56, () -> "Steam: " + steamTank.getFluidInTank(0).getAmount() + " mB"));
+        group.addWidget(new LabelWidget(6, 72, () -> "Steam output: " + getTotalSteamOutput() + " mB/t"));
+        return group;
     }
 
     //////////////////////////////////////
@@ -391,5 +353,38 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                     FormattingUtil.formatNumbers((int) (getTemperaturePercent() * 100))));
         }
         return new ArrayList<>();
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+                                                                   net.minecraft.world.entity.player.Player player) {
+        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(176, 166, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_STEAM.get(isHighPressure))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        6, 6, getBlockState().getBlock().getDescriptionId()))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.ProgressWidget(
+                        this::getTemperaturePercent, 96, 26, 10, 54)
+                        .setProgressTexture(
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure),
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_HEAT)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setDynamicHoverTips(pct -> net.minecraft.network.chat.Component.translatable(
+                                "gtceu.multiblock.large_boiler.temperature",
+                                currentTemperature + 274, getMaxTemperature() + 274).getString()))
+                .widget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                        waterTank, 0, 83, 26, 10, 54, false, true)
+                        .setShowAmount(false)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure)))
+                .widget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(
+                        steamTank, 0, 70, 26, 10, 54, true, false)
+                        .setShowAmount(false)
+                        .setFillDirection(com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_BOILER_EMPTY.get(isHighPressure)))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                        43, 44, 18, 18, com.gregtechceu.gtceu.api.gui.GuiTextures.CANISTER_OVERLAY_STEAM.get(isHighPressure)))
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
+                        7, 84, true));
     }
 }

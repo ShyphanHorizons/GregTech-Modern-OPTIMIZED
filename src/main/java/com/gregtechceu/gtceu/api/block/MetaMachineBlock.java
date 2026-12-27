@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.capability.*;
 import com.gregtechceu.gtceu.api.capability.compat.EnergyStorageList;
 import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -311,10 +312,13 @@ public class MetaMachineBlock extends Block implements ManagedSyncEntityBlock {
 
     private InteractionResult tryOpenUI(MetaMachine machine, Player player, BlockHitResult hit) {
         if (MachineOwner.canOpenOwnerMachine(player, machine)) {
-            if (machine.getDefinition().getUI() != null) {
-                return machine.getDefinition().getUI().tryToOpenUI(player, player.getUsedItemHand(), hit);
-            } else if (machine instanceof IMuiMachine muiMachine) {
-                return muiMachine.tryToOpenUI(player, player.getUsedItemHand(), hit);
+            if (machine instanceof IUIMachine) {
+                if (player instanceof ServerPlayer serverPlayer) {
+                    // Open the machine's LDLib 1.x UI through its registered factory.
+                    com.gregtechceu.gtceu.api.gui.factory.MachineUIFactory.INSTANCE.openUI(machine,
+                            serverPlayer);
+                }
+                return InteractionResult.sidedSuccess(machine.isRemote());
             }
         }
         return InteractionResult.PASS;

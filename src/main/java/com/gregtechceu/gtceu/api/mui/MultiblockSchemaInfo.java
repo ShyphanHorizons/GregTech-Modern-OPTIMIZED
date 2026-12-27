@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 import com.gregtechceu.gtceu.utils.codec.GTStreamCodecUtils;
 
@@ -18,8 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 
 import com.google.common.collect.HashBasedTable;
 import com.mojang.serialization.Codec;
@@ -28,12 +25,8 @@ import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectArrayMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.*;
-import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
-import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2IntMap;
-import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;
@@ -46,6 +39,10 @@ import java.util.Objects;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
+/**
+ * Persisted multiblock preview preferences used by the terminal item.
+ * This is data-only; it deliberately has no ModularUI or client-screen dependency.
+ */
 public class MultiblockSchemaInfo {
 
     // spotless:off
@@ -73,12 +70,6 @@ public class MultiblockSchemaInfo {
     @Getter
     private final MultiblockMachineDefinition definition;
     @Getter
-    @Setter
-    private MutableSchema mapSchema;
-    @Getter
-    @Setter
-    private Reference2IntMap<Block> blockCounts = new Reference2IntOpenHashMap<>();
-    @Getter
     private final Object2ObjectMap<BlockPos, BlockInfo> userGlobalBlockPreferences;
     @Getter
     @Setter
@@ -89,16 +80,13 @@ public class MultiblockSchemaInfo {
     @Getter
     protected final Char2ObjectMap<BlockInfo> blockPreferences = new Char2ObjectArrayMap<>();
     @Getter
-    protected final HashBasedTable<MultiPredicate, BasePredicate, IntIntPair> minMaxPreferences = HashBasedTable
-            .create();
-
+    protected final HashBasedTable<MultiPredicate, BasePredicate, IntIntPair> minMaxPreferences = HashBasedTable.create();
     @Getter
     private final Int2IntMap userSliceRepeats;
     @Getter
     private final IntList userDimensions;
     @Getter
     private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
-
     @Getter
     private @Nullable AbstractStructureHelper structureHelper;
 
@@ -110,10 +98,8 @@ public class MultiblockSchemaInfo {
     }
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition, Map<Integer, Integer> userSliceRepeats,
-                                List<Integer> userDimensions,
-                                Map<BlockPos, BlockInfo> userGlobalBlockPreferences,
-                                Map<Character, BlockInfo> blockPreferenceMap,
-                                boolean flipped,
+                                List<Integer> userDimensions, Map<BlockPos, BlockInfo> userGlobalBlockPreferences,
+                                Map<Character, BlockInfo> blockPreferenceMap, boolean flipped,
                                 boolean ignorePreviewCount) {
         this.definition = definition;
         this.flipped = flipped;
@@ -127,8 +113,26 @@ public class MultiblockSchemaInfo {
     @ApiStatus.Internal
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
+        refreshSchema(multiblockDefinition, DEFAULT_STRUCTURE, frontFacing, upFacing, isFlipped, onSchemaRefresh);
+    }
+
+    /**
+     * Refreshes the preview for a named structure in a multiblock definition.
+     * Each named structure gets its own schema instance so repeat/dimension preferences
+     * and its structure helper cannot leak between unrelated patterns.
+     */
+    @ApiStatus.Internal
+    public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, String structureName,
+                              Direction frontFacing, Direction upFacing, boolean isFlipped,
+                              @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        var patternSupplier = multiblockDefinition.getStructurePatterns().get(structureName);
+        if (patternSupplier == null) {
+            this.structureBlocks.clear();
+            this.structureHelper = null;
+            return;
+        }
+        IBlockPattern pattern = patternSupplier.get();
 
         if (this.structureHelper == null) {
             if (pattern instanceof BlockPattern blockPattern) {
@@ -137,62 +141,39 @@ public class MultiblockSchemaInfo {
                         this.userSliceRepeats.put(i, blockPattern.getSlices()[i].getMinRepeats());
                     }
                 }
-                // reinterpret slider values as slice repeats?
                 this.structureHelper = AbstractStructureHelper.blockPattern(this.userSliceRepeats);
-
             } else if (pattern instanceof ExpandablePattern expandablePattern) {
                 if (this.userDimensions.isEmpty()) {
                     expandablePattern.getBoundsConstraints().apply().stream()
                             .mapToInt(Pair::left)
                             .forEach(this.userDimensions::add);
                 }
-                // reinterpret slider values as bounds?
                 this.structureHelper = AbstractStructureHelper.expandable(this.userDimensions);
-
             } else {
-                // throw? log?
                 return;
             }
         }
 
         this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
                 frontFacing, upFacing, isFlipped);
-
-        Long2ReferenceMap<BlockState> schemaMap = new Long2ReferenceOpenHashMap<>();
-        this.blockCounts.clear();
-        for (var entry : resultStructure.entrySet()) {
-            BlockState state = entry.getValue().getBlockState();
-            schemaMap.put(entry.getKey().asLong(), state);
-            if (state.isAir()) continue;
-            this.blockCounts.merge(state.getBlock(), 1, Integer::sum);
-        }
-        if (this.mapSchema == null) {
-            this.mapSchema = new MutableSchema(schemaMap);
-        } else {
-            this.mapSchema.setBlocks(schemaMap);
-        }
         this.structureBlocks.clear();
         this.structureBlocks.putAll(resultStructure);
-
-        if (onSchemaRefresh != null) {
-            onSchemaRefresh.run();
-        }
+        if (onSchemaRefresh != null) onSchemaRefresh.run();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(definition.getId(), blockCounts, userGlobalBlockPreferences,
-                blockPreferences, minMaxPreferences, userSliceRepeats, userDimensions, flipped, ignorePreviewCount);
+        return Objects.hash(definition.getId(), userGlobalBlockPreferences, blockPreferences,
+                minMaxPreferences, userSliceRepeats, userDimensions, flipped, ignorePreviewCount);
     }
 
     @Override
     public boolean equals(Object obj) {
         if (!(obj instanceof MultiblockSchemaInfo other)) return false;
-        return definition.getId().equals(other.definition.getId()) && blockCounts.equals(other.blockCounts) &&
+        return definition.getId().equals(other.definition.getId()) &&
                 userGlobalBlockPreferences.equals(other.userGlobalBlockPreferences) &&
                 blockPreferences.equals(other.blockPreferences) && minMaxPreferences.equals(other.minMaxPreferences) &&
-                userSliceRepeats.equals(other.userSliceRepeats) &&
-                userDimensions.equals(other.userDimensions) && flipped == other.flipped &&
-                ignorePreviewCount == other.ignorePreviewCount;
+                userSliceRepeats.equals(other.userSliceRepeats) && userDimensions.equals(other.userDimensions) &&
+                flipped == other.flipped && ignorePreviewCount == other.ignorePreviewCount;
     }
 }

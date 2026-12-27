@@ -2,36 +2,25 @@ package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
-import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.EnumSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
-public class FluidRegulatorCover extends PumpCover {
+public class FluidRegulatorCover extends PumpCover implements IUICover {
 
     @SaveField
     @Getter
@@ -160,45 +149,6 @@ public class FluidRegulatorCover extends PumpCover {
 
     ///////////////////////////
     // ***** GUI ******//
-
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        super.createCoverUIRows(column, data, syncManager, settings);
-
-        var transferMode = new EnumSyncValue<>(TransferMode.class, this::getTransferMode, this::setTransferMode)
-                .allowC2S();
-        var transferSize = new IntSyncValue(this::getGlobalTransferLimit, this::setGlobalTransferLimit).allowC2S();
-        var transferBucketMode = new EnumSyncValue<>(BucketMode.class, this::getTransferBucketMode,
-                this::setTransferBucketMode).allowC2S();
-
-        syncManager.syncValue("transferMode", transferMode);
-        syncManager.syncValue("transferSize", transferSize);
-
-        GTMuiCoverUtil.addTransferModeRow(column, transferMode);
-
-        ParentWidget<?> transferSizeInput = GTMuiWidgets
-                .createIntInputWithBucketMode(transferSize, transferBucketMode, () -> Integer.MAX_VALUE)
-                .setEnabledIf($ -> shouldShowTransferSize());
-
-        transferSizeInput.visitChildren(w -> {
-            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
-            textFieldWidget.tooltipDynamic(r -> {
-                Component bucketMode = Component.translatable(transferBucketMode.getValue().tooltip);
-                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
-                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.transfer_exact_input", bucketMode)
-                            .withStyle(ChatFormatting.GRAY));
-                }
-                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
-                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.keep_exact_input", bucketMode)
-                            .withStyle(ChatFormatting.GRAY));
-                }
-            }).tooltipAutoUpdate(true);
-            return true;
-        });
-
-        column.child(transferSizeInput);
-    }
 
     private boolean shouldShowTransferSize() {
         if (this.transferMode == TransferMode.TRANSFER_ANY)

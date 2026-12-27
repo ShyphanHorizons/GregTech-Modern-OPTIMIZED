@@ -14,15 +14,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.widgets.layout.Flow;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -69,26 +64,13 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
             DimensionMarker dimMarker = GTRegistries.DIMENSION_MARKERS.getOptional(this.dimension.location())
-                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER, getDimensionName(this.dimension)));
-            ItemStack icon = dimMarker.getIcon();
+                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER,
+                            getDimensionName(this.dimension)));
             String dimTier = "T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier);
-
-            Flow dimConditionRow = Flow.row().coverChildrenHeight().widthRel(1f);
-
-            dimConditionRow.child(Text.lang("recipe_condition.gtceu.dimension", "").asWidget());
-
-            RecipeViewerSlotWidget<ItemStack, ?> displayWidget = RecipeViewerSlotWidget.create(ItemStack.class)
-                    .value(icon)
-                    .marginLeft(2)
-                    .recipeSlotRole(RecipeSlotRole.CATALYST)
-                    .background(IDrawable.NONE)
-                    .hoverBackground(IDrawable.NONE);
-
-            if (ConfigHolder.INSTANCE.compat.showDimensionTier) {
-                displayWidget.overlay(Text.str(dimTier).scale(0.75f));
-            }
-            dimConditionRow.child(displayWidget);
-            widget.textComponents.child(dimConditionRow);
+            widget.addWidget(new LabelWidget(0, widget.getSize().height,
+                    Component.translatable("recipe_condition.gtceu.dimension", "").getString() + " " +
+                            dimMarker.getIcon().getHoverName().getString() +
+                            (ConfigHolder.INSTANCE.compat.showDimensionTier ? " " + dimTier : "")));
         };
     }
 

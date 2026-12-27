@@ -1,10 +1,9 @@
 package com.gregtechceu.gtceu.api.capability.recipe;
 
-import com.gregtechceu.gtceu.GTCEu;
-
 import net.minecraft.util.StringRepresentable;
 
-import brachy.modularui.drawable.UITexture;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,13 +21,13 @@ public enum IO implements StringRepresentable {
 
     private final String localeName;
     @Getter
-    public final UITexture uiTexture;
+    public final IGuiTexture uiTexture;
     public final String lowercaseName;
 
     IO(String localeName) {
         this.localeName = localeName;
         this.lowercaseName = name().toLowerCase(Locale.ROOT);
-        this.uiTexture = UITexture.fullImage(GTCEu.id("textures/gui/icon/io_mode/" + localeName + ".png"));
+        this.uiTexture = new ResourceTexture("gtceu:textures/gui/icon/io_mode/" + localeName + ".png");
     }
 
     @Override

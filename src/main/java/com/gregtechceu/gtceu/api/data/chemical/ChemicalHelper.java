@@ -186,7 +186,7 @@ public class ChemicalHelper {
         return getDust(materialStack);
     }
 
-    public static @Nullable MaterialEntry getMaterialEntry(ItemLike itemLike) {
+    public static synchronized @Nullable MaterialEntry getMaterialEntry(ItemLike itemLike) {
         // asItem is a bit slow, avoid calling it multiple times
         var itemKey = itemLike.asItem();
         var materialEntry = ITEM_MATERIAL_ENTRY_COLLECTED.get(itemKey);

@@ -13,26 +13,17 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.FluidDrillLogic;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.utils.serialization.network.ByteBufAdapters;
-import brachy.modularui.value.sync.*;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -63,42 +54,38 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
     }
 
     @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
+    public void addDisplayText(java.util.List<Component> textList) {
+        if (!isFormed()) {
+            var tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+            return;
+        }
+        long maxVoltage = getMaxVoltage();
+        int voltageTier = com.gregtechceu.gtceu.utils.GTUtil.getFloorTierByVoltage(maxVoltage);
+        textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick",
+                maxVoltage, com.gregtechceu.gtceu.api.GTValues.VNF[voltageTier]));
 
-        IntSyncValue fluidAmount = new IntSyncValue(() -> getRecipeLogic().getFluidToProduce());
-
-        var veinMaterial = GenericSyncValue.<RegistryFriendlyByteBuf, Component>builder(Component.class)
-                .adapter(ByteBufAdapters.COMPONENT)
-                .getter(() -> {
-                    if (getRecipeLogic().getVeinFluid() != null) {
-                        return getRecipeLogic().getVeinFluid().getFluidType()
-                                .getDescription().copy().withStyle(ChatFormatting.GREEN);
-                    } else {
-                        return Component.translatable("gui.gtceu.machine.fluid_rig.no_fluid_in_area")
-                                .withStyle(ChatFormatting.RED);
-                    }
-                }).build();
-
-        syncManager.syncValue("veinMaterial", veinMaterial);
-        syncManager.syncValue("fluidAmount", fluidAmount);
-
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.fluid_rig.fluid_amount",
-                Component.literal(FormattingUtil.formatNumbers(
-                        fluidAmount.getIntValue() * 20L / FluidDrillLogic.MAX_PROGRESS) + "/s")
-                        .withStyle(ChatFormatting.BLUE)))
-                .asWidget().setEnabledIf($ -> isFormed()));
-
-        widgets.add(Text
-                .dynamic(() -> Component.translatable("gui.gtceu.machine.fluid_rig.drilled_fluid",
-                        veinMaterial.getValue()))
-                .asWidget()
-                .setEnabledIf($ -> isFormed()));
-
-        return widgets;
+        if (getRecipeLogic().getVeinFluid() != null) {
+            var drilledFluid = getRecipeLogic().getVeinFluid();
+            Component fluidInfo = drilledFluid.getFluidType().getDescription().copy()
+                    .withStyle(net.minecraft.ChatFormatting.GREEN);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", fluidInfo)
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            Component amountInfo = Component.literal(com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatNumbers(
+                    getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/s")
+                    .withStyle(net.minecraft.ChatFormatting.BLUE);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount", amountInfo)
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else {
+            Component noFluid = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
+                    .withStyle(net.minecraft.ChatFormatting.RED);
+            textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", noFluid)
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
     }
 
     public static int getDepletionChance(int tier) {
@@ -121,7 +108,7 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
         return 1;
     }
 
-    public static Block getCasingState(int tier) {
+    public static net.minecraft.world.level.block.Block getCasingState(int tier) {
         if (tier == GTValues.MV)
             return GTBlocks.CASING_STEEL_SOLID.get();
         if (tier == GTValues.HV)

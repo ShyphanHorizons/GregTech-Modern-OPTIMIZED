@@ -4,7 +4,8 @@ import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.resources.ResourceLocation;
 
-import brachy.modularui.drawable.UITexture;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import lombok.Getter;
 
 public enum BucketMode {
@@ -15,13 +16,13 @@ public enum BucketMode {
     @Getter
     public final String tooltip;
     @Getter
-    public final UITexture icon;
+    public final IGuiTexture icon;
 
     public final int multiplier;
 
     BucketMode(String tooltip, ResourceLocation texture, int multiplier) {
         this.tooltip = tooltip;
-        this.icon = UITexture.fullImage(texture);
+        this.icon = new ResourceTexture(texture);
         this.multiplier = multiplier;
     }
 }

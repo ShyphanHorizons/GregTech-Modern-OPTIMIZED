@@ -5,9 +5,14 @@ import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.IEnergyInfoProvider;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
@@ -18,7 +23,6 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.block.BatteryBlock;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
@@ -28,17 +32,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Player;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BigIntegerSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
 import com.google.common.annotations.VisibleForTesting;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +52,7 @@ import java.time.Duration;
 import java.util.*;
 
 public class PowerSubstationMachine extends WorkableMultiblockMachine
-                                    implements IEnergyInfoProvider, IMuiMachine, IVoidable {
+                                    implements IEnergyInfoProvider, IVoidable, IDisplayUIMachine {
 
     // Structure Constants
     public static final int MAX_BATTERY_LAYERS = 18;
@@ -276,97 +281,100 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
     }
 
     @Override
+    public void addDisplayText(List<Component> textList) {
+        IDisplayUIMachine.super.addDisplayText(textList);
+        if (!isFormed()) return;
+
+        if (!isWorkingEnabled()) {
+            textList.add(Component.translatable("gtceu.multiblock.work_paused"));
+        } else if (isActive()) {
+            textList.add(Component.translatable("gtceu.multiblock.running"));
+            int currentProgress = (int) (recipeLogic.getProgressPercent() * 100);
+            double maxInSec = (float) recipeLogic.getDuration() / 20.0f;
+            double currentInSec = (float) recipeLogic.getProgress() / 20.0f;
+            textList.add(Component.translatable("gtceu.multiblock.progress",
+                    String.format(java.util.Locale.ROOT, "%.2f", currentInSec),
+                    String.format(java.util.Locale.ROOT, "%.2f", maxInSec), currentProgress));
+        } else {
+            textList.add(Component.translatable("gtceu.multiblock.idling"));
+        }
+
+        if (energyBank != null) {
+            BigInteger energyStored = energyBank.getStored();
+            BigInteger energyCapacity = energyBank.getCapacity();
+            Style gold = Style.EMPTY.withColor(ChatFormatting.GOLD);
+            Style darkRed = Style.EMPTY.withColor(ChatFormatting.DARK_RED);
+            Style green = Style.EMPTY.withColor(ChatFormatting.GREEN);
+            Style red = Style.EMPTY.withColor(ChatFormatting.RED);
+
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.stored",
+                    Component.literal(FormattingUtil.formatNumbers(energyStored)).setStyle(gold)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.capacity",
+                    Component.literal(FormattingUtil.formatNumbers(energyCapacity)).setStyle(gold)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.passive_drain",
+                    Component.literal(FormattingUtil.formatNumbers(getPassiveDrain())).setStyle(darkRed)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.average_in",
+                    Component.literal(FormattingUtil.formatNumbers(inputPerSec / 20)).setStyle(green))
+                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                            Component.translatable("gtceu.multiblock.power_substation.average_in_hover")))));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.average_out",
+                    Component.literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec / 20))).setStyle(red))
+                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                            Component.translatable("gtceu.multiblock.power_substation.average_out_hover")))));
+
+            if (inputPerSec > outputPerSec) {
+                BigInteger seconds = energyCapacity.subtract(energyStored)
+                        .divide(BigInteger.valueOf(inputPerSec - outputPerSec));
+                textList.add(Component.translatable("gtceu.multiblock.power_substation.time_to_fill",
+                        getTimeToFillDrainText(seconds).setStyle(green)));
+            } else if (inputPerSec < outputPerSec) {
+                BigInteger seconds = energyStored.divide(BigInteger.valueOf(outputPerSec - inputPerSec));
+                textList.add(Component.translatable("gtceu.multiblock.power_substation.time_to_drain",
+                        getTimeToFillDrainText(seconds).setStyle(red)));
+            }
+        }
+    }
+
+    @Override
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 190, 125);
+        DraggableScrollableWidgetGroup screen = new DraggableScrollableWidgetGroup(4, 4, 182, 117)
+                .setBackground(getScreenTexture());
+        screen.addWidget(new LabelWidget(4, 5, self().getBlockState().getBlock().getDescriptionId()));
+        screen.addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
+                .textSupplier(getLevel() != null && getLevel().isClientSide ? null : this::addDisplayText)
+                .setMaxWidthLimit(150)
+                .clickHandler(this::handleDisplayClick));
+        for (Widget additionalWidget : getDefinition().getAdditionalDisplay().getAdditionalWidgets(this)) {
+            if (additionalWidget != null) screen.addWidget(additionalWidget);
+        }
+        group.addWidget(screen);
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        return group;
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return new ModularUI(198, 208, this, player).widget(new FancyMachineUIWidget(this, 198, 208));
+    }
+
+    @Override
+    public List<IFancyUIProvider> getSubTabs() {
+        return getParts().stream().filter(Objects::nonNull).filter(IFancyUIProvider.class::isInstance)
+                .map(IFancyUIProvider.class::cast).toList();
+    }
+
+    @Override
+    public void attachTooltips(TooltipsPanel panel) {
+        for (var part : getParts()) {
+            part.getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
+                    .map(IFancyTooltip.class::cast).forEach(panel::attachTooltips);
+        }
+    }
+
+    @Override
     public boolean supportsBigIntEnergyValues() {
         return true;
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        mainWidget.child(getMainTextPanel(syncManager).margin(4, 2));
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        List<IWidget> widgets = new ArrayList<>();
-
-        BigIntegerSyncValue energyStored = new BigIntegerSyncValue(energyBank::getStored, null);
-        syncManager.syncValue("energyStored", energyStored);
-
-        BigIntegerSyncValue capacity = new BigIntegerSyncValue(energyBank::getCapacity, null);
-        syncManager.syncValue("capacity", capacity);
-
-        LongSyncValue passiveDrain = new LongSyncValue(this::getPassiveDrain);
-        syncManager.syncValue("passiveDrain", passiveDrain);
-
-        LongSyncValue inputPerSec = new LongSyncValue(() -> this.inputPerSec);
-        syncManager.syncValue("inputPerSec", inputPerSec);
-
-        LongSyncValue outputPerSec = new LongSyncValue(() -> this.outputPerSec);
-        syncManager.syncValue("outputPerSec", outputPerSec);
-
-        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
-                () -> Component.translatable("gui.gtceu.machine.running").withStyle(ChatFormatting.GREEN),
-                () -> Component.translatable("gui.gtceu.machine.waiting").withStyle(ChatFormatting.RED)));
-
-        widgets.add(Text.dynamic(() -> {
-            var storedComponent = Component.literal(FormattingUtil.formatNumbers(energyStored.getValue()));
-            return Component.translatable("gui.gtceu.machine.power_substation.stored",
-                    storedComponent.withStyle(ChatFormatting.GOLD));
-        }).asWidget());
-
-        widgets.add(Text.dynamic(() -> {
-            var capacityComponent = Component.literal(FormattingUtil.formatNumbers(capacity.getValue()));
-            return Component.translatable("gui.gtceu.machine.power_substation.capacity",
-                    capacityComponent.withStyle(ChatFormatting.GOLD));
-        }).asWidget());
-
-        widgets.add(Text.dynamic(() -> {
-            var passiveDrainComponent = Component.literal(FormattingUtil.formatNumbers(passiveDrain.getLongValue()));
-            return Component.translatable("gui.gtceu.machine.power_substation.passive_drain",
-                    passiveDrainComponent.withStyle(ChatFormatting.DARK_RED));
-        }).asWidget());
-
-        widgets.add(Text.dynamic(() -> {
-            var avgInComponent = Component.literal(FormattingUtil.formatNumbers(inputPerSec.getLongValue() / 20));
-            return Component.translatable("gui.gtceu.machine.power_substation.average_in",
-                    avgInComponent.withStyle(ChatFormatting.GREEN));
-        })
-                .asWidget()
-                .tooltip(t -> t.addLine(Component.translatable("gui.gtceu.machine.power_substation.average_in_hover"))));
-
-        widgets.add(Text.dynamic(() -> {
-            var avgOutComponent = Component
-                    .literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20)));
-            return Component
-                    .translatable("gui.gtceu.machine.power_substation.average_out",
-                            avgOutComponent.withStyle(ChatFormatting.RED));
-        }).asWidget()
-                .tooltip(t -> t.addLine(Component.translatable("gui.gtceu.machine.power_substation.average_out_hover"))));
-
-        widgets.add(Text.dynamic(() -> {
-            if (inputPerSec.getLongValue() <= outputPerSec.getLongValue())
-                return Component.empty();
-            BigInteger timeToFillSeconds = capacity.getValue().subtract(energyStored.getValue())
-                    .divide(BigInteger.valueOf(inputPerSec.getLongValue() - outputPerSec.getLongValue()));
-            return Component.translatable("gui.gtceu.machine.power_substation.time_to_fill",
-                    getTimeToFillDrainText(timeToFillSeconds).withStyle(ChatFormatting.GREEN));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> inputPerSec.getLongValue() > outputPerSec.getLongValue()));
-
-        widgets.add(Text.dynamic(() -> {
-            if (inputPerSec.getLongValue() >= outputPerSec.getLongValue())
-                return Component.empty();
-            BigInteger timeToDrainSeconds = energyStored.getValue()
-                    .divide(BigInteger.valueOf(outputPerSec.getLongValue() - inputPerSec.getLongValue()));
-            return Component.translatable("gui.gtceu.machine.power_substation.time_to_drain",
-                    getTimeToFillDrainText(timeToDrainSeconds).withStyle(ChatFormatting.RED));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> inputPerSec.getLongValue() < outputPerSec.getLongValue()));
-
-        return widgets;
     }
 
     public static class PowerStationEnergyBank extends MachineTrait {

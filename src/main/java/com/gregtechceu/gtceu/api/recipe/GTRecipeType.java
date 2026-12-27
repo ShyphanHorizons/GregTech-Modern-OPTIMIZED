@@ -114,6 +114,10 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         category.setXEIVisible(properties.recipeViewerCategoryVisible());
     }
 
+    public boolean hasResearchSlot() {
+        return hasResearchSlot;
+    }
+
     public ResourceKey<RecipeType<?>> getKey() {
         return ResourceKey.create(Registries.RECIPE_TYPE, id);
     }

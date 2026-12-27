@@ -4,7 +4,7 @@ configuration = "3.1.1-neoforge"
 jei = "19.70.0.469"
 emi = "1.1.24+1.21.1"
 ae2 = "19.2.8"
-mui = "3.3.1-SNAPSHOT"
+ldlib = "1.0.35.a"
 kubejs = "2101.7.2-build.336"
 rhino = "2101.2.7-build.81"
 create = "6.0.10-281"
@@ -59,7 +59,7 @@ observable = "5733591"
 registrate          = { module = "com.tterrag.registrate:Registrate", version.ref = "registrate" }
 configuration       = { module = "dev.toma.configuration:configuration-1.21.1", version.ref = "configuration" }
 
-mui = { module = "brachy.modularui:modularui-mc1.21.1", version.ref = "mui" }
+ldlib = { module = "com.lowdragmc.ldlib:ldlib-neoforge-1.21.1", version.ref = "ldlib" }
 jei-common-api      = { module = "mezz.jei:jei-1.21.1-common-api", version.ref = "jei" }
 jei-neoforge-api    = { module = "mezz.jei:jei-1.21.1-neoforge-api", version.ref = "jei" }
 jei-neoforge-impl   = { module = "mezz.jei:jei-1.21.1-neoforge", version.ref = "jei" }

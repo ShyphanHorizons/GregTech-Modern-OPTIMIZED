@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
 import net.minecraft.ChatFormatting;
@@ -24,16 +23,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.TextWidget;
 import lombok.Getter;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -214,68 +204,5 @@ public class LargeCombustionEngineMachine extends WorkableElectricMultiblockMach
         return Component.translatable(isExtreme() ?
                 "gui.gtceu.machine.large_combustion_engine.liquid_oxygen_boosted" :
                 "gui.gtceu.machine.large_combustion_engine.oxygen_boosted");
-    }
-
-    @Override
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-        BooleanSyncValue isActive = syncManager.getOrCreateSyncHandler("isActive", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isActive));
-
-        BooleanSyncValue hasLubricant = new BooleanSyncValue(this::hasLubricant);
-        BooleanSyncValue isBoostAllowed = new BooleanSyncValue(this::isBoostAllowed);
-        BooleanSyncValue isOxygenBoosted = new BooleanSyncValue(this::isBoosted);
-
-        LongSyncValue euOutput = new LongSyncValue(this::getCurrentProduction);
-        LongSyncValue engineVoltage = new LongSyncValue(this::getDisplayRecipeVoltage);
-
-        syncManager.syncValue("hasLubricant", hasLubricant);
-        syncManager.syncValue("isBoostAllowed", isBoostAllowed);
-        syncManager.syncValue("isOxygenBoosted", isOxygenBoosted);
-
-        syncManager.syncValue("euOutput", euOutput);
-        syncManager.syncValue("engineVoltage", engineVoltage);
-
-        var hasLubricantWarning = Text.lang(
-                "gui.gtceu.machine.large_combustion_engine.no_lubricant")
-                .withStyle(ChatFormatting.RED)
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && !hasLubricant.getBoolValue());
-
-        var boostDisallowed = Text.lang(
-                "gui.gtceu.machine.large_combustion_engine.boost_disallowed")
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue() && !isBoostAllowed.getBoolValue());
-
-        var canBoost = new TextWidget<>(getBoostPrompt())
-                .setEnabledIf(w -> isFormed.getBoolValue() && isBoostAllowed.getBoolValue() &&
-                        !isOxygenBoosted.getBoolValue());
-
-        var isBoosted = new TextWidget<>(getBoostMessage())
-                .setEnabledIf(
-                        w -> isFormed.getBoolValue() && isActive.getBoolValue() && isBoostAllowed.getBoolValue() &&
-                                isOxygenBoosted.getBoolValue());
-
-        List<IWidget> widgets = new ArrayList<>();
-
-        widgets.add(GTMultiblockTextUtil.addEnergyTierLine(this, syncManager));
-
-        widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager, euOutput, engineVoltage, true));
-        widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addRecipeTypeField(this, syncManager));
-
-        widgets.add(hasLubricantWarning);
-        widgets.add(boostDisallowed);
-        widgets.add(canBoost);
-        widgets.add(isBoosted);
-
-        widgets.addAll(getDefinition().getAdditionalDisplay().getAdditionalWidgets(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addTotalRunsLine(this, syncManager));
-        widgets.add(GTMultiblockTextUtil.addOutputLines(this, syncManager));
-        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
-
-        return widgets;
     }
 }

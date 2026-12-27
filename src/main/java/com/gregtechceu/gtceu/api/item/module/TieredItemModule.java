@@ -10,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class TieredItemModule extends ItemModule implements ITieredItemModule {
@@ -18,7 +17,7 @@ public abstract class TieredItemModule extends ItemModule implements ITieredItem
     @Getter
     private final int tier;
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     private @Nullable Holder<ItemModule>[] otherTierModules;
 
     private final ResourceLocation baseLocation;

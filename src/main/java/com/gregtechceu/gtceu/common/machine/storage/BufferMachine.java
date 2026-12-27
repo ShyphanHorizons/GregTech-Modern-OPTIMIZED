@@ -3,28 +3,18 @@ package com.gregtechceu.gtceu.common.machine.storage;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.TieredMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.SlotGroupWidget;
-import brachy.modularui.widgets.slot.FluidSlot;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import lombok.Getter;
 
 import java.util.List;
 
-public class BufferMachine extends TieredMachine implements IMuiMachine {
+public class BufferMachine extends TieredMachine implements IFancyUIMachine {
 
     public static final int TANK_SIZE = 64000;
 
@@ -58,36 +48,32 @@ public class BufferMachine extends TieredMachine implements IMuiMachine {
         return tier + 2;
     }
 
-    ////////////////////////////////
-    // ********** GUI *********** //
-    ////////////////////////////////
-
-    // TODO MUI: Needs EIO widget
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        for (int i = 0; i < tank.getTanks(); i++) {
-            syncManager.syncValue("fluids", i, SyncHandlers.fluidSlot(tank.getStorages()[i]));
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int invTier = getTankSize(tier);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0,
+                18 * (invTier + 1) + 16, 18 * invTier + 16);
+        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(
+                4, 4, 18 * (invTier + 1) + 8, 18 * invTier + 8);
+
+        int index = 0;
+        for (int y = 0; y < invTier; y++) {
+            for (int x = 0; x < invTier; x++) {
+                container.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(
+                        inventory.storage, index++, 4 + x * 18, 4 + y * 18, true, true)
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+            }
         }
 
-        SlotGroup slotGroup = new SlotGroup("inventory", inventory.getSlots());
-
-        int size = tank.getTanks();
-        String[] matrix = new String[size];
-        for (int i = 0; i < size; i++) {
-            String row = "I".repeat(size) + "F";
-            matrix[i] = row;
+        index = 0;
+        for (int y = 0; y < invTier; y++) {
+            container.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(
+                    tank, index++, 4 + invTier * 18, 4 + y * 18, true, true)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT));
         }
 
-        SlotGroupWidget slotWidget = SlotGroupWidget.builder()
-                .matrix(matrix)
-                .key('I', i -> new ItemSlot()
-                        .slot(new ModularSlot(inventory, i)
-                                .slotGroup(slotGroup)))
-                .key('F', i -> new FluidSlot()
-                        .syncHandler("fluids", i))
-                .build();
-
-        mainWidget.child(slotWidget.center().margin(0, 10));
+        container.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
     }
 }

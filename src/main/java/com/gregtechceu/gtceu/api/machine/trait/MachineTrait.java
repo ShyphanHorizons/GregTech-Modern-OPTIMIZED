@@ -44,7 +44,7 @@ public abstract class MachineTrait implements ISyncManaged {
     protected Predicate<@Nullable Direction> capabilityValidator = $ -> true;
 
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     private @Nullable String traitName;
     /**
      * The trait's callback priority. Traits with a higher priority will have their events fired

@@ -38,17 +38,13 @@ import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitivePumpMa
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomLogic;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
 import com.gregtechceu.gtceu.common.machine.trait.CleanroomReceiverTrait;
-import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -57,15 +53,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.utils.serialization.network.ByteBufAdapters;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.GenericSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.value.sync.StringSyncValue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import lombok.Getter;
@@ -421,113 +408,55 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         return machine instanceof PrimitivePumpMachine;
     }
 
-    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
-        var state = patternStates.get(DEFAULT_STRUCTURE);
-        List<IWidget> widgets = new ArrayList<>();
+    @Override
+    public void addDisplayText(List<Component> textList) {
+        if (!isFormed()) {
+            var tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+            return;
+        }
+        long maxVoltage = getMaxVoltage();
+        if (maxVoltage > 0) {
+            String voltageName = com.gregtechceu.gtceu.api.GTValues.VNF[com.gregtechceu.gtceu.utils.GTUtil
+                    .getFloorTierByVoltage(maxVoltage)];
+            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+        }
 
-        // Machine generic sync handlers
-        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isFormed));
-        BooleanSyncValue workingEnabled = syncManager.getOrCreateSyncHandler("workingEnabled", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWorkingEnabled, this.recipeLogic::setWorkingEnabled));
-        BooleanSyncValue active = syncManager.getOrCreateSyncHandler("isActive", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isActive));
-        BooleanSyncValue waiting = syncManager.getOrCreateSyncHandler("isWaiting", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWaiting));
+        if (cleanroomType != null) {
+            textList.add(Component.translatable(cleanroomType.getTranslationKey()));
+        }
 
-        // Energy bank specific sync handlers
-        // These will not be called anywhere else, so we can create them directly instead of using
-        // getOrCreateSyncHandler
+        if (!isWorkingEnabled()) {
+            textList.add(Component.translatable("gtceu.multiblock.work_paused"));
+        } else if (getRecipeLogic().isActive()) {
+            textList.add(Component.translatable("gtceu.multiblock.running"));
+            int currentProgress = (int) (getRecipeLogic().getProgressPercent() * 100);
+            double maxInSec = getRecipeLogic().getDuration() / 20.0;
+            double currentInSec = getRecipeLogic().getProgress() / 20.0;
+            textList.add(Component.translatable("gtceu.multiblock.progress",
+                    String.format("%.2f", currentInSec), String.format("%.2f", maxInSec), currentProgress));
+        } else {
+            textList.add(Component.translatable("gtceu.multiblock.idling"));
+        }
 
-        LongSyncValue maxVoltage = new LongSyncValue(this::getMaxVoltage);
-        syncManager.syncValue("maxVoltage", maxVoltage);
+        if (getRecipeLogic().isWaiting()) {
+            textList.add(Component.translatable("gtceu.multiblock.waiting")
+                    .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)));
+        }
 
-        StringSyncValue cleanroomTranslationKey = new StringSyncValue(() -> {
-            if (this.cleanroomType == null) return "";
-            return this.cleanroomType.getTranslationKey();
-        });
-        syncManager.syncValue("cleanroomTranslationKey", cleanroomTranslationKey);
-
-        BooleanSyncValue cleanroomTypeIsNull = new BooleanSyncValue(() -> this.cleanroomType == null);
-        syncManager.syncValue("cleanroomTypeIsNull", cleanroomTypeIsNull);
-
-        BooleanSyncValue cleanroomProviderTraitIsActive = new BooleanSyncValue(this.cleanroomProviderTrait::isActive);
-        syncManager.syncValue("cleanroomProviderTrait", cleanroomProviderTraitIsActive);
-
-        IntSyncValue cleanAmount = new IntSyncValue(() -> this.cleanAmount);
-        syncManager.syncValue("cleanAmount", cleanAmount);
-
-        GenericSyncValue<RegistryFriendlyByteBuf, Component> distComponent = GenericSyncValue
-                .<RegistryFriendlyByteBuf, Component>builder(Component.class)
-                .adapter(ByteBufAdapters.COMPONENT)
-                .getter(() -> Component.translatable("multiblock.gtceu.dimensions.1", bounds.get(3) + bounds.get(4) + 1,
-                        bounds.get(1) + 1,
-                        bounds.get(4) + bounds.get(5) + 1))
-                .build();
-        syncManager.syncValue("distComponent", distComponent);
-
-        widgets.add(Text.dynamic(() -> {
-            Component voltageName = GTValues.VNC[GTUtil.getFloorTierByVoltage(maxVoltage.getLongValue())];
-            return Component.translatable("gui.gtceu.machine.max_eut", maxVoltage.getLongValue(),
-                    voltageName);
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && maxVoltage.getLongValue() > 0));
-
-        widgets.add(Text.dynamic(() -> {
-            if (cleanroomTypeIsNull.getBoolValue()) {
-                return Component.empty();
-            } else {
-                return Component.translatable(cleanroomTranslationKey.getStringValue());
-            }
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomTypeIsNull.getBoolValue()));
-
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.work_paused"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !workingEnabled.getBoolValue()));
-
-        widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
-
-        widgets.add(Text.lang("gui.gtceu.machine.idling")
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
-                        !active.getBoolValue()));
-
-        widgets.add(Text
-                .of(Component.translatable("gui.gtceu.machine.waiting")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && waiting.getBoolValue()));
-
-        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.clean_state"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && cleanroomProviderTraitIsActive.getBoolValue()));
-        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.dirty_state"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomProviderTraitIsActive.getBoolValue()));
-
-        widgets.add(Text.dynamic(
-                () -> Component.translatable("gui.gtceu.machine.cleanroom.clean_amount", cleanAmount.getIntValue()))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-
-        widgets.add(Text.of(Component.translatable("multiblock.gtceu.dimensions.0"))
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(distComponent::getValue)
-                .asWidget()
-                .setEnabledIf((widget) -> isFormed.getBoolValue()));
-
-        return widgets;
-
-        /*
-         * if (state.hasError()) {
-         * var comp = state.getError().getErrorInfo();
-         * textList.addAll(comp);
-         * }
-         */
+        textList.add(Component.translatable(cleanAmount >= CLEAN_AMOUNT_THRESHOLD ?
+                "gtceu.multiblock.cleanroom.clean_state" : "gtceu.multiblock.cleanroom.dirty_state"));
+        textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount));
+        textList.add(Component.translatable("gtceu.multiblock.dimensions.0"));
+        if (bounds.size() >= 6) {
+            textList.add(Component.translatable("gtceu.multiblock.dimensions.1",
+                    bounds.get(2) + bounds.get(3) + 1, bounds.get(1) + 1,
+                    bounds.get(4) + bounds.get(5) + 1));
+        }
     }
 
     /**

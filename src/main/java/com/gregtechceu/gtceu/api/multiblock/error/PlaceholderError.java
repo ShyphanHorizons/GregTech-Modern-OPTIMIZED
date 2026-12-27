@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.api.multiblock.error;
 
 import net.minecraft.core.BlockPos;
 
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.mojang.serialization.MapCodec;
 
 public class PlaceholderError extends PatternError {
@@ -24,7 +24,7 @@ public class PlaceholderError extends PatternError {
 
     @Override
     public PatternErrorUI getPatternErrorUIModifier() {
-        return (parent) -> parent.child(Text.str("Placeholder error").asWidget());
+        return parent -> parent.addWidget(new LabelWidget(0, 0, "Placeholder error"));
     }
 
     @Override

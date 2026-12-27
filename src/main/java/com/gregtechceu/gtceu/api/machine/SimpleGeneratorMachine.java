@@ -17,7 +17,7 @@ import lombok.Getter;
 /**
  * All singleblock generators are implemented here.
  */
-public class SimpleGeneratorMachine extends WorkableTieredMachine {
+public class SimpleGeneratorMachine extends WorkableTieredMachine implements com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine {
 
     @Getter
     private final EnvironmentalHazardEmitterTrait hazardEmitter;
@@ -83,6 +83,27 @@ public class SimpleGeneratorMachine extends WorkableTieredMachine {
     @Override
     public boolean canVoidRecipeOutputs(RecipeCapability<?> capability) {
         return capability != EURecipeCapability.CAP;
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var template = com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder.createWidget(this);
+        var editableUI = createEnergyBar();
+        var energyBar = editableUI.createDefault();
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0,
+                Math.max(energyBar.getSize().width + template.getSize().width + 4 + 8, 172),
+                Math.max(template.getSize().height + 8, energyBar.getSize().height + 8));
+        var size = group.getSize();
+        energyBar.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(
+                3, (size.height - energyBar.getSize().height) / 2));
+        template.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(
+                (size.width - energyBar.getSize().width - 4 - template.getSize().width) / 2 +
+                        2 + energyBar.getSize().width + 2,
+                (size.height - template.getSize().height) / 2));
+        group.addWidget(energyBar);
+        group.addWidget(template);
+        editableUI.setupUI(group, this);
+        return group;
     }
 
     @Override

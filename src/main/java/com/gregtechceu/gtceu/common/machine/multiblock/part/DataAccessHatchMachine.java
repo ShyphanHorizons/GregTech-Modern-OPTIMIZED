@@ -6,8 +6,10 @@ import com.gregtechceu.gtceu.api.capability.IDataAccessHatch;
 import com.gregtechceu.gtceu.api.capability.IMonitorComponent;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -17,8 +19,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.research.DataBankMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 import com.gregtechceu.gtceu.utils.ResearchManager;
@@ -31,11 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
 import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import lombok.Getter;
@@ -47,7 +42,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public class DataAccessHatchMachine extends TieredPartMachine
-                                    implements IMuiMachine, IDataAccessHatch, IDataInfoProvider, IMonitorComponent {
+                                    implements IFancyUIMachine, IDataAccessHatch, IDataInfoProvider, IMonitorComponent {
 
     private final Set<GTRecipe> recipes;
     @Getter
@@ -84,16 +79,21 @@ public class DataAccessHatchMachine extends TieredPartMachine
         };
     }
 
-    // TODO MUI: Might need EIO widget? Not sure
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        var grid = GTMuiMachineUtil.createSlotGroupFromInventory(importItems.storage, "data_inventory",
-                getInventorySize(), 'I',
-                i -> i.background(GTGuiTextures.SLOT, GTGuiTextures.DATA_ORB_OVERLAY), syncManager,
-                GTMuiMachineUtil.createSquareMatrix(importItems.getSlots(), 'I'));
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        int rowSize = (int) Math.sqrt(getInventorySize());
+        int xOffset = 18 * rowSize / 2;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 18 * rowSize, 18 * rowSize);
 
-        mainWidget.child(grid.center());
+        for (int y = 0; y < rowSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                int index = y * rowSize + x;
+                group.addWidget(new SlotWidget(importItems.storage, index,
+                        rowSize * 9 + x * 18 - xOffset, y * 18, true, true)
+                        .setBackgroundTexture(GuiTextures.SLOT));
+            }
+        }
+        return group;
     }
 
     @Override
@@ -174,8 +174,8 @@ public class DataAccessHatchMachine extends TieredPartMachine
     }
 
     @Override
-    public IDrawable getIcon() {
-        return GTGuiTextures.DATA_HATCH;
+    public com.lowdragmc.lowdraglib.gui.texture.IGuiTexture getIcon() {
+        return new com.lowdragmc.lowdraglib.gui.texture.ResourceTexture(com.gregtechceu.gtceu.GTCEu.id("textures/item/data_module.png"));
     }
 
     @Override

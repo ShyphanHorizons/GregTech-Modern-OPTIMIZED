@@ -76,11 +76,11 @@ public class FluidBuilder {
     private int burnTime = 0;
 
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     @Nullable
     private ResourceLocation still = null;
     @Getter
-    @Setter(onMethod_ = @ApiStatus.Internal)
+    @Setter
     @Nullable
     private ResourceLocation flowing = null;
     @Getter

@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 
-import brachy.modularui.api.drawable.Text;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -57,7 +56,7 @@ public class PatternStringError extends PatternError {
 
     @Override
     public PatternErrorUI getPatternErrorUIModifier() {
-        return (parent) -> parent.child(Text.of(component).asWidget());
+        return parent -> PatternErrorUI.addText(parent, component, 0);
     }
 
     @Override

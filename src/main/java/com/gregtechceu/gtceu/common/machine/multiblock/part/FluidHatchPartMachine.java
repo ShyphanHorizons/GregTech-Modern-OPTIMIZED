@@ -3,10 +3,13 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.PhantomFluidWidget;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
+import com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredIOPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.misc.FilteredFluidTank;
@@ -15,14 +18,9 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -34,30 +32,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Alignment;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.FluidSlotSyncHandler;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.FluidSlot;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.function.Supplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMachine, IPaintable {
+public class FluidHatchPartMachine extends TieredIOPartMachine implements IFancyUIMachine, IPaintable {
 
     public static final int INITIAL_TANK_CAPACITY_1X = 8 * FluidType.BUCKET_VOLUME;
     public static final int INITIAL_TANK_CAPACITY_4X = 2 * FluidType.BUCKET_VOLUME;
@@ -155,7 +141,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
     //////////////////////////////////////
 
     @Override
-    public void onNeighborChanged(Block block, BlockPos fromPos, boolean isMoving) {
+    public void onNeighborChanged(net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean isMoving) {
         super.onNeighborChanged(block, fromPos, isMoving);
         updateTankSubscription();
     }
@@ -245,100 +231,83 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
         return true;
     }
 
-    private Component getFluidNameText() {
-        return this.tank.getFluidInTank(0).isEmpty() ?
-                GTCommonComponents.EMPTY :
-                this.tank.getFluidInTank(0).getHoverName();
-    }
-
-    private Component getFluidAmountText() {
-        return Component.literal(FormattingUtil.formatBuckets(this.tank.getFluidInTank(0).getAmount()));
-    }
-
-    private Component getFluidText() {
-        return getFluidNameText().copy().append("\n").append(getFluidAmountText());
-    }
-
     public String getFormattedFluidAmount(FluidStack fluidStack) {
         return String.format("%,d", fluidStack.isEmpty() ? 0 : fluidStack.getAmount());
     }
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        mainWidget.child(hasMultipleTanks() ? createMultiSlotUI(guiData, syncManager, settings) :
-                createSingleSlotUI(syncManager));
-    }
+    public Widget createUIWidget() {
+        if (slots == 1) {
+            WidgetGroup group = new WidgetGroup(0, 0, 89, 63);
+            group.addWidget(new ImageWidget(4, 4, 81, 55, GuiTextures.DISPLAY));
 
-    protected Flow createSingleSlotUI(PanelSyncManager syncManager) {
-        Supplier<IWidget> lockedFluidSlotSupplier = null;
-        Supplier<IWidget> lockButtonSupplier = null;
+            TankWidget tankWidget;
+            if (io == IO.OUT && tank instanceof LockableFluidTank lockableTank) {
+                group.addWidget(new PhantomFluidWidget(lockableTank.getLockedFluid(), 0, 67, 40, 18, 18,
+                        () -> lockableTank.getLockedFluid().getFluid(), fluid -> {
+                            if (!tank.getFluidInTank(0).isEmpty()) return;
+                            if (fluid == null || fluid.isEmpty()) {
+                                lockableTank.setLocked(false);
+                            } else {
+                                lockableTank.setLocked(true, fluid.copyWithAmount(1));
+                            }
+                        }).setShowAmount(false).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
 
-        if (tank instanceof LockableFluidTank lockableFluidTank) {
-            BooleanSyncValue locked = new BooleanSyncValue(lockableFluidTank::isLocked,
-                    lockableFluidTank::setLocked).allowC2S();
-            syncManager.syncValue("locked", locked);
+                group.addWidget(new ToggleButtonWidget(7, 40, 18, 18,
+                        GuiTextures.BUTTON_LOCK, lockableTank::isLocked, lockableTank::setLocked)
+                        .setTooltipText("gtceu.gui.fluid_lock.tooltip")
+                        .setShouldUseBaseBackground())
+                        .addWidget(tankWidget = new TankWidget(tank.getStorages()[0], 67, 22, 18, 18,
+                                true, io.support(IO.IN))
+                                .setShowAmount(true).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
+            } else {
+                group.addWidget(tankWidget = new TankWidget(tank.getStorages()[0], 67, 22, 18, 18,
+                        true, io.support(IO.IN))
+                        .setShowAmount(true).setDrawHoverTips(true).setBackground(GuiTextures.FLUID_SLOT));
+            }
 
-            lockedFluidSlotSupplier = () -> new FluidSlot()
-                    .name("lockedFluid")
-                    .syncHandler(new FluidSlotSyncHandler(lockableFluidTank.getLockedFluid()).phantom(true))
-                    .alwaysShowFull(true)
-                    .tooltip(t -> t.addLine("Locked Fluid"));
-
-            lockButtonSupplier = () -> new ToggleButton()
-                    .syncHandler("locked")
-                    .tooltipDynamic(t -> t.addLine(Component.translatable("gui.gtceu.fluid_locking." +
-                            (locked.getBoolValue() ? "enabled" : "disabled"))))
-                    .overlay(false, GTGuiTextures.BUTTON_LOCK)
-                    .overlay(true, GTGuiTextures.BUTTON_LOCK)
-                    .background(GuiTextures.MC_BUTTON)
-                    .background(true, GuiTextures.MC_BUTTON_PRESSED);
+            group.addWidget(new LabelWidget(8, 8, "gtceu.gui.fluid_amount"))
+                    .addWidget(new LabelWidget(8, 18, () -> getFluidAmountText(tankWidget)))
+                    .addWidget(new LabelWidget(8, 28, () -> getFluidNameText(tankWidget).getString()));
+            group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+            return group;
         }
 
-        return Flow.col()
-                .width(MachineUIPanel.DEFAULT_CONTENT_WIDTH)
-                .height(MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
-                .mainAxisAlignment(Alignment.MainAxis.CENTER)
-                .childPadding(4)
-                .child(new TextWidget<>(Text.dynamic(this::getFluidNameText))
-                        .horizontalCenter())
-                .child(new TextWidget<>(Text.dynamic(this::getFluidAmountText))
-                        .horizontalCenter())
-                .child(Flow.row()
-                        .childPadding(2)
-                        .coverChildren()
-                        .childIf(lockedFluidSlotSupplier != null, lockedFluidSlotSupplier)
-                        .childIf(lockButtonSupplier != null, lockButtonSupplier)
-                        .child(new FluidSlot()
-                                .name("regularFluid")
-                                .syncHandler(new FluidSlotSyncHandler(tank.getStorages()[0])
-                                        .canFillSlot(io.support(IO.IN)))));
+        int rowSize = (int) Math.sqrt(slots);
+        int colSize = rowSize;
+        if (slots == 8) {
+            rowSize = 4;
+            colSize = 2;
+        }
+        WidgetGroup group = new WidgetGroup(0, 0, 18 * rowSize + 16, 18 * colSize + 16);
+        WidgetGroup container = new WidgetGroup(4, 4, 18 * rowSize + 8, 18 * colSize + 8);
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                container.addWidget(new TankWidget(tank, index++, 4 + x * 18, 4 + y * 18,
+                        true, io.support(IO.IN)).setBackground(GuiTextures.FLUID_SLOT));
+            }
+        }
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
     }
 
-    protected Flow createMultiSlotUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
-        var slotsWidget = GTMuiMachineUtil.createSlotGroupFromInventory(
-                syncManager,
-                tank, "fluid_inv",
-                slots, 'F', GTMuiMachineUtil.createSquareMatrix(slots, 'F'));
-
-        Supplier<IWidget> filterWidgetSupplier = null;
-        if (tank instanceof FilteredFluidTank filteredFluidTank) {
-            Flow row = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
-            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(row, filteredFluidTank.getFilterHandler(), guiData, syncManager,
-                    settings);
+    private Component getFluidNameText(TankWidget tankWidget) {
+        FluidStack fluid = tank.getFluidInTank(tankWidget.getTank());
+        if (!fluid.isEmpty()) return fluid.getHoverName();
+        if (tank instanceof LockableFluidTank lockableTank && !lockableTank.getLockedFluid().getFluid().isEmpty()) {
+            return lockableTank.getLockedFluid().getFluid().getHoverName();
         }
+        return Component.empty();
+    }
 
-        return Flow.col()
-                .width(MachineUIPanel.DEFAULT_CONTENT_WIDTH)
-                .height(MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
-                .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                .childPadding(2)
-                .child(Flow.col()
-                        .expanded()
-                        .widthRel(1f)
-                        .mainAxisAlignment(Alignment.MainAxis.CENTER)
-                        .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                        .child(slotsWidget))
-                .childIf(filterWidgetSupplier != null, filterWidgetSupplier);
+    private String getFluidAmountText(TankWidget tankWidget) {
+        FluidStack fluid = tank.getFluidInTank(tankWidget.getTank());
+        if (!fluid.isEmpty()) return getFormattedFluidAmount(fluid);
+        if (tank instanceof LockableFluidTank lockableTank && !lockableTank.getLockedFluid().getFluid().isEmpty()) {
+            return "0";
+        }
+        return "";
     }
 }

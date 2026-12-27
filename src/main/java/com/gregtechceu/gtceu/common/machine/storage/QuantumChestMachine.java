@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.item.datacomponents.LargeItemContent;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.TieredMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
@@ -14,19 +14,15 @@ import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.*;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -36,18 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
-import brachy.modularui.widgets.slot.PhantomItemSlot;
-import brachy.modularui.widgets.slot.SlotGroup;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
@@ -60,7 +44,7 @@ import java.util.function.Predicate;
 import static com.gregtechceu.gtceu.api.GTValues.MAX;
 
 public class QuantumChestMachine extends TieredMachine implements IControllable,
-                                 IMuiMachine {
+                                 IFancyUIMachine {
 
     /**
      * Sourced from FunctionalStorage's
@@ -220,7 +204,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 var drained = cache.extractItem(0, player.isShiftKeyDown() ? stored.getMaxStackSize() : 1, false);
                 if (!drained.isEmpty()) {
                     if (!player.addItem(drained)) {
-                        Block.popResourceFromFace(getLevel(), getBlockPos(), getFrontFacing(), drained);
+                        net.minecraft.world.level.block.Block.popResource(getLevel(), getBlockPos().relative(getFrontFacing()), drained);
                     }
                 }
             }
@@ -249,72 +233,72 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     // *********** GUI ***********//
     //////////////////////////////////////
 
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        LongSyncValue itemSyncer = new LongSyncValue(this::getStoredAmount, (ignored) -> {});
-        syncManager.syncValue("item_amount", itemSyncer);
-        // SlotGroup group = new SlotGroup("item_inv", 1, 0, true);
-
-        mainWidget
-                .child(new ParentWidget<>()
-                        .background(GTGuiTextures.DISPLAY)
-                        .size(90, 63)
-                        .center()
-                        .child(Text.lang("common.gtceu.item_amount").asWidget()
-                                .color(0xffffff)
-                                .margin(8, 0, 8, 0))
-                        .child(Text.dynamic(
-                                () -> Component.literal(
-                                        FormattingUtil.formatNumbers(itemSyncer.getLongValue()))
-                                        .withStyle(ChatFormatting.WHITE))
-                                .asWidget()
-                                .margin(8, 0, 18, 0))
-                        .child(Flow.row()
-                                .margin(4, 0, 41, 0)
-                                .coverChildren()
-                                .child(GTMuiWidgets.createAutoOutputItemButton(autoOutput))
-                                .child(GTMuiWidgets.createToggleButton(this::isLocked, this::setLocked,
-                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.item_locking"))
-                                .child(GTMuiWidgets.createToggleButton(this::isVoiding, this::setVoiding,
-                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.item_voiding")))
-                        .child(Flow.column()
-                                .margin(68, 0, 15, 0)
-                                .coverChildren()
-                                .child(createItemSlot(syncManager))
-                                .child(createPhantomLockeditemSlot(syncManager)))
-
-                );
-    }
-
-    private IWidget createItemSlot(PanelSyncManager syncManager) {
-        ItemSlotSyncHandler slot = new ItemSlotSyncHandler(new ModularSlot(cache, 0)
-                .ignoreMaxStackSize(true)
-                .slotGroup(new SlotGroup("stored", 1, true)));
-        syncManager.syncValue("stored", 1, slot);
-
-        return new ItemSlot().syncHandler("stored", 1);
-    }
-
-    private IWidget createPhantomLockeditemSlot(PanelSyncManager syncManager) {
-        lockedItem.setOnContentsChanged(() -> lockedItem.getStackInSlot(0).setCount(1));
-        PhantomItemSlotSyncHandler lockSlot = new PhantomItemSlotSyncHandler(new ModularSlot(lockedItem, 0).filter(
-                stack -> stored.isEmpty() || ItemStack.isSameItemSameComponents(stack, stored)));
-
-        syncManager.syncValue("lock", lockSlot);
-        return new PhantomItemSlot().syncHandler("lock");
-    }
-
     //////////////////////////////////////
     // ******* Rendering ********//
     //////////////////////////////////////
     @Override
-    public @Nullable UITexture sideTips(Player player, BlockPos pos, BlockState state, Set<GTToolType> toolTypes,
-                                        ItemStack held, Direction side) {
+    public @Nullable com.lowdragmc.lowdraglib.gui.texture.IGuiTexture sideTips(Player player, BlockPos pos, BlockState state,
+                                                                               Set<GTToolType> toolTypes,
+                                                                               ItemStack held, Direction side) {
         if (toolTypes.contains(GTToolType.SOFT_MALLET)) {
             if (side == getFrontFacing()) return null;
         }
         return super.sideTips(player, pos, state, toolTypes, held, side);
+    }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 109, 63);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                4, 4, 81, 55, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        8, 8, "gtceu.machine.quantum_chest.items_stored"))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        8, 18, () -> com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatNumbers(storedAmount))
+                        .setTextColor(-1).setDropShadow(true))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(cache, 0, 87, 5, false, true)
+                        .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.IN_SLOT_OVERLAY)))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(cache, 0, 87, 23, false, false)
+                        .setItemHook(stack -> stack.copyWithCount(
+                                (int) Math.min(storedAmount, stack.getMaxStackSize())))
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.ButtonWidget(87, 42, 18, 18,
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                new com.lowdragmc.lowdraglib.gui.texture.TextTexture("↓")),
+                        clickData -> {
+                            if (!clickData.isRemote && !stored.isEmpty()) {
+                                var extracted = cache.extractItem(0,
+                                        (int) Math.min(storedAmount, stored.getMaxStackSize()), false);
+                                var player = group.getGui().entityPlayer;
+                                if (!player.addItem(extracted)) {
+                                    net.minecraft.world.level.block.Block.popResource(
+                                            player.level(), player.getOnPos(), extracted);
+                                }
+                            }
+                        }))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.PhantomSlotWidget(lockedItem, 0, 58, 41,
+                        stack -> stored.isEmpty() ||
+                                net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, stored))
+                        .setMaxStackSize(1))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_ITEM_OUTPUT,
+                        this::isWorkingEnabled, this::setWorkingEnabled)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_auto_output.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(22, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_LOCK, this::isLocked, this::setLocked)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_lock.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(40, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_VOID,
+                        this::isVoiding, this::setVoiding)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_voiding_partial.tooltip"));
+        group.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
+        return group;
     }
 
     protected class ItemCache extends MachineTrait implements IItemHandlerModifiable {

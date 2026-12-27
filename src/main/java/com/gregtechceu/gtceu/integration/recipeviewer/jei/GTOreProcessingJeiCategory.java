@@ -7,44 +7,42 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreProcessingRecipeWidget;
 
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
-import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
-import mezz.jei.api.neoforge.NeoForgeTypes;
-import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import org.jetbrains.annotations.NotNull;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.rawOre;
 import static com.gregtechceu.gtceu.common.data.GTMachines.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.Iron;
 
-public class GTOreProcessingJeiCategory extends
-                                        ModularUIJeiCategory<Material> {
+public class GTOreProcessingJeiCategory extends ModularUIRecipeCategory<Material> {
 
-    public final static RecipeType<Material> RECIPE_TYPE = new RecipeType<>(
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 166;
+
+    public static final RecipeType<Material> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("ore_processing_diagram"), Material.class);
+
     private final IDrawable icon;
+    private final IDrawable background;
 
     public GTOreProcessingJeiCategory(IJeiHelpers helpers) {
-        super(OreProcessingRecipeWidget::new, Material::getResourceLocation);
+        super(material -> new ModularWrapper<>(new OreProcessingRecipeWidget(material)));
         this.icon = helpers.getGuiHelper().createDrawableItemStack(ChemicalHelper.get(rawOre, Iron));
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, HEIGHT);
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
         registry.addRecipes(RECIPE_TYPE, GTRegistries.MATERIALS.stream()
-                .filter(material -> material.hasProperty(PropertyKey.ORE) &&
-                        !material.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB))
+                .filter(material -> material.hasProperty(PropertyKey.ORE) && !material.hasFlag(MaterialFlags.NO_ORE_PROCESSING_TAB))
                 .toList());
     }
 
@@ -59,48 +57,30 @@ public class GTOreProcessingJeiCategory extends
     }
 
     @Override
-    public int getMaxWidth() {
-        return 180;
-    }
-
-    @Override
-    public int getMaxHeight() {
-        return 180;
-    }
-
-    @Override
-    public void setupRecipeIngredients(IRecipeLayoutBuilder builder, Material material, IFocusGroup focuses) {
-        GTOreByProduct byproducts = new GTOreByProduct(material);
-
-        byproducts.getItemOutputs().forEach(
-                stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
-
-        var items = byproducts.getItemInputs();
-        var fluids = byproducts.getFluidInputs();
-
-        items.forEach(list -> list.getStacks().forEach(
-                stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                        .addIngredient(VanillaTypes.ITEM_STACK, stack)));
-
-        fluids.forEach(list -> list.getStacks().forEach(
-                stack -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
-                        .addIngredient(NeoForgeTypes.FLUID_STACK, stack)));
-    }
-
-    @Override
-    @NotNull
     public RecipeType<Material> getRecipeType() {
         return RECIPE_TYPE;
     }
 
-    @NotNull
     @Override
     public Component getTitle() {
         return Component.translatable("recipeviewer.gtceu.category.ore_processing");
     }
 
-    @NotNull
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return HEIGHT;
+    }
+
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
     @Override
     public IDrawable getIcon() {
         return icon;

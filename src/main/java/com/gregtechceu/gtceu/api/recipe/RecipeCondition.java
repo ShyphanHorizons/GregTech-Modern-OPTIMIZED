@@ -13,7 +13,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 
-import brachy.modularui.api.drawable.Text;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
@@ -64,7 +63,7 @@ public abstract class RecipeCondition<T extends RecipeCondition<T>> {
     public abstract Component getTooltips();
 
     public RecipeUIModifier modifyUI() {
-        return RecipeUIModifier.textLine(Text.of(getTooltips()));
+        return RecipeUIModifier.textLine(getTooltips());
     }
 
     public boolean check(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {

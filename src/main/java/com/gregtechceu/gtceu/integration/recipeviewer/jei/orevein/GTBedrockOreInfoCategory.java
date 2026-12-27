@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
 
-import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
-import lombok.Getter;
+import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
+import com.lowdragmc.lowdraglib.jei.ModularWrapper;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -23,29 +23,28 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 
 import java.util.Arrays;
-import java.util.Objects;
 
-public class GTBedrockOreInfoCategory extends
-                                      ModularUIJeiCategory<BedrockOreDefinition> {
+public class GTBedrockOreInfoCategory extends ModularUIRecipeCategory<BedrockOreDefinition> {
 
-    public final static RecipeType<BedrockOreDefinition> RECIPE_TYPE = new RecipeType<>(
+    private static final int WIDTH = OreVeinRecipeWidget.WIDTH;
+    private static final int HEIGHT = 180;
+
+    public static final RecipeType<BedrockOreDefinition> RECIPE_TYPE = new RecipeType<>(
             GTCEu.id("bedrock_ore_diagram"), BedrockOreDefinition.class);
-    @Getter
+
     private final IDrawable icon;
+    private final IDrawable background;
 
     public GTBedrockOreInfoCategory(IJeiHelpers helpers) {
-        super(OreVeinRecipeWidget::new,
-                v -> Objects.requireNonNull(Minecraft.getInstance().level).registryAccess()
-                        .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(v));
-        this.icon = helpers.getGuiHelper()
-                .createDrawableItemStack(Items.RAW_IRON.getDefaultInstance());
+        super(ore -> new ModularWrapper<>(new OreVeinRecipeWidget(ore)));
+        this.icon = helpers.getGuiHelper().createDrawableItemStack(Items.RAW_IRON.getDefaultInstance());
+        this.background = helpers.getGuiHelper().createBlankDrawable(WIDTH, getMaxHeight());
     }
 
     public static void registerRecipes(IRecipeRegistration registry) {
-        registry.addRecipes(RECIPE_TYPE, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess()
-                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE)
-                .stream()
-                .toList());
+        registry.addRecipes(RECIPE_TYPE, Minecraft.getInstance().level.registryAccess()
+                .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).stream()
+                .filter(BedrockOreDefinition::canGenerate).toList());
     }
 
     public static void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
@@ -54,23 +53,15 @@ public class GTBedrockOreInfoCategory extends
     }
 
     @Override
-    public int getMaxWidth() {
-        return 180;
-    }
-
-    @Override
-    public int getMaxHeight() {
-        return 300;
-    }
-
-    @Override
-    public void setupRecipeIngredients(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
-        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter))
-                .forEach(v -> builder.addSlot(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK,
-                        v.getIcon()));
-
-        OreVeinRecipeWidget.getRawMaterialList(ore).forEach(
-                stack -> builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK, stack));
+    public void setRecipe(IRecipeLayoutBuilder builder, BedrockOreDefinition ore, IFocusGroup focuses) {
+        super.setRecipe(builder, ore, focuses);
+        Arrays.stream(OreVeinRecipeWidget.getDimensionMarkers(ore.dimensionFilter()))
+                .forEach(marker -> builder.addInvisibleIngredients(RecipeIngredientRole.INPUT)
+                        .addIngredient(VanillaTypes.ITEM_STACK, marker.getIcon()));
+        OreVeinRecipeWidget.getRawMaterialList(ore).stream()
+                .filter(stack -> !stack.isEmpty())
+                .forEach(stack -> builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                        .addIngredient(VanillaTypes.ITEM_STACK, stack));
     }
 
     @Override
@@ -81,5 +72,36 @@ public class GTBedrockOreInfoCategory extends
     @Override
     public Component getTitle() {
         return Component.translatable("recipeviewer.gtceu.category.bedrock_ores");
+    }
+
+    @Override
+    public int getWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    public int getHeight() {
+        return getMaxHeight();
+    }
+
+    private static int getMaxHeight() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return HEIGHT;
+        return Math.max(HEIGHT, level.registryAccess().registryOrThrow(GTRegistries.Keys.BEDROCK_ORE)
+                .stream()
+                .filter(BedrockOreDefinition::canGenerate)
+                .mapToInt(OreVeinRecipeWidget::getBedrockOreHeight)
+                .max()
+                .orElse(HEIGHT));
+    }
+
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
     }
 }

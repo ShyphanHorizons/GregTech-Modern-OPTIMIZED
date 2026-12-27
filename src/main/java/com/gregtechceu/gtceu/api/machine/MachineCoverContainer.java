@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.drawable.UITexture;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,8 +80,8 @@ public class MachineCoverContainer extends MachineTrait
     }
 
     @Override
-    public @Nullable UITexture getGridOverlayIcon(Player player, BlockPos pos, BlockState state,
-                                                  Set<GTToolType> toolTypes, ItemStack held, Direction side) {
+    public @Nullable IGuiTexture getGridOverlayIcon(Player player, BlockPos pos, BlockState state,
+                                                    Set<GTToolType> toolTypes, ItemStack held, Direction side) {
         var cover = getCoverAtSide(side);
         if (cover != null) {
             return cover.sideTips(player, pos, state, toolTypes, held, side);

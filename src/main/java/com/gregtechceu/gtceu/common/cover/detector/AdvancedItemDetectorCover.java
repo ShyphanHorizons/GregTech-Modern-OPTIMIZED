@@ -2,34 +2,21 @@ package com.gregtechceu.gtceu.common.cover.detector;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.IUICover;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.RedstoneUtil;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
-import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 
 import java.util.List;
@@ -38,7 +25,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class AdvancedItemDetectorCover extends ItemDetectorCover implements IMuiCover {
+public class AdvancedItemDetectorCover extends ItemDetectorCover implements IUICover {
 
     private static final int DEFAULT_MIN = 64;
     private static final int DEFAULT_MAX = 512;
@@ -117,56 +104,6 @@ public class AdvancedItemDetectorCover extends ItemDetectorCover implements IMui
     //////////////////////////////////////
     // *********** GUI ***********//
     //////////////////////////////////////
-
-    @Override
-    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
-                                  UISettings settings) {
-        var minValueSync = new IntSyncValue(this::getMinValue, this::setMinValue).allowC2S();
-        var maxValueSync = new IntSyncValue(this::getMaxValue, this::setMaxValue).allowC2S();
-
-        syncManager.syncValue("minValue", minValueSync);
-        syncManager.syncValue("maxValue", maxValueSync);
-
-        var buttonRow = coverUIRow()
-                .child(new ToggleButton()
-                        .value(new BooleanSyncValue(this::isInverted, this::setInverted).allowC2S())
-                        .overlay(false, GTGuiTextures.OVERLAY_REDSTONE_OFF)
-                        .overlay(true, GTGuiTextures.OVERLAY_REDSTONE_ON)
-                        .tooltip(false, t -> {
-                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.normal"));
-                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
-                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                        })
-                        .tooltip(true, t -> {
-                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.inverted"));
-                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
-                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                        }))
-                .child(new ToggleButton()
-                        .value(new BooleanSyncValue(this::isLatched, this::setLatched).allowC2S())
-                        .overlay(false, GTGuiTextures.BUTTON_LOCK)
-                        .overlay(true, GTGuiTextures.BUTTON_LOCK)
-                        .tooltip(false, t -> {
-                            t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.disabled"));
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
-                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                        })
-                        .tooltip(true, t -> {
-                            t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.enabled"));
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
-                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
-                        }));
-
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, w -> w
-                .tooltip(r -> r.addLine(Component.translatable("cover.gtceu.detector_cover.filter_slot").withStyle(ChatFormatting.GRAY))));
-
-        column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_item_detector.min").asWidget().width(50))
-                .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))
-                .child(coverUIRow().child(Text.lang("cover.gtceu.advanced_item_detector.max").asWidget().width(50))
-                        .child(GTMuiWidgets.createIntInputWithButtons(maxValueSync, () -> 0, () -> Integer.MAX_VALUE)
-                                .width(110)))
-                .child(buttonRow);
-    }
 
     @Override
     public void copyConfig(CompoundTag tag) {

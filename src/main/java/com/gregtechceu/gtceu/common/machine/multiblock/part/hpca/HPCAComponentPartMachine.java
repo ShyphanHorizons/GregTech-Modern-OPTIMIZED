@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCACoolantProviderTrait;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.IDrawable;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import lombok.Getter;
 
 import java.util.List;
@@ -29,11 +29,11 @@ public class HPCAComponentPartMachine extends MultiblockPartMachine {
     protected final HPCAComponentTrait hpcaComponentTrait;
     @Getter
     protected final boolean isAdvanced;
-    protected final IDrawable componentIcon;
-    protected final IDrawable damagedComponentIcon;
+    protected final IGuiTexture componentIcon;
+    protected final IGuiTexture damagedComponentIcon;
 
-    public HPCAComponentPartMachine(BlockEntityCreationInfo info, boolean isAdvanced, IDrawable hpcaComponentIcon,
-                                    IDrawable hpcaComponentIconDamaged,
+    public HPCAComponentPartMachine(BlockEntityCreationInfo info, boolean isAdvanced, IGuiTexture hpcaComponentIcon,
+                                    IGuiTexture hpcaComponentIconDamaged,
                                     HPCAComponentTrait hpcaTrait) {
         super(info);
         this.isAdvanced = isAdvanced;
@@ -58,7 +58,7 @@ public class HPCAComponentPartMachine extends MultiblockPartMachine {
                 isAdvanced);
     }
 
-    public IDrawable getComponentIcon() {
+    public IGuiTexture getComponentIcon() {
         return hpcaComponentTrait.isDamaged() ? damagedComponentIcon : componentIcon;
     }
 

@@ -21,13 +21,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
-import brachy.modularui.widgets.layout.Flow;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.NoArgsConstructor;
@@ -112,26 +107,14 @@ public class AdjacentFluidCondition extends RecipeCondition<AdjacentFluidConditi
     @Override
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
-            var row = Flow.row().coverChildrenHeight().widthRel(1);
-            var fluids = getOrInitFluids(recipe);
-
-            row.child(Text.lang("recipe_condition.gtceu.adjacent_fluid").asWidget());
-
-            for (HolderSet<Fluid> set : fluids) {
-                if (set.size() == 0) {
-                    continue;
+            widget.addWidget(new LabelWidget(0, widget.getSize().height,
+                    Component.translatable("recipe_condition.gtceu.adjacent_fluid").getString()));
+            for (HolderSet<Fluid> set : getOrInitFluids(recipe)) {
+                for (var fluid : set) {
+                    widget.addWidget(new LabelWidget(4, widget.getSize().height,
+                            fluid.value().getFluidType().getDescription().getString()));
                 }
-                var fluidTagList = new FluidStackList();
-                set.forEach(fluid -> {
-                    fluidTagList.add(new FluidStack(fluid.value(), 1));
-                });
-                row.child(RecipeViewerSlotWidget.create(FluidStack.class)
-                        .marginLeft(2)
-                        .recipeSlotRole(RecipeSlotRole.CATALYST)
-                        .value(fluidTagList));
             }
-
-            widget.textComponents.child(row);
         };
     }
 

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - perf/8.0.0-rendering-optimizations
+      - work/ldlib1-ui-restore
   pull_request:
     types: [opened, synchronize, reopened]
     paths: ['**']

@@ -5,34 +5,25 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
+import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.ModularScreen;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+public class EquipmentFoundryMachine extends MetaMachine implements IFancyUIMachine {
 
-public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine {
+    private static final int UI_WIDTH = 176;
+    private static final int UI_HEIGHT = 132;
+    private static final int MODULE_COLUMNS = 5;
+    private static final int MODULE_SLOT_X = 38;
+    private static final int MODULE_SLOT_Y = 24;
+    private static final int MODULE_SLOT_STEP = 26;
 
     @SaveField
     private final CustomItemStackHandler equipmentSlot;
@@ -55,8 +46,7 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
             }
         };
 
-        this.equipmentSlot.setFilter(
-                stack -> GTCapabilityHelper.getModularItem(stack) != null);
+        this.equipmentSlot.setFilter(stack -> GTCapabilityHelper.getModularItem(stack) != null);
 
         this.moduleSlots = new CustomItemStackHandler(IModularItem.MAX_MODULE_SLOTS) {
 
@@ -80,65 +70,35 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
     }
 
     public boolean isModuleValid(int slot, ItemStack stack) {
-        if (this.getLevel() == null) {
+        if (this.getLevel() == null || stack.isEmpty()) {
+            return false;
+        }
+
+        ItemStack equipment = equipmentSlot.getStackInSlot(0);
+        if (equipment.isEmpty()) {
             return false;
         }
 
         return getLevel().getRecipeManager()
                 .getAllRecipesFor(GTRecipeTypes.EQUIPMENT_FOUNDRY_RECIPES.get())
-                .stream().anyMatch(recipe -> recipe.value().matches(equipmentSlot.getStackInSlot(0), stack, slot));
+                .stream().anyMatch(recipe -> recipe.value().matches(equipment, stack, slot));
     }
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {
-        ParentWidget<?> main = new ParentWidget<>().background(GTGuiTextures.BACKGROUND_EQUIPMENT_FOUNDRY).size(168,
-                76);
-
-        // The 24px decorative frames surround the 18px interactive slots.
-        List<ItemSlot> moduleSlots = new ArrayList<>();
-        for (int i = 0; i < IModularItem.MAX_MODULE_SLOTS; i++) {
-            ItemSlot moduleSlot = new ItemSlot()
-                    .left(36 + (i % 5) * 26)
-                    .top(9 + (i / 5) * 40)
-                    .size(18, 18)
-                    .background(GTGuiTextures.EQUIPMENT_FOUNDRY_MODULE_SLOT.asIcon().size(24).center())
-                    .slot(new ModularSlot(this.moduleSlots, i)
-                            .singletonSlotGroup());
-            moduleSlots.add(moduleSlot);
-            main.child(moduleSlot);
+    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, UI_WIDTH, UI_HEIGHT);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Equipment Foundry"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 20, "Equipment"));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(equipmentSlot, 0, 4, 38)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(38, 4, "Module slots"));
+        for (int i = 0; i < moduleSlots.getSlots(); i++) {
+            int x = MODULE_SLOT_X + (i % MODULE_COLUMNS) * MODULE_SLOT_STEP;
+            int y = MODULE_SLOT_Y + (i / MODULE_COLUMNS) * MODULE_SLOT_STEP;
+            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(moduleSlots, i, x, y)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
         }
-
-        updateModuleSlotOverlays(moduleSlots, equipmentSlot.getStackInSlot(0));
-
-        main.child(new ItemSlot()
-                .left(10)
-                .top(29)
-                .size(18, 18)
-                .background(GTGuiTextures.EQUIPMENT_FOUNDRY_ARMOR_SLOT.asIcon().size(24).center())
-                .slot(equipmentSlot, 0)
-                .slot(new ModularSlot(equipmentSlot, 0)
-                        .singletonSlotGroup()
-                        .changeListener((oldStack, newStack, client, init) -> {
-                            updateModuleSlotOverlays(moduleSlots, newStack);
-                        })));
-
-        mainWidget.child(main);
-    }
-
-    private void updateModuleSlotOverlays(List<ItemSlot> moduleSlots, ItemStack stack) {
-        var modular = GTCapabilityHelper.getModularItem(stack);
-        for (int i = 0; i < moduleSlots.size(); i++) {
-            ModuleContext module = modular == null ? null : modular.getModuleContextForSlot(i);
-            boolean locked = modular == null || i >= modular.getSlots().size() ||
-                    (module != null && !module.getModule().canRemove(module));
-            ItemSlot slotWidget = moduleSlots.get(i);
-            if (locked) {
-                slotWidget.overlay(GTGuiTextures.EQUIPMENT_FOUNDRY_LOCK.asIcon().size(10).center());
-            } else {
-                slotWidget.overlay();
-            }
-        }
+        return group;
     }
 
     public boolean isModifierSlotBlocked(int slot) {
@@ -203,11 +163,5 @@ public class EquipmentFoundryMachine extends MetaMachine implements IMuiMachine 
         if (side.getAxis().isVertical()) return equipmentSlot;
         if (side.getAxis().isHorizontal()) return moduleSlots;
         return null;
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public ModularScreen createScreen(PosGuiData posGuiData, ModularPanel<?> modularPanel) {
-        return new GTGuiScreen(modularPanel, GTGuiTheme.EQUIPMENT_FOUNDRY);
     }
 }

@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.item.module;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
 
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,8 +11,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -82,9 +81,9 @@ public abstract class AttributeItemModule extends ItemModule {
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
-        return super.getSettings(moduleContext, psm, id)
-                .num(Text.lang("gui.gtceu.item_module.power"),
+    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext) {
+        return super.getSettings(moduleContext)
+                .num(Component.translatable("gui.gtceu.item_module.power"),
                         () -> getModifier(moduleContext),
                         x -> setModifier(moduleContext, x),
                         getMinModifier(moduleContext), getMaxModifier(moduleContext),

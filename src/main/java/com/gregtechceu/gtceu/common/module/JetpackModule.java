@@ -16,9 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.PanelSyncManager;
-
 public class JetpackModule extends ArmorLogicItemModule implements ITieredItemModule {
 
     private static final Jetpack JETPACK = new Jetpack(
@@ -70,9 +67,9 @@ public class JetpackModule extends ArmorLogicItemModule implements ITieredItemMo
     }
 
     @Override
-    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
-        return super.getSettings(moduleContext, psm, id)
-                .bool(Text.lang("gui.gtceu.item_module.hover_mode"),
+    public ItemModuleSettingsBuilder getSettings(ModuleContext moduleContext) {
+        return super.getSettings(moduleContext)
+                .bool(Component.translatable("gui.gtceu.item_module.hover_mode"),
                         () -> moduleContext.getAppliedTo().getOrDefault(GTDataComponents.ARMOR_DATA, GTArmor.EMPTY)
                                 .hover(),
                         b -> moduleContext.getAppliedTo().update(GTDataComponents.ARMOR_DATA, GTArmor.EMPTY,

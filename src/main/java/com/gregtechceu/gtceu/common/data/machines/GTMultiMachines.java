@@ -32,15 +32,11 @@ import com.gregtechceu.gtceu.common.machine.multiblock.primitive.CokeOvenMachine
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitiveBlastFurnaceMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitivePumpMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.steam.SteamParallelMultiblockMachine;
-import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
-import com.gregtechceu.gtceu.common.mui.factory.CentralMonitorUIFactory;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
@@ -48,13 +44,8 @@ import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 
 import appeng.api.networking.pathing.ChannelMode;
 import appeng.core.AEConfig;
-import brachy.modularui.api.drawable.Text;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
 
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.List;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
@@ -118,7 +109,6 @@ public class GTMultiMachines {
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_coke_bricks"),
                     GTCEu.id("block/multiblock/coke_oven"))
-            .themeId((i) -> GTGuiTheme.PRIMITIVE.getId())
             .tooltipLang("Making better fuels for Steel and Power")
             .defaultTooltip()
             .register();
@@ -146,7 +136,6 @@ public class GTMultiMachines {
                                     .addTooltips(Component.literal("Can be snow"))))
                     .where('Y', controller(blocks(definition.getBlock())))
                     .build())
-            .themeId((i) -> GTGuiTheme.PRIMITIVE.getId())
             .tooltipLang("Making your first Steel")
             .defaultTooltip()
             .register();
@@ -179,24 +168,7 @@ public class GTMultiMachines {
                     "For every §f1800K§r above the recipe temperature, one overclock becomes §f100%% efficient§r (perfect overclock).",
                     "For every voltage tier above §bMV§r, temperature is increased by §f100K§r.")
             .defaultTooltip()
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
-                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getTier));
 
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
-                                Component.literal(
-                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
-                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
-                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_CHEMICAL_REACTOR = REGISTRATE
@@ -274,19 +246,7 @@ public class GTMultiMachines {
             .tooltipLang("Electric Coke Oven",
                     "§6Cupronickel§r coils are §f25%%§r slower. Every coil after §bKanthal§r increases speed by §f50%%§r.")
             .defaultTooltip()
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTier = syncManager.getOrCreateSyncHandler("coilTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getCoilTier));
 
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.pyrolyse_oven.processing_speed",
-                                coilTier.getIntValue() == 0 ? 75 : 50 * (coilTier.getIntValue() + 1)))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> MULTI_SMELTER = REGISTRATE
@@ -313,24 +273,7 @@ public class GTMultiMachines {
                             ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_heatproof"),
                     GTCEu.id("block/multiblock/multi_furnace"))
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilLevel = syncManager.getOrCreateSyncHandler("coilLevel", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getLevel()));
-                IntSyncValue energyDiscount = syncManager.getOrCreateSyncHandler("energyDiscount", IntSyncValue.class,
-                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getEnergyDiscount()));
 
-                return List.of(
-                        Text.dynamic(() -> Component.translatable("gui.gtceu.machine.multi_smelter.heating_coil_level",
-                                coilLevel.getIntValue())).asWidget().setEnabledIf(w -> isFormed.getBoolValue()),
-                        Text.dynamic(
-                                () -> Component.translatable("gui.gtceu.machine.multi_smelter.heating_coil_discount",
-                                        energyDiscount.getIntValue()))
-                                .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CRACKER = REGISTRATE
@@ -354,19 +297,7 @@ public class GTMultiMachines {
                     GTCEu.id("block/multiblock/cracking_unit"))
             .tooltipLang("Makes Oil useful", "Every coil after §6Cupronickel§r reduces energy usage by §f10%%§r.")
             .defaultTooltip()
-            .additionalDisplay((controller, syncManager) -> {
-                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
-                    return Collections.emptyList();
-                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
-                        () -> new BooleanSyncValue(controller::isFormed));
-                IntSyncValue coilTier = syncManager.getOrCreateSyncHandler("coilTier", IntSyncValue.class,
-                        () -> new IntSyncValue(coilMachine::getCoilTier));
 
-                return Collections.singletonList(Text
-                        .dynamic(() -> Component.translatable("gui.gtceu.machine.cracking_unit.energy",
-                                100 - 10 * coilTier.getIntValue()))
-                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
-            })
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> DISTILLATION_TOWER = REGISTRATE
@@ -477,7 +408,6 @@ public class GTMultiMachines {
             .multiblock("primitive_pump", PrimitivePumpMachine::new)
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(CASING_PUMP_DECK)
-            .themeId(GTGuiTheme.PRIMITIVE.getId())
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXXX", "##F#", "##F#")
                     .slice("XXHX", "F##F", "FFFF")
@@ -511,8 +441,6 @@ public class GTMultiMachines {
             .multiblock("steam_grinder", SteamParallelMultiblockMachine::new)
             .rotationState(RotationState.ALL)
             .appearanceBlock(CASING_BRONZE_BRICKS)
-            .themeId(ConfigHolder.INSTANCE.machines.steelSteamMultiblocks ? GTGuiTheme.STEEL.getId() :
-                    GTGuiTheme.BRONZE.getId())
             .recipeType(GTRecipeTypes.MACERATOR_RECIPES)
             .recipeModifier(SteamParallelMultiblockMachine::recipeModifier, true)
             .addOutputLimit(ItemRecipeCapability.CAP, 1)
@@ -537,8 +465,6 @@ public class GTMultiMachines {
             .multiblock("steam_oven", SteamParallelMultiblockMachine::new)
             .rotationState(RotationState.ALL)
             .appearanceBlock(CASING_BRONZE_BRICKS)
-            .themeId(ConfigHolder.INSTANCE.machines.steelSteamMultiblocks ? GTGuiTheme.STEEL.getId() :
-                    GTGuiTheme.BRONZE.getId())
             .recipeType(GTRecipeTypes.FURNACE_RECIPES)
             .recipeModifier(SteamParallelMultiblockMachine::recipeModifier, true)
             .addOutputLimit(ItemRecipeCapability.CAP, 1)
@@ -601,7 +527,8 @@ public class GTMultiMachines {
                                 .where('S', controller(definition))
                                 .where('G', blocks(FUSION_GLASS.get()).or(casing))
                                 .where('E', casing.and(
-                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV).toArray(Block[]::new))
+                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV)
+                                                .toArray(net.minecraft.world.level.block.Block[]::new))
                                                 .setMinGlobalLimited(1, 16)))
                                 .where('C', casing)
                                 .where('K', blocks(FusionReactorMachine.getCoilState(tier)))
@@ -836,7 +763,7 @@ public class GTMultiMachines {
                     "§fCapacitors§r do not need to be all the same tier.",
                     "Allows up to §f%s Capacitor Layers§r.",
                     "Loses energy equal to §f1%%§r of total capacity every §f24 hours§r.",
-                    "Capped at §f%s kEU/t§r passive loss per Capacitor Block.",
+                    "Capped at §f%s kEU/t§r passive loss per Capacitor net.minecraft.world.level.block.Block.",
                     "Can use",
                     " Laser Hatches.")
             .tooltips(Component.translatable("machine.gtceu.power_substation.tooltip.0"),
@@ -973,7 +900,7 @@ public class GTMultiMachines {
                     GTCEu.id("block/multiblock/central_monitor"))
                     .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::createCentralMonitorRender)))
             .hasBER(true)
-            .ui(CentralMonitorUIFactory.INSTANCE)
+            .ui(GTSingleblockMachineUIs.GENERAL_MACHINE)
             .register();
 
     public static void init() {}

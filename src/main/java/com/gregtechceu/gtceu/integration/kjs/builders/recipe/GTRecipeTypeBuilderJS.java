@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
-import com.gregtechceu.gtceu.api.recipe.gui.ProgressBarTextureSet;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 
 import net.minecraft.core.Holder;
@@ -12,8 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.api.drawable.Text;
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import dev.latvian.mods.kubejs.registry.BuilderBase;
 import dev.latvian.mods.rhino.util.HideFromJS;
 import lombok.experimental.Accessors;
@@ -47,9 +46,9 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
     }
 
     /**
-     * Sets the progress bar texture, e.g. {@code GTGuiTextures.PROGRESS_ARROW}.
+     * Sets the progress bar texture, e.g. {@code GuiTextures.PROGRESS_BAR_ARROW}.
      */
-    public GTRecipeTypeBuilderJS setProgressBar(ProgressBarTextureSet progressBar) {
+    public GTRecipeTypeBuilderJS setProgressBar(IGuiTexture progressBar) {
         return ui(builder -> builder.setProgressBar(progressBar));
     }
 
@@ -61,7 +60,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * @param cap       The slot capability.
      * @param overlay   The slot overlay.
      */
-    public GTRecipeTypeBuilderJS setSlotOverlay(IO ioMode, int slotIndex, RecipeCapability<?> cap, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setSlotOverlay(IO ioMode, int slotIndex, RecipeCapability<?> cap, IGuiTexture overlay) {
         return ui(builder -> builder.setSlotOverlay(ioMode, slotIndex, cap, overlay));
     }
 
@@ -75,14 +74,14 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * @param overlay        The slot overlay.
      */
     public GTRecipeTypeBuilderJS setSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                 RecipeCapability<?> cap, IDrawable overlay) {
+                                                 RecipeCapability<?> cap, IGuiTexture overlay) {
         return ui(builder -> builder.setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, cap, overlay));
     }
 
     /**
      * Adds an overlay to a single item slot.
      */
-    public GTRecipeTypeBuilderJS setItemSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setItemSlotOverlay(IO ioMode, int slotIndex, IGuiTexture overlay) {
         return setSlotOverlay(ioMode, slotIndex, ItemRecipeCapability.CAP, overlay);
     }
 
@@ -90,14 +89,14 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * Adds an overlay to a range of item slots, both ends inclusive.
      */
     public GTRecipeTypeBuilderJS setItemSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                     IDrawable overlay) {
+                                                     IGuiTexture overlay) {
         return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, ItemRecipeCapability.CAP, overlay);
     }
 
     /**
      * Adds an overlay to a single fluid slot.
      */
-    public GTRecipeTypeBuilderJS setFluidSlotOverlay(IO ioMode, int slotIndex, IDrawable overlay) {
+    public GTRecipeTypeBuilderJS setFluidSlotOverlay(IO ioMode, int slotIndex, IGuiTexture overlay) {
         return setSlotOverlay(ioMode, slotIndex, FluidRecipeCapability.CAP, overlay);
     }
 
@@ -105,7 +104,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
      * Adds an overlay to a range of fluid slots, both ends inclusive.
      */
     public GTRecipeTypeBuilderJS setFluidSlotsOverlay(IO ioMode, int slotIndexStart, int slotIndexEnd,
-                                                      IDrawable overlay) {
+                                                      IGuiTexture overlay) {
         return setSlotsOverlay(ioMode, slotIndexStart, slotIndexEnd, FluidRecipeCapability.CAP, overlay);
     }
 
@@ -121,7 +120,7 @@ public class GTRecipeTypeBuilderJS extends BuilderBase<GTRecipeType> {
         return ui(builder -> builder.addRecipeUIModifier((recipe, widget) -> {
             Component text = info.apply(recipe);
             if (text == null || text.getString().isEmpty()) return;
-            widget.textComponents.child(Text.of(text).asWidget());
+            widget.addWidget(new LabelWidget(0, widget.getSize().height, text.getString()));
         }));
     }
 
