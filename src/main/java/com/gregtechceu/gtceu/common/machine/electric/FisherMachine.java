@@ -245,7 +245,8 @@ public class FisherMachine extends TieredEnergyMachine
     public Widget createUIWidget() {
         int columns = Math.max(1, Math.min(9, (int) Math.ceil(Math.sqrt(cache.getSize()))));
         int rows = (cache.getSize() + columns - 1) / columns;
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 76 + rows * 18);
+        int width = Math.max(176, 30 + columns * 18);
+        WidgetGroup group = new WidgetGroup(0, 0, width, 76 + rows * 18);
         group.addWidget(new LabelWidget(4, 4, () -> "Fishing progress: " + progress + "/" + maxProgress));
         group.addWidget(new ToggleButtonWidget(4, 26, 20, 20, GuiTextures.TOGGLE_BUTTON_BACK,
                 this::isJunkEnabled, this::setJunkEnabled));
