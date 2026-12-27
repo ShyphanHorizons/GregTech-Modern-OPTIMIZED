@@ -52,7 +52,9 @@ public class BufferMachine extends TieredMachine implements IFancyUIMachine {
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         int columns = Math.max(1, (int) Math.ceil(Math.sqrt(inventory.getSlots())));
         int rows = (inventory.getSlots() + columns - 1) / columns;
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 42 + (rows + 1) * 18);
+        int width = 30 + columns * 18;
+        int height = 42 + Math.max(rows, tank.getTanks()) * 18;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, width, height);
         for (int i = 0; i < inventory.getSlots(); i++) {
             group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(inventory.storage, i,
                     4 + (i % columns) * 18, 4 + (i / columns) * 18)
