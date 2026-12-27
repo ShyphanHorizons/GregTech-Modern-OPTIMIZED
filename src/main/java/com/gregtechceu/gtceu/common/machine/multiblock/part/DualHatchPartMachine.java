@@ -76,29 +76,6 @@ public class DualHatchPartMachine extends ItemBusPartMachine implements com.greg
     }
 
     @Override
-    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        int itemSlots = getInventory().getSlots();
-        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(itemSlots)));
-        int rows = (itemSlots + columns - 1) / columns;
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 42 + (rows + 1) * 18);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Item and fluid hatch"));
-        for (int i = 0; i < itemSlots; i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(getInventory().storage, i,
-                    4 + (i % columns) * 18, 24 + (i / columns) * 18)
-                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        }
-        for (int i = 0; i < tank.getTanks(); i++) {
-            group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(tank, i,
-                    4 + (i % columns) * 18, 24 + rows * 18, io.support(IO.IN), true));
-        }
-        return group;
-    }
-
-    ///////////////////////////////
-    // ******** Auto IO *********//
-    ///////////////////////////////
-
-    @Override
     protected void updateInventorySubscription() {
         boolean canOutput = io == IO.OUT && (!tank.isEmpty() || !getInventory().isEmpty());
         var level = getLevel();
