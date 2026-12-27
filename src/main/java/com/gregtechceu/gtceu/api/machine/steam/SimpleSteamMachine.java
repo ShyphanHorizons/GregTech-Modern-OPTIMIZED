@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.machine.steam;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
+import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
 import com.gregtechceu.gtceu.api.gui.widget.CoverConfigurator;
 import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
@@ -27,7 +28,9 @@ import com.gregtechceu.gtceu.common.recipe.condition.VentCondition;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
@@ -42,6 +45,12 @@ import java.util.*;
  * A singleblock steam machine with recipe logic and item IO.
  */
 public class SimpleSteamMachine extends SteamWorkableMachine {
+
+    @Override
+    public ModularUI createUI(Player entityPlayer) {
+        return new ModularUI(212, 166, this, entityPlayer)
+                .widget(new FancyMachineUIWidget(this, 212, 166));
+    }
 
     @Override
     public Widget createUIWidget() {
