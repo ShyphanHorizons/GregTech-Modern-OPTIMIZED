@@ -247,21 +247,57 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     }
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 100);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> "Stored items: " + FormattingUtil.formatNumbers(storedAmount)));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(cache, 0, 116, 22)
-                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        var lockedSlot = new com.gregtechceu.gtceu.api.gui.widget.PhantomSlotWidget(lockedItem, 0, 116, 48);
-        lockedSlot.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT);
-        group.addWidget(lockedSlot);
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 72, 20, 20,
-                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isLocked, this::setLocked));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(28, 76, "Lock item"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(100, 72, 20, 20,
-                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isVoiding, this::setVoiding));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(124, 76, "Void"));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 109, 63);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                4, 4, 81, 55, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        8, 8, "gtceu.machine.quantum_chest.items_stored"))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        8, 18, () -> com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatNumbers(storedAmount))
+                        .setTextColor(-1).setDropShadow(true))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(cache, 0, 87, 5, false, true)
+                        .setBackgroundTexture(new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                                com.gregtechceu.gtceu.api.gui.GuiTextures.IN_SLOT_OVERLAY)))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(cache, 0, 87, 23, false, false)
+                        .setItemHook(stack -> stack.copyWithCount(
+                                (int) Math.min(storedAmount, stack.getMaxStackSize())))
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.ButtonWidget(87, 42, 18, 18,
+                        new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
+                                com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
+                                com.lowdragmc.lowdraglib.gui.texture.Icons.DOWN.scale(0.7f)), clickData -> {
+                            if (!clickData.isRemote && !stored.isEmpty()) {
+                                var extracted = cache.extractItem(0,
+                                        (int) Math.min(storedAmount, stored.getMaxStackSize()), false);
+                                var player = group.getGui().entityPlayer;
+                                if (!player.addItem(extracted)) {
+                                    net.minecraft.world.level.block.Block.popResource(
+                                            player.level(), player.getOnPos(), extracted);
+                                }
+                            }
+                        }))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.PhantomSlotWidget(lockedItem, 0, 58, 41,
+                        stack -> stored.isEmpty() ||
+                                net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, stored))
+                        .setMaxStackSize(1))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_ITEM_OUTPUT,
+                        this::isWorkingEnabled, this::setWorkingEnabled)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_auto_output.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(22, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_LOCK, this::isLocked, this::setLocked)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_lock.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(40, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_VOID,
+                        this::isVoiding, this::setVoiding)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.item_voiding_partial.tooltip"));
+        group.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
         return group;
     }
 
