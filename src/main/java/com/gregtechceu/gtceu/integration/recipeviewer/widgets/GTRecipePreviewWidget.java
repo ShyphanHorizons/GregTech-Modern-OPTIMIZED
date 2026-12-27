@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.CWURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.WidgetUtils;
@@ -182,8 +183,18 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     FormattingUtil.formatNumbers(duration / 20.0f)));
         }
         if (totalEnergyLabel != null && !displayEUt.isEmpty()) {
-            totalEnergyLabel.setComponent(Component.translatable("gui.gtceu.recipe.total",
-                    FormattingUtil.formatNumbers(displayEUt.getTotalEU() * duration)));
+            long totalEU = displayEUt.getTotalEU() * duration;
+            if (recipe.data.getBoolean("duration_is_total_cwu") &&
+                    recipe.tickInputs.containsKey(CWURecipeCapability.CAP)) {
+                long minimumCWUt = Math.max(1L, recipe.tickInputs.get(CWURecipeCapability.CAP).stream()
+                        .mapToLong(content -> CWURecipeCapability.CAP.of(content.content()))
+                        .sum());
+                totalEnergyLabel.setComponent(Component.translatable("gtceu.recipe.max_eu",
+                        FormattingUtil.formatNumbers(totalEU / minimumCWUt)));
+            } else {
+                totalEnergyLabel.setComponent(Component.translatable("gui.gtceu.recipe.total",
+                        FormattingUtil.formatNumbers(totalEU)));
+            }
         }
         if (voltageLabel != null && !displayEUt.isEmpty()) {
             int voltageTier = GTUtil.getTierByVoltage(displayEUt.voltage());
