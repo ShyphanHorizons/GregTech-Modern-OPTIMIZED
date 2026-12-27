@@ -39,8 +39,8 @@ public abstract class LDLibSlotWidgetMixin {
         cir.setReturnValue(ingredients);
     }
 
-    /** Paints the item icon in the foreground, above the rest of the LDLib recipe slot. */
-    @Inject(method = "drawInForeground", at = @At("TAIL"))
+    /** Paints the item icon after the slot background, leaving LDLib foreground tooltips unobstructed. */
+    @Inject(method = "drawInBackground", at = @At("TAIL"))
     private void gtceu$drawRecipeItemOverlay(GuiGraphics graphics, int mouseX, int mouseY,
                                              float partialTicks,
                                              org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
