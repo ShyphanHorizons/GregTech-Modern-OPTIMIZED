@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWidget;
-import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
