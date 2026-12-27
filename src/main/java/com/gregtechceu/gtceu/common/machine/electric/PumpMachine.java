@@ -535,4 +535,28 @@ public class PumpMachine extends TieredEnergyMachine implements IFancyUIMachine 
     //////////////////////////////////////
     // ********** Gui ***********//
     //////////////////////////////////////
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+            net.minecraft.world.entity.player.Player player) {
+        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(176, 166, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND)
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                        7, 16, 81, 55, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(11, 20, "gtceu.gui.fluid_amount"))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(11, 30,
+                        () -> cache.getFluidInTank(0).getAmount() + "")
+                        .setTextColor(-1).setDropShadow(true))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        6, 6, getBlockState().getBlock().getDescriptionId()))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(cache, 0, 90, 35, true, true)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT))
+                .widget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(7, 53, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_FLUID_OUTPUT,
+                        autoOutput::isAutoOutputFluids, autoOutput::setAllowAutoOutputFluids)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.fluid_auto_output.tooltip"))
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT, 7, 84, true));
+    }
 }
