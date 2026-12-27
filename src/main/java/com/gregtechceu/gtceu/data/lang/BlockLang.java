@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 public class BlockLang {
 
     public static void init(GTLangProvider provider) {
+        generateRealBlockNames(provider);
         generateBlockTooltips(provider);
         generatePipeKeys(provider);
 
@@ -60,4 +61,26 @@ public class BlockLang {
         // Duct Pipes
         provider.add("tooltip.gtceu.duct_pipe.transfer_rate", "§bAir transfer rate: %s");
     }
+    private static void generateRealBlockNames(GTLangProvider provider) {
+        provider.add("block.gtceu.bronze_gearbox", "Bronze Gearbox Casing");
+        provider.add("block.gtceu.clean_machine_casing", "Clean Stainless Steel Casing");
+        provider.add("block.gtceu.frostproof_machine_casing", "Frost Proof Aluminium Machine Casing");
+        provider.add("block.gtceu.heatproof_machine_casing", "Heat Proof Invar Machine Casing");
+        provider.add("block.gtceu.inert_machine_casing", "Chemically Inert PTFE Machine Casing");
+        provider.add("block.gtceu.large_scale_assembler_casing", "Large-Scale Assembler Casing");
+        provider.add("block.gtceu.laser_safe_engraving_casing", "Laser-Safe Engraving Casing");
+        provider.add("block.gtceu.ptfe_pipe_casing", "PTFE Pipe Casing");
+        provider.add("block.gtceu.reaction_safe_mixing_casing", "Reaction-Safe Mixing Casing");
+        provider.add("block.gtceu.robust_machine_casing", "Robust Tungstensteel Machine Casing");
+        provider.add("block.gtceu.stable_machine_casing", "Stable Titanium Machine Casing");
+        provider.add("block.gtceu.stainless_steel_gearbox", "Stainless Steel Gearbox Casing");
+        provider.add("block.gtceu.stainless_steel_turbine_casing", "Stainless Turbine Casing");
+        provider.add("block.gtceu.steel_gearbox", "Steel Gearbox Casing");
+        provider.add("block.gtceu.steel_turbine_casing", "Magnalium Turbine Casing");
+        provider.add("block.gtceu.sturdy_machine_casing", "Sturdy HSS-E Machine Casing");
+        provider.add("block.gtceu.titanium_gearbox", "Titanium Gearbox Casing");
+        provider.add("block.gtceu.tungstensteel_gearbox", "Tungstensteel Gearbox Casing");
+        provider.add("block.gtceu.vibration_safe_casing", "Vibration-Safe Casing");
+    }
+
 }
