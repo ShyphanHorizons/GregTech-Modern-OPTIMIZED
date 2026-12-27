@@ -14,14 +14,16 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.BedrockOreMinerLogic;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -51,17 +53,43 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
     }
 
     @Override
-    public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 72);
-        group.addWidget(new LabelWidget(4, 4, () -> "Bedrock ore output: " +
-                (getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s"));
-        group.addWidget(new LabelWidget(4, 22, () -> {
-            var materials = getRecipeLogic().getVeinMaterials();
-            if (materials == null || materials.isEmpty()) return "No vein detected";
-            return materials.stream().limit(3).map(m -> m.material().getLocalizedName().getString())
-                    .collect(java.util.stream.Collectors.joining(", "));
-        }));
-        return group;
+    public void addDisplayText(java.util.List<Component> textList) {
+        if (isFormed()) {
+            int energyTier = getEnergyTier();
+            long maxVoltage = GTValues.V[energyTier];
+            String voltageName = GTValues.VNF[energyTier];
+            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+
+            var drilledOres = getRecipeLogic().getVeinMaterials();
+            if (drilledOres != null && !drilledOres.isEmpty()) {
+                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
+                        .withStyle(ChatFormatting.GREEN));
+                for (var entry : drilledOres) {
+                    Component oreName = entry.material().getLocalizedName().withStyle(ChatFormatting.GREEN);
+                    textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", oreName)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+
+                Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+                        getRecipeLogic().getOreToProduce() * 20L / BedrockOreMinerLogic.MAX_PROGRESS) + "/s")
+                        .withStyle(ChatFormatting.BLUE);
+                textList.add(Component.translatable("gtceu.multiblock.ore_rig.ore_amount", amountInfo)
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                Component noOre = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
+                        .withStyle(ChatFormatting.RED);
+                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ores_list")
+                        .withStyle(ChatFormatting.GREEN));
+                textList.add(Component.translatable("gtceu.multiblock.ore_rig.drilled_ore_entry", noOre)
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip))));
+        }
     }
 
     public static int getDepletionChance(int tier) {
