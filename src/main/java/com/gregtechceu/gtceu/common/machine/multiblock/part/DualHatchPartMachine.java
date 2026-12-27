@@ -2,6 +2,9 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
+import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -13,6 +16,10 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import org.jetbrains.annotations.Nullable;
@@ -163,5 +170,40 @@ public class DualHatchPartMachine extends ItemBusPartMachine implements com.greg
 
     ///////////////////////////////
     // ********** GUI ***********//
+    @Override
+    public Widget createUIWidget() {
+        int slots = getInventory().getSlots();
+        int rowSize = (int) Math.sqrt(slots);
+        int colSize = rowSize;
+        if (slots == 8) {
+            rowSize = 4;
+            colSize = 2;
+        }
+
+        WidgetGroup group = new WidgetGroup(0, 0, 18 * (rowSize + 1) + 16, 18 * colSize + 16);
+        WidgetGroup container = new WidgetGroup(4, 4, 18 * (rowSize + 1) + 8, 18 * colSize + 8);
+
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                container.addWidget(new SlotWidget(getInventory(), index++, 4 + x * 18, 4 + y * 18,
+                        true, io.support(IO.IN))
+                        .setBackgroundTexture(GuiTextures.SLOT)
+                        .setIngredientIO(io == IO.IN ? IngredientIO.INPUT : IngredientIO.OUTPUT));
+            }
+        }
+
+        index = 0;
+        for (int y = 0; y < colSize; y++) {
+            if (index >= tank.getTanks()) break;
+            container.addWidget(new TankWidget(tank, index++, 4 + rowSize * 18, 4 + y * 18,
+                    true, io.support(IO.IN)).setBackground(GuiTextures.FLUID_SLOT));
+        }
+
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
+        return group;
+    }
+
     ///////////////////////////////
 }
