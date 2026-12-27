@@ -410,17 +410,46 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
     @Override
     public void addDisplayText(List<Component> textList) {
-        super.addDisplayText(textList);
-        if (!isFormed()) return;
+        if (!isFormed()) {
+            var tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+            return;
+        }
+        long maxVoltage = getMaxVoltage();
+        if (maxVoltage > 0) {
+            String voltageName = com.gregtechceu.gtceu.api.GTValues.VNF[
+                    com.gregtechceu.gtceu.utils.GTUtil.getFloorTierByVoltage(maxVoltage)];
+            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+        }
 
         if (cleanroomType != null) {
             textList.add(Component.translatable(cleanroomType.getTranslationKey()));
         }
-        if (cleanAmount >= CLEAN_AMOUNT_THRESHOLD) {
-            textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_state"));
+
+        if (!isWorkingEnabled()) {
+            textList.add(Component.translatable("gtceu.multiblock.work_paused"));
+        } else if (getRecipeLogic().isActive()) {
+            textList.add(Component.translatable("gtceu.multiblock.running"));
+            int currentProgress = (int) (getRecipeLogic().getProgressPercent() * 100);
+            double maxInSec = getRecipeLogic().getDuration() / 20.0;
+            double currentInSec = getRecipeLogic().getProgress() / 20.0;
+            textList.add(Component.translatable("gtceu.multiblock.progress",
+                    String.format("%.2f", currentInSec), String.format("%.2f", maxInSec), currentProgress));
         } else {
-            textList.add(Component.translatable("gtceu.multiblock.cleanroom.dirty_state"));
+            textList.add(Component.translatable("gtceu.multiblock.idling"));
         }
+
+        if (getRecipeLogic().isWaiting()) {
+            textList.add(Component.translatable("gtceu.multiblock.waiting")
+                    .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(net.minecraft.ChatFormatting.RED)));
+        }
+
+        textList.add(Component.translatable(cleanAmount >= CLEAN_AMOUNT_THRESHOLD ?
+                "gtceu.multiblock.cleanroom.clean_state" : "gtceu.multiblock.cleanroom.dirty_state"));
         textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount));
         textList.add(Component.translatable("gtceu.multiblock.dimensions.0"));
         if (bounds.size() >= 6) {
@@ -429,6 +458,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                     bounds.get(4) + bounds.get(5) + 1));
         }
     }
+
 
     /**
      * Adjust the cleanroom's clean amount
