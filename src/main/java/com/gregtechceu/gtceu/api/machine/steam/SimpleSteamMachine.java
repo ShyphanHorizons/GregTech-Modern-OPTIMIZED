@@ -162,4 +162,73 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
         if (!steamMachine.isHighPressure) builder.durationMultiplier(2);
         return builder.build();
     }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+            net.minecraft.world.entity.player.Player player) {
+        var recipeType = getRecipeType();
+        var layout = recipeType.getUiLayout();
+        int inputWidth = 0;
+        int inputHeight = 0;
+        int outputWidth = 0;
+        int outputHeight = 0;
+        int inputSlots = recipeType.getMaxSlots(ItemRecipeCapability.CAP, IO.IN);
+        int outputSlots = recipeType.getMaxSlots(ItemRecipeCapability.CAP, IO.OUT);
+
+        for (int i = 0; i < inputSlots; i++) {
+            var position = layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i);
+            inputWidth = Math.max(inputWidth, position.x + 18);
+            inputHeight = Math.max(inputHeight, position.y + 18);
+        }
+        for (int i = 0; i < outputSlots; i++) {
+            var position = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
+            outputWidth = Math.max(outputWidth, position.x + 18);
+            outputHeight = Math.max(outputHeight, position.y + 18);
+        }
+
+        int sideWidth = Math.max(inputWidth, outputWidth);
+        int gridHeight = Math.max(18, Math.max(inputHeight, outputHeight));
+        int contentWidth = sideWidth * 2 + 40;
+        int width = Math.max(176, contentWidth + 16);
+        int gridTop = 18;
+        int gridLeft = (width - contentWidth) / 2;
+        int inputX = gridLeft + (sideWidth - inputWidth) / 2;
+        int outputX = gridLeft + sideWidth + 40 + (sideWidth - outputWidth) / 2;
+        int inputY = gridTop + (gridHeight - inputHeight) / 2;
+        int outputY = gridTop + (gridHeight - outputHeight) / 2;
+
+        var recipeGroup = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, width, gridTop + gridHeight + 4);
+        for (int i = 0; i < inputSlots && i < importItems.getSlots(); i++) {
+            var position = layout.getSlotPosition(IO.IN, ItemRecipeCapability.CAP, i);
+            recipeGroup.addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(
+                    importItems.storage, i, inputX + position.x, inputY + position.y, true, true)
+                    .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure)));
+        }
+        for (int i = 0; i < outputSlots && i < exportItems.getSlots(); i++) {
+            var position = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
+            recipeGroup.addWidget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(
+                    exportItems.storage, i, outputX + position.x, outputY + position.y, true, false)
+                    .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure)));
+        }
+
+        int progressX = gridLeft + sideWidth + 10;
+        int progressY = gridTop + gridHeight / 2 - 10;
+        recipeGroup.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ProgressWidget(
+                recipeLogic::getProgressPercent, progressX, progressY, 20, 20, layout.getProgressBar()));
+        recipeGroup.addWidget(new com.gregtechceu.gtceu.api.gui.widget.PredicatedImageWidget(
+                progressX + 1, progressY + 1, 18, 18,
+                com.gregtechceu.gtceu.api.gui.GuiTextures.INDICATOR_NO_STEAM.get(isHighPressure))
+                .setPredicate(recipeLogic::isWaiting));
+
+        return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(width, 166, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_STEAM.get(isHighPressure))
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        5, 5, getBlockState().getBlock().getDescriptionId()))
+                .widget(recipeGroup)
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT_STEAM.get(isHighPressure),
+                        (width - 162) / 2, 84, true));
+    }
+
+
 }
