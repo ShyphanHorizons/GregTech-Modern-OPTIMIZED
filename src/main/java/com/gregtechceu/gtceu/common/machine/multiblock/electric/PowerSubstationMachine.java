@@ -7,6 +7,12 @@ import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
@@ -25,9 +31,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.MutableComponent;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +52,7 @@ import java.time.Duration;
 import java.util.*;
 
 public class PowerSubstationMachine extends WorkableMultiblockMachine
-                                    implements IEnergyInfoProvider, IVoidable {
+                                    implements IEnergyInfoProvider, IVoidable, IDisplayUIMachine {
 
     // Structure Constants
     public static final int MAX_BATTERY_LAYERS = 18;
@@ -265,19 +281,90 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
     }
 
     @Override
-    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 110);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> "Stored: " + FormattingUtil.formatNumbers(energyBank.getStored())));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 24,
-                () -> "Capacity: " + FormattingUtil.formatNumbers(energyBank.getCapacity())));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 44,
-                () -> "Passive drain: " + FormattingUtil.formatNumbers(getPassiveDrain()) + " EU/t"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 64,
-                () -> "Input: " + FormattingUtil.formatNumbers(inputPerSec) + " EU/s"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 84,
-                () -> "Output: " + FormattingUtil.formatNumbers(outputPerSec) + " EU/s"));
+    public void addDisplayText(List<Component> textList) {
+        IDisplayUIMachine.super.addDisplayText(textList);
+        if (!isFormed()) return;
+
+        if (!isWorkingEnabled()) {
+            textList.add(Component.translatable("gtceu.multiblock.work_paused"));
+        } else if (isActive()) {
+            textList.add(Component.translatable("gtceu.multiblock.running"));
+            int currentProgress = (int) (recipeLogic.getProgressPercent() * 100);
+            double maxInSec = (float) recipeLogic.getDuration() / 20.0f;
+            double currentInSec = (float) recipeLogic.getProgress() / 20.0f;
+            textList.add(Component.translatable("gtceu.multiblock.progress",
+                    String.format(java.util.Locale.ROOT, "%.2f", currentInSec),
+                    String.format(java.util.Locale.ROOT, "%.2f", maxInSec), currentProgress));
+        } else {
+            textList.add(Component.translatable("gtceu.multiblock.idling"));
+        }
+
+        if (energyBank != null) {
+            BigInteger energyStored = energyBank.getStored();
+            BigInteger energyCapacity = energyBank.getCapacity();
+            Style gold = Style.EMPTY.withColor(ChatFormatting.GOLD);
+            Style darkRed = Style.EMPTY.withColor(ChatFormatting.DARK_RED);
+            Style green = Style.EMPTY.withColor(ChatFormatting.GREEN);
+            Style red = Style.EMPTY.withColor(ChatFormatting.RED);
+
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.stored",
+                    Component.literal(FormattingUtil.formatNumbers(energyStored)).setStyle(gold)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.capacity",
+                    Component.literal(FormattingUtil.formatNumbers(energyCapacity)).setStyle(gold)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.passive_drain",
+                    Component.literal(FormattingUtil.formatNumbers(getPassiveDrain())).setStyle(darkRed)));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.average_in",
+                    Component.literal(FormattingUtil.formatNumbers(inputPerSec / 20)).setStyle(green))
+                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                            Component.translatable("gtceu.multiblock.power_substation.average_in_hover")))));
+            textList.add(Component.translatable("gtceu.multiblock.power_substation.average_out",
+                    Component.literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec / 20))).setStyle(red))
+                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                            Component.translatable("gtceu.multiblock.power_substation.average_out_hover")))));
+
+            if (inputPerSec > outputPerSec) {
+                BigInteger seconds = energyCapacity.subtract(energyStored)
+                        .divide(BigInteger.valueOf(inputPerSec - outputPerSec));
+                textList.add(Component.translatable("gtceu.multiblock.power_substation.time_to_fill",
+                        getTimeToFillDrainText(seconds).setStyle(green)));
+            } else if (inputPerSec < outputPerSec) {
+                BigInteger seconds = energyStored.divide(BigInteger.valueOf(outputPerSec - inputPerSec));
+                textList.add(Component.translatable("gtceu.multiblock.power_substation.time_to_drain",
+                        getTimeToFillDrainText(seconds).setStyle(red)));
+            }
+        }
+    }
+
+    @Override
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 190, 129);
+        DraggableScrollableWidgetGroup screen = new DraggableScrollableWidgetGroup(4, 4, 182, 121)
+                .setBackground(getScreenTexture());
+        screen.addWidget(new LabelWidget(4, 5, self().getBlockState().getBlock().getDescriptionId()));
+        screen.addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
+                .textSupplier(getLevel() != null && getLevel().isClientSide ? null : this::addDisplayText)
+                .setMaxWidthLimit(150)
+                .clickHandler(this::handleDisplayClick));
+        group.addWidget(screen);
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
         return group;
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return new ModularUI(198, 208, this, player).widget(new FancyMachineUIWidget(this, 198, 208));
+    }
+
+    @Override
+    public List<IFancyUIProvider> getSubTabs() {
+        return getParts().stream().filter(Objects::nonNull).map(IFancyUIProvider.class::cast).toList();
+    }
+
+    @Override
+    public void attachTooltips(TooltipsPanel panel) {
+        for (IMultiPart part : getParts()) {
+            part.attachFancyTooltipsToController(this, panel);
+        }
     }
 
     @Override
