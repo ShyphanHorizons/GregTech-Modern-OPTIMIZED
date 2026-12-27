@@ -425,67 +425,49 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 180, 150);
-        group.addWidget(new LabelWidget(4, 4,
-                () -> hasMaintenanceProblems()
-                        ? Component.translatable("gui.gtceu.machine.maintenance.broken").getString()
-                        : Component.translatable("gui.gtceu.machine.maintenance.fixed").getString()));
-        group.addWidget(new RepairButtonWidget());
-
-        int y = 24;
-        for (byte i = 0; i < 6; i++) {
-            if (((getMaintenanceProblems() >> i) & 1) != 0) continue;
-            var problem = GTUtil.getMaintenanceText(i);
-            group.addWidget(new ImageWidget(4, y, 16, 16, new ItemStackTexture(problem.getFirst())));
-            group.addWidget(new LabelWidget(24, y + 4, problem.getSecond().getString()));
-            y += 12;
-        }
+        int width = isConfigurable ? 150 : 26;
+        int height = isConfigurable ? 70 : 46;
+        WidgetGroup group = new WidgetGroup(0, 0, width, height);
 
         if (isConfigurable) {
-            group.addWidget(new ButtonWidget(4, 112, 18, 18,
+            WidgetGroup display = new WidgetGroup(4, 4, 142, 62);
+            display.setBackground(GuiTextures.DISPLAY);
+            display.addWidget(new LabelWidget(6, 6, () -> Component.translatable(
+                    "gtceu.maintenance.configurable_duration",
+                    String.format(java.util.Locale.ROOT, "%.2f", getDurationMultiplier())).getString())
+                    .setHoverTooltips(Component.translatable(getDurationMultiplier() == 1.0f
+                            ? "gtceu.maintenance.configurable_duration.unchanged_description"
+                            : "gtceu.maintenance.configurable_duration.changed_description",
+                            String.format(java.util.Locale.ROOT, "%.2f", getDurationMultiplier()))));
+            display.addWidget(new LabelWidget(6, 20, () -> Component.translatable(
+                    "gtceu.maintenance.configurable_time",
+                    String.format(java.util.Locale.ROOT, "%.2f", getTimeMultiplier())).getString())
+                    .setHoverTooltips(Component.translatable(getTimeMultiplier() == 1.0f
+                            ? "gtceu.maintenance.configurable_time.unchanged_description"
+                            : "gtceu.maintenance.configurable_time.changed_description",
+                            String.format(java.util.Locale.ROOT, "%.2f", getTimeMultiplier()))));
+            display.addWidget(new ButtonWidget(6, 38, 18, 18,
                     new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("-")),
                     clickData -> setDurationMultiplier(Math.max(MIN_DURATION_MULTIPLIER,
                             getDurationMultiplier() - DURATION_ACTION_AMOUNT))));
-            group.addWidget(new LabelWidget(26, 116, () -> String.format(java.util.Locale.ROOT,
-                    "Duration multiplier: %.2f", getDurationMultiplier())));
-            group.addWidget(new ButtonWidget(116, 112, 18, 18,
+            display.addWidget(new ButtonWidget(28, 38, 18, 18,
                     new GuiTextureGroup(GuiTextures.BUTTON, new TextTexture("+")),
                     clickData -> setDurationMultiplier(Math.min(MAX_DURATION_MULTIPLIER,
                             getDurationMultiplier() + DURATION_ACTION_AMOUNT))));
-        } else {
-            group.addWidget(new LabelWidget(4, 116, "Maintenance"));
+            group.addWidget(display);
         }
-        group.addWidget(new LabelWidget(4, 136,
-                () -> String.format(java.util.Locale.ROOT, "Time multiplier: %.2f", getTimeMultiplier())));
-        group.addWidget(new SlotWidget(itemStackHandler, 0, 144, 126, true, true)
-                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.DUCT_TAPE_OVERLAY)));
+
+        int controlsX = width - 22;
+        group.addWidget(new SlotWidget(itemStackHandler, 0, controlsX, 4, true, true)
+                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.DUCT_TAPE_OVERLAY))
+                .setHoverTooltips("gtceu.machine.maintenance_hatch_tape_slot.tooltip"));
+        group.addWidget(new ButtonWidget(controlsX, 24, 18, 18, GuiTextures.MAINTENANCE_BUTTON,
+                clickData -> fixMaintenanceProblems(group.getGui() == null ? null : group.getGui().entityPlayer))
+                .setHoverTooltips("gtceu.machine.maintenance_hatch_tool_slot.tooltip"));
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
         return group;
     }
 
-    /**
-     * The old maintenance panel repaired problems using the player inventory on
-     * click. The action is executed server-side so tools and duct tape are never
-     * consumed only on the client.
-     */
-    private class RepairButtonWidget extends ButtonWidget {
-
-        private RepairButtonWidget() {
-            super(158, 2, 18, 18, GuiTextures.MAINTENANCE_ICON, clickData -> {});
-            setHoverTooltips(List.of(Component.translatable("gui.gtceu.machine.maintenance.repair")));
-        }
-
-        @Override
-        public void handleClientAction(int id, RegistryFriendlyByteBuf buffer) {
-            if (id == 1) {
-                ClickData.readFromBuf(buffer);
-                if (gui != null && gui.entityPlayer != null) {
-                    fixMaintenanceProblems(gui.entityPlayer);
-                }
-            } else {
-                super.handleClientAction(id, buffer);
-            }
-        }
-    }
 
     @Override
     public Component getFailReason() {
