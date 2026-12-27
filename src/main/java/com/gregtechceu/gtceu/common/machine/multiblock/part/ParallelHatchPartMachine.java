@@ -51,7 +51,7 @@ public class ParallelHatchPartMachine extends TieredPartMachine implements IFanc
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 120, 24);
+        WidgetGroup group = new WidgetGroup(0, 0, 100, 20);
         group.addWidget(new IntInputWidget(this::getCurrentParallel, this::setCurrentParallel)
                 .setMin(MIN_PARALLEL)
                 .setMax(maxParallel));
