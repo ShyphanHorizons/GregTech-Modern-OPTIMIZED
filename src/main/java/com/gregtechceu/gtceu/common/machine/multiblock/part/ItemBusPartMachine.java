@@ -256,9 +256,10 @@ public class ItemBusPartMachine extends TieredIOPartMachine
         int contentWidth = Math.max(176, columns * 18 + 14);
         int inventoryBottom = 22 + rows * 18;
         int controlsY = inventoryBottom + 4;
-        int filterHeight = io == IO.OUT && filterHandler.isFilterPresent()
-                ? filterHandler.getFilter().createUIWidget().getSize().height + 4
-                : 0;
+        Widget filterUI = io == IO.OUT && filterHandler.isFilterPresent()
+                ? filterHandler.getFilter().createUIWidget()
+                : null;
+        int filterHeight = filterUI == null ? 0 : filterUI.getSize().height + 4;
         WidgetGroup group = new WidgetGroup(0, 0, contentWidth, controlsY + 28 + filterHeight);
         group.addWidget(new LabelWidget(4, 4,
                 () -> isDistinct ? "Distinct item bus" : (io == IO.IN ? "Item input bus" : "Item output bus")));
@@ -273,8 +274,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
             group.addWidget(new LabelWidget(4, controlsY + 4, "Filter"));
             group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 44, controlsY, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
-            if (filterHandler.isFilterPresent()) {
-                Widget filterUI = filterHandler.getFilter().createUIWidget();
+            if (filterUI != null) {
                 filterUI.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(4, controlsY + 22));
                 group.addWidget(filterUI);
             }
