@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTRecipePreviewWid
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.jei.ModularUIRecipeCategory;
@@ -37,6 +38,7 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
 
     private final GTRecipeCategory category;
     private final IDrawable background;
+    private final IDrawable slotBackground;
     private final IDrawable icon;
 
     public GTRecipeJEICategory(IJeiHelpers helpers, GTRecipeCategory category) {
@@ -44,6 +46,9 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
         this.category = category;
         var size = category.getRecipeType().getUiLayout().getRecipeViewerSize();
         this.background = helpers.getGuiHelper().createBlankDrawable(size.width, size.height);
+        this.slotBackground = helpers.getGuiHelper().drawableBuilder(
+                ResourceLocation.fromNamespaceAndPath("gtceu", "textures/gui/base/slot.png"), 0, 0, 18, 18)
+                .setTextureSize(18, 18).build();
         this.icon = category.getIcon().getTexture().map(
                 location -> helpers.getGuiHelper().drawableBuilder(location, 0, 0, 16, 16)
                         .setTextureSize(16, 16).build(),
@@ -72,30 +77,45 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
-        // Use JEI's native item slots, like the vanilla crafting category. The
-        // preview widget still owns the .rtui background and all non-item rendering;
-        // JEI draws these ingredient icons after the category background, above any
-        // image/overlay widgets in the LDLib tree.
+        // Keep JEI responsible for the item draw pass so icons are always above
+        // the .rtui template and its image overlays. Register every template slot,
+        // including empty ones, so the 7.5.3 slot frame is always visible.
         GTRecipePreviewWidget preview = new GTRecipePreviewWidget(recipe);
-        for (Widget widget : preview.getContainedWidgets(false)) {
+        List<Widget> widgets = preview.getContainedWidgets(false);
+        var ingredientSlots = new java.util.HashMap<String, SlotWidget>();
+        for (Widget widget : widgets) {
             if (!(widget instanceof SlotWidget slot)) continue;
-
             String id = slot.getId();
+            if (id != null && (id.startsWith("gtce_visible_item_item_in_") ||
+                    id.startsWith("gtce_visible_item_item_out_"))) {
+                ingredientSlots.put(id, slot);
+            }
+        }
+
+        for (Widget widget : widgets) {
+            if (!(widget instanceof com.lowdragmc.lowdraglib.gui.widget.SlotWidget templateSlot)) continue;
+            String id = templateSlot.getId();
             if (id == null) continue;
+
             RecipeIngredientRole role;
-            if (id.startsWith("gtce_visible_item_item_in_")) {
+            String overlayId;
+            if (id.startsWith("item_in_")) {
                 role = RecipeIngredientRole.INPUT;
-            } else if (id.startsWith("gtce_visible_item_item_out_")) {
+                overlayId = "gtce_visible_item_" + id;
+            } else if (id.startsWith("item_out_")) {
                 role = RecipeIngredientRole.OUTPUT;
+                overlayId = "gtce_visible_item_" + id;
             } else {
                 continue;
             }
 
-            var ingredients = slot.getRecipeViewerIngredients();
-            if (ingredients == null || ingredients.isEmpty()) continue;
-            var position = slot.getPosition();
-            var jeiSlot = builder.addSlot(role, position.x, position.y);
-            for (var ingredient : ingredients) {
+            var position = templateSlot.getPosition();
+            var jeiSlot = builder.addSlot(role, position.x, position.y)
+                    .setBackground(slotBackground, 0, 0);
+            SlotWidget ingredientSlot = ingredientSlots.get(overlayId);
+            if (ingredientSlot == null) continue;
+
+            for (var ingredient : ingredientSlot.getRecipeViewerIngredients()) {
                 jeiSlot.addItemStack(ingredient);
             }
         }
