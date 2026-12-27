@@ -169,11 +169,6 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
         return getParts().stream().filter(Objects::nonNull).map(IFancyUIProvider.class::cast).toList();
     }
 
-    @Override
-    public void attachConfigurators(com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel panel) {
-        IVoidable.attachConfigurators(panel, this);
-        IFancyUIMachine.super.attachConfigurators(panel);
-    }
 
     @Override
     public void attachTooltips(TooltipsPanel panel) {
