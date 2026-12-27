@@ -6,11 +6,18 @@ import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
-import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -18,8 +25,13 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
@@ -28,13 +40,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
-                                               implements IFancyUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
+                                               implements IFancyUIMachine, IDisplayUIMachine, ITieredMachine, IOverclockMachine, IVoidable {
 
     // runtime
     protected @Nullable EnergyContainerList energyContainer;
@@ -86,17 +99,87 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     //////////////////////////////////////
 
     @Override
+    public void addDisplayText(List<Component> textList) {
+        if (!isFormed()) {
+            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(style -> style.withColor(ChatFormatting.RED)
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, tooltip))));
+        } else {
+            textList.add(Component.translatable("gui.gtceu.recipe.status",
+                    Component.translatable("gui.gtceu.recipe.status." +
+                            getRecipeLogic().getStatus().getSerializedName())));
+            textList.add(Component.translatable("gtceu.multiblock.max_recipe_tier",
+                    Component.literal(GTValues.VNF[Math.max(GTValues.ULV, Math.min(GTValues.MAX, getTier()))])));
+            long maximumVoltage = getMaxVoltage();
+            if (maximumVoltage > 0) {
+                int voltageTier = GTUtil.getFloorTierByVoltage(maximumVoltage);
+                textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick",
+                        FormattingUtil.formatNumbers(maximumVoltage),
+                        Component.literal(GTValues.VNF[voltageTier])).withStyle(ChatFormatting.GRAY));
+            }
+
+            GTRecipe recipe = getRecipeLogic().getLastRecipe();
+            if (recipe != null) {
+                int maximum = Math.max(0, getMaxProgress());
+                int progress = Math.max(0, Math.min(getProgress(), maximum));
+                textList.add(Component.translatable("gui.gtceu.recipe.processing_time",
+                        String.format(java.util.Locale.ROOT, "%.2f", progress / 20.0),
+                        String.format(java.util.Locale.ROOT, "%.2f", maximum / 20.0),
+                        String.format(java.util.Locale.ROOT, "%.2f", recipe.duration / 20.0)));
+
+                var eut = RecipeHelper.getRealEUtWithIO(recipe);
+                if (eut != null && !eut.isEmpty()) {
+                    int requiredTier = GTUtil.getTierByVoltage(eut.voltage());
+                    textList.add(Component.translatable(eut.isInput() ? "gui.gtceu.recipe.eu" :
+                            "gui.gtceu.recipe.eu_inverted", eut.amperage(), GTValues.VN[requiredTier]));
+                    textList.add(Component.translatable("gui.gtceu.recipe.required_tier",
+                            GTValues.VNF[requiredTier]));
+                }
+            }
+        }
+        IDisplayUIMachine.super.addDisplayText(textList);
+    }
+
+    @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 180, 100);
-        group.addWidget(super.createUIWidget());
-        RecipeMachineUIBuilder.addMultiblockIO(group, this);
-        group.addWidget(new LabelWidget(104, 4, () -> "Structure: " + (isFormed() ? "Formed" : "Incomplete")));
-        group.addWidget(new LabelWidget(104, 18, () -> "Recipe: " + getRecipeLogic().getStatus().name()));
-        group.addWidget(new LabelWidget(104, 32,
-                () -> "Progress: " + getProgress() + "/" + getMaxProgress()));
-        group.addWidget(new LabelWidget(104, 46, () -> "Energy tier: " + getTier()));
-        group.addWidget(new LabelWidget(104, 60, () -> "Maximum EU/t: " + getMaxVoltage()));
+        WidgetGroup group = new WidgetGroup(0, 0, 190, 129);
+        DraggableScrollableWidgetGroup screen = new DraggableScrollableWidgetGroup(4, 4, 182, 121)
+                .setBackground(getScreenTexture());
+        screen.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 5,
+                self().getBlockState().getBlock().getDescriptionId()));
+        screen.addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
+                .textSupplier(getLevel() != null && getLevel().isClientSide ? null : this::addDisplayText)
+                .setMaxWidthLimit(200)
+                .clickHandler(this::handleDisplayClick));
+        group.addWidget(screen);
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
         return group;
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return new ModularUI(198, 208, this, player).widget(new FancyMachineUIWidget(this, 198, 208));
+    }
+
+    @Override
+    public List<IFancyUIProvider> getSubTabs() {
+        return getParts().stream().filter(Objects::nonNull).map(IFancyUIProvider.class::cast).toList();
+    }
+
+    @Override
+    public void attachConfigurators(com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel panel) {
+        IVoidable.attachConfigurators(panel, this);
+        IFancyUIMachine.super.attachConfigurators(panel);
+    }
+
+    @Override
+    public void attachTooltips(TooltipsPanel panel) {
+        for (IMultiPart part : getParts()) {
+            part.attachFancyTooltipsToController(this, panel);
+        }
     }
 
     //////////////////////////////////////
