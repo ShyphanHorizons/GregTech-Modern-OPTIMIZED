@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.fluids.PropertyFluidFilter;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -10,6 +11,10 @@ import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 
@@ -34,15 +39,19 @@ public class MultiblockTankMachine extends MultiblockControllerMachine {
     }
 
     @Override
-    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 68);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Multiblock tank"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 22, () -> {
-            var fluid = tank.getFluidInTank(0);
-            return fluid.isEmpty() ? "Empty" : fluid.getHoverName().getString();
-        }));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(tank, 0, 140, 20, true, true));
+    public Widget createUIWidget() {
+        WidgetGroup group = new WidgetGroup(0, 0, 90, 63);
+        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(new ImageWidget(4, 4, 82, 55, GuiTextures.DISPLAY));
+        group.addWidget(new LabelWidget(8, 8, "gtceu.gui.fluid_amount"));
+        group.addWidget(new LabelWidget(8, 18, this::getFluidLabel).setTextColor(-1).setDropShadow(true));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(tank, 0, 68, 23, true, true)
+                .setBackground(GuiTextures.FLUID_SLOT));
         return group;
+    }
+
+    private String getFluidLabel() {
+        return String.valueOf(tank.getFluidInTank(0).getAmount());
     }
 
     @Override
