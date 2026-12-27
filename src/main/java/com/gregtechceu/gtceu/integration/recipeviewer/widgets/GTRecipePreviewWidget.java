@@ -246,14 +246,12 @@ public class GTRecipePreviewWidget extends WidgetGroup {
                     .setIngredientIO(idPrefix.endsWith("_in_") ? IngredientIO.INPUT : IngredientIO.OUTPUT)
                     .setXEIChance(chance);
             List<net.minecraft.world.item.ItemStack> alternatives = java.util.Arrays.asList(stacks);
+            // Register every LDLib slot, including GTCEu subclasses, for the foreground
+            // icon overlay. This is independent of JEI/EMI's clickable ingredient layer.
+            RecipeViewerSlotIngredients.set(slot, alternatives);
             if (slot instanceof SlotWidget gtSlot) {
-                // GTCEu slots expose the alternatives directly. Plain LDLib slots are
-                // handled by LDLibSlotWidgetMixin so deserialized .rtui slots use the
-                // same JEI ingredient overlay path.
                 gtSlot.setRecipeViewerIngredients(alternatives);
                 gtSlot.setOnAddedTooltips((ignored, tooltip) -> tooltip.addAll(Content.chanceTooltips(content, ChanceLogic.OR.value())));
-            } else {
-                RecipeViewerSlotIngredients.set(slot, alternatives);
             }
         }
     }
