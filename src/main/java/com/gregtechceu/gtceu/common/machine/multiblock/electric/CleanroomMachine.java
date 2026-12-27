@@ -413,52 +413,24 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
     @Override
     public void addDisplayText(List<Component> textList) {
-        if (isFormed()) {
-            long maxVoltage = getMaxVoltage();
-            if (maxVoltage > 0) {
-                String voltageName = GTValues.VNF[GTUtil.getFloorTierByVoltage(maxVoltage)];
-                textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
-            }
+        super.addDisplayText(textList);
+        if (!isFormed()) return;
 
-            if (cleanroomType != null) {
-                textList.add(Component.translatable(cleanroomType.getTranslationKey()));
-            }
-
-            if (!isWorkingEnabled()) {
-                textList.add(Component.translatable("gtceu.multiblock.work_paused"));
-            } else if (isActive()) {
-                textList.add(Component.translatable("gtceu.multiblock.running"));
-                int currentProgress = getMaxProgress() <= 0 ? 0 :
-                        (int) (Math.min(getProgress(), getMaxProgress()) * 100.0 / getMaxProgress());
-                double maxInSec = getMaxProgress() / 20.0;
-                double currentInSec = Math.max(0, getProgress()) / 20.0;
-                textList.add(Component.translatable("gtceu.multiblock.progress",
-                        String.format(java.util.Locale.ROOT, "%.2f", currentInSec),
-                        String.format(java.util.Locale.ROOT, "%.2f", maxInSec), currentProgress));
-            } else {
-                textList.add(Component.translatable("gtceu.multiblock.idling"));
-            }
-
-            if (cleanAmount >= CLEAN_AMOUNT_THRESHOLD) {
-                textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_state"));
-            } else {
-                textList.add(Component.translatable("gtceu.multiblock.cleanroom.dirty_state"));
-            }
-            textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount));
-            textList.add(Component.translatable("gtceu.multiblock.dimensions.0"));
-            if (bounds.size() >= 6) {
-                textList.add(Component.translatable("gtceu.multiblock.dimensions.1",
-                        bounds.get(2) + bounds.get(3) + 1, bounds.get(1) + 1,
-                        bounds.get(4) + bounds.get(5) + 1));
-            }
-        } else {
-            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
-                    .withStyle(ChatFormatting.GRAY);
-            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
-                    .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
-                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip))));
+        if (cleanroomType != null) {
+            textList.add(Component.translatable(cleanroomType.getTranslationKey()));
         }
-        com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine.super.addDisplayText(textList);
+        if (cleanAmount >= CLEAN_AMOUNT_THRESHOLD) {
+            textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_state"));
+        } else {
+            textList.add(Component.translatable("gtceu.multiblock.cleanroom.dirty_state"));
+        }
+        textList.add(Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount));
+        textList.add(Component.translatable("gtceu.multiblock.dimensions.0"));
+        if (bounds.size() >= 6) {
+            textList.add(Component.translatable("gtceu.multiblock.dimensions.1",
+                    bounds.get(2) + bounds.get(3) + 1, bounds.get(1) + 1,
+                    bounds.get(4) + bounds.get(5) + 1));
+        }
     }
 
     /**
