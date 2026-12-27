@@ -247,7 +247,7 @@ public final class GTRecipeTypeUILayout {
     }
 
     public int getPropertyHeightShift() {
-        return (3 + recipeType.getDataInfos().size()) * 10;
+        return (3 + recipeType.getDataInfos().size()) * 10 + (recipeType.hasResearchSlot() ? 22 : 0);
     }
 
     private Size getInventoryGroupSize(IO io) {
