@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
-import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
@@ -20,7 +19,7 @@ import java.util.*;
 /**
  * All simple single machines are implemented here.
  */
-public class SimpleTieredMachine extends WorkableTieredMachine implements IFancyUIMachine {
+public class SimpleTieredMachine extends WorkableTieredMachine {
 
     public SimpleTieredMachine(BlockEntityCreationInfo info, int tier, RecipeLogic recipeLogic,
                                Int2IntFunction tankScalingFunction) {
@@ -45,7 +44,7 @@ public class SimpleTieredMachine extends WorkableTieredMachine implements IFancy
         if (editableUI == null || editableUI.getUiPath().equals(GTCEu.id("general_machine"))) {
             return createUIWidget();
         }
-        return IFancyUIMachine.super.createMainPage(widget);
+        return super.createMainPage(widget);
     }
 
     @Override
