@@ -49,7 +49,6 @@ public class BufferMachine extends TieredMachine implements IFancyUIMachine {
     }
 
     @Override
-    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         int invTier = getTankSize(tier);
         var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0,
