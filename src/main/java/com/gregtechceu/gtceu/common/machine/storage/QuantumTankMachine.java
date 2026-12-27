@@ -185,17 +185,37 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     // TODO: Needs AOI widget
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 82);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> "Stored: " + storedAmount + " / " + maxAmount + " mB"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(cache, 0, 140, 24, true, true));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 54, 20, 20,
-                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isVoiding, this::setVoiding));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(28, 58, "Void excess"));
-        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(100, 54, 20, 20,
-                com.gregtechceu.gtceu.api.gui.GuiTextures.TOGGLE_BUTTON_BACK, this::isLocked, this::setLocked));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(124, 58, "Lock"));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 90, 63);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                4, 4, 82, 55, com.gregtechceu.gtceu.api.gui.GuiTextures.DISPLAY))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(8, 8, "gtceu.gui.fluid_amount"))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(8, 18,
+                        () -> com.gregtechceu.gtceu.utils.lang.FormattingUtil.formatBuckets(storedAmount))
+                        .setTextColor(-1).setDropShadow(false))
+                .addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(cache, 0, 68, 23, true, true)
+                        .setShowAmount(false)
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.PhantomFluidWidget(
+                        lockedFluid.getFluid(), 0, 68, 41, 18, 18, this::getLockedFluid, this::setLocked)
+                        .setShowAmount(false)
+                        .setBackground(com.lowdragmc.lowdraglib.gui.texture.ColorPattern.T_GRAY.rectTexture()))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_FLUID_OUTPUT,
+                        this::isWorkingEnabled, this::setWorkingEnabled)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.fluid_auto_output.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(22, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_LOCK, this::isLocked, this::setLocked)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.fluid_lock.tooltip"))
+                .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(40, 41, 18, 18,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_VOID,
+                        this::isVoiding, this::setVoiding)
+                        .setShouldUseBaseBackground()
+                        .setTooltipText("gtceu.gui.fluid_voiding_partial.tooltip"));
+        group.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
         return group;
     }
 
