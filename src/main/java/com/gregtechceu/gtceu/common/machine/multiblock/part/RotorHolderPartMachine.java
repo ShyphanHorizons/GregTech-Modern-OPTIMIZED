@@ -235,8 +235,8 @@ public class RotorHolderPartMachine extends TieredPartMachine implements IFancyU
 
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 42, 42);
-        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(4, 4, 34, 34);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 34, 34);
+        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(4, 4, 26, 26);
         container.addWidget(new com.gregtechceu.gtceu.api.gui.widget.BlockableSlotWidget(inventory.storage, 0, 4, 4)
                 .setIsBlocked(() -> rotorSpeed != 0)
                 .setBackground(GuiTextures.SLOT, GuiTextures.TURBINE_OVERLAY));
