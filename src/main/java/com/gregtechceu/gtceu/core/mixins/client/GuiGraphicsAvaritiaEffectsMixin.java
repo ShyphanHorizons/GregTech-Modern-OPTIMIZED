@@ -41,8 +41,6 @@ public abstract class GuiGraphicsAvaritiaEffectsMixin {
 
     @Inject(method = "renderItem(Lnet/minecraft/world/item/ItemStack;II)V", at = @At("RETURN"))
     private void gtceu$afterItemRender(ItemStack stack, int x, int y, CallbackInfo ci) {
-        AvaritiaVisualEffects.Effect effect = AvaritiaVisualEffects.effectsFor(stack);
-        if (effect.stars()) gtceu$drawStars((GuiGraphics) (Object) this, x, y);
         if (Boolean.TRUE.equals(GTCEU$PULSE_POSE.get())) {
             ((GuiGraphics) (Object) this).pose().popPose();
         }

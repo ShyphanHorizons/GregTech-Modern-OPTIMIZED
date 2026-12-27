@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.gui.widget;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
@@ -250,7 +251,7 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
 
         @Override
         public boolean mayPickup(@Nullable Player playerIn) {
-            return SlotWidget.this.canTakeStack(playerIn) && !this.itemHandler.extractItem(index, 1, true).isEmpty();
+            return SlotWidget.this.canTakeStack(playerIn) && !extractForUi(1, true).isEmpty();
         }
 
         @Override
@@ -293,11 +294,22 @@ public class SlotWidget extends com.lowdragmc.lowdraglib.gui.widget.SlotWidget {
         @NotNull
         @Override
         public ItemStack remove(int amount) {
-            var result = this.itemHandler.extractItem(index, amount, false);
+            var result = extractForUi(amount, false);
             if (changeListener != null && !getItem().isEmpty()) {
                 changeListener.run();
             }
             return result;
+        }
+
+        /**
+         * Input buses intentionally deny extraction through their external item capability.
+         * GUI slots are an explicit player interaction and must bypass only that IO gate.
+         */
+        private ItemStack extractForUi(int amount, boolean simulate) {
+            if (itemHandler instanceof NotifiableItemStackHandler notifiable) {
+                return notifiable.extractItemInternal(index, amount, simulate);
+            }
+            return itemHandler.extractItem(index, amount, simulate);
         }
 
         @Override
