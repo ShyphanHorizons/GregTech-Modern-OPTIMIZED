@@ -95,8 +95,8 @@ public class GTRecipeJEICategory extends ModularUIRecipeCategory<GTRecipe> {
                 }
             } else if (id != null && (id.startsWith("gtce_visible_item_item_in_") ||
                     id.startsWith("gtce_visible_item_item_out_"))) {
-                ingredientSlots.put(id, slot);
-            }
+                        ingredientSlots.put(id, slot);
+                    }
         }
 
         for (Widget widget : widgets) {

@@ -13,9 +13,9 @@ import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
-import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeTypeUILayout;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
+import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
@@ -114,6 +114,7 @@ public class GTRecipePreviewWidget extends WidgetGroup {
         if (recipe.recipeType.hasResearchSlot()) {
             List<ItemStack> researchItems = getResearchItems(recipe);
             SlotWidget researchSlot = new SlotWidget(new ItemStackHandler(1) {
+
                 @Override
                 public ItemStack getStackInSlot(int slotIndex) {
                     if (slotIndex != 0 || researchItems.isEmpty()) return ItemStack.EMPTY;
