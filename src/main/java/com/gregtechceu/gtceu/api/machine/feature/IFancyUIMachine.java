@@ -5,6 +5,11 @@ import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.*;
 import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.fancyconfigurator.FancySelectorConfigurator;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.api.machine.fancyconfigurator.CombinedDirectionalFancyConfigurator;
 import com.gregtechceu.gtceu.api.machine.fancyconfigurator.MachineModeFancyConfigurator;
 
@@ -27,6 +32,7 @@ import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
@@ -129,6 +135,24 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
                 if (trait instanceof com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait provider) {
                     configuratorPanel.attachConfigurators(provider.getConfigurator());
                 }
+            }
+        }
+
+        if (self() instanceof WorkableMultiblockMachine workable) {
+            configuratorPanel.attachConfigurators(new FancySelectorConfigurator<>(
+                    IVoidable.VoidingMode.VALUES, workable.getVoidingMode(), workable::setVoidingMode)
+                    .setTooltip(mode -> List.of(
+                            Component.translatable(mode.getTooltip()),
+                            Component.translatable("common.gtceu.voiding_mode.info"))));
+
+            if (workable instanceof WorkableElectricMultiblockMachine electric &&
+                    electric.getDefinition().getRecipeModifier() instanceof RecipeModifierList modifiers &&
+                    Arrays.stream(modifiers.getModifiers()).anyMatch(modifier -> modifier == GTRecipeModifiers.BATCH_MODE)) {
+                configuratorPanel.attachConfigurators(new IFancyConfiguratorButton.Toggle(
+                        GuiTextures.BUTTON_BATCH, GuiTextures.BUTTON_BATCH,
+                        electric::isBatchEnabled,
+                        (clickData, enabled) -> electric.setBatchEnabled(enabled))
+                        .setTooltipsSupplier(enabled -> List.of(Component.translatable("machine.gtceu.batching"))));
             }
         }
     }
