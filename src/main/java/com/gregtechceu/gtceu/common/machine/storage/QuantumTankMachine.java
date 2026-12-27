@@ -199,7 +199,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                 .addWidget(new com.gregtechceu.gtceu.api.gui.widget.PhantomFluidWidget(
                         lockedFluid, 0, 68, 41, 18, 18, this::getLockedFluid, this::setLocked)
                         .setShowAmount(false)
-                        .setBackground(com.lowdragmc.lowdraglib.gui.texture.ColorPattern.T_GRAY.rectTexture()))
+                        .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT))
                 .addWidget(new com.gregtechceu.gtceu.api.gui.widget.ToggleButtonWidget(4, 41, 18, 18,
                         com.gregtechceu.gtceu.api.gui.GuiTextures.BUTTON_FLUID_OUTPUT,
                         this::isWorkingEnabled, this::setWorkingEnabled)
