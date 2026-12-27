@@ -123,7 +123,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Getter
     @SaveField
     protected int duration;
-    @Getter(onMethod_ = @VisibleForTesting)
+    @Getter
     protected boolean recipeDirty;
     @SaveField
     @Getter
