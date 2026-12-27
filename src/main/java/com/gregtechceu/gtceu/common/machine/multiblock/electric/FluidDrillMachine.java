@@ -88,7 +88,6 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
         }
     }
 
-
     public static int getDepletionChance(int tier) {
         if (tier == GTValues.MV)
             return 1;

@@ -421,8 +421,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         }
         long maxVoltage = getMaxVoltage();
         if (maxVoltage > 0) {
-            String voltageName = com.gregtechceu.gtceu.api.GTValues.VNF[
-                    com.gregtechceu.gtceu.utils.GTUtil.getFloorTierByVoltage(maxVoltage)];
+            String voltageName = com.gregtechceu.gtceu.api.GTValues.VNF[com.gregtechceu.gtceu.utils.GTUtil
+                    .getFloorTierByVoltage(maxVoltage)];
             textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
         }
 
@@ -458,7 +458,6 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                     bounds.get(4) + bounds.get(5) + 1));
         }
     }
-
 
     /**
      * Adjust the cleanroom's clean amount

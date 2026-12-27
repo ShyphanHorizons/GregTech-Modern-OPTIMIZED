@@ -90,7 +90,6 @@ public class BedrockOreMinerMachine extends WorkableElectricMultiblockMachine im
         }
     }
 
-
     public static int getDepletionChance(int tier) {
         if (tier == GTValues.MV)
             return 1;
