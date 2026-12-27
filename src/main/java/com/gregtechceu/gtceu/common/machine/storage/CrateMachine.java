@@ -109,12 +109,13 @@ public class CrateMachine extends MetaMachine implements com.gregtechceu.gtceu.a
 
     @Override
     public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
-            net.minecraft.world.entity.player.Player player) {
+                                                                   net.minecraft.world.entity.player.Player player) {
         int xOffset = rowLength >= 18 ? 162 : 0;
         int yOverflow = rowLength;
         int yOffset = inventorySize > 3 * yOverflow ?
                 (inventorySize - 3 * yOverflow - (inventorySize - 3 * yOverflow) % yOverflow) /
-                        yOverflow * 18 : 0;
+                        yOverflow * 18 :
+                0;
         var modular = new com.lowdragmc.lowdraglib.gui.modular.ModularUI(
                 176 + xOffset, 166 + yOffset, this, player)
                 .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND)

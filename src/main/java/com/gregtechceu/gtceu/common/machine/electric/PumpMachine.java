@@ -538,7 +538,7 @@ public class PumpMachine extends TieredEnergyMachine implements IFancyUIMachine 
 
     @Override
     public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
-            net.minecraft.world.entity.player.Player player) {
+                                                                   net.minecraft.world.entity.player.Player player) {
         return new com.lowdragmc.lowdraglib.gui.modular.ModularUI(176, 166, this, player)
                 .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND)
                 .widget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(

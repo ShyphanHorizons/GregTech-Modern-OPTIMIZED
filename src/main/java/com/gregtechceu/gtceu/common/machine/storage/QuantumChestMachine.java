@@ -268,7 +268,8 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 .addWidget(new com.lowdragmc.lowdraglib.gui.widget.ButtonWidget(87, 42, 18, 18,
                         new com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup(
                                 com.lowdragmc.lowdraglib.gui.texture.ResourceBorderTexture.BUTTON_COMMON,
-                                com.lowdragmc.lowdraglib.gui.texture.Icons.DOWN.scale(0.7f)), clickData -> {
+                                com.lowdragmc.lowdraglib.gui.texture.Icons.DOWN.scale(0.7f)),
+                        clickData -> {
                             if (!clickData.isRemote && !stored.isEmpty()) {
                                 var extracted = cache.extractItem(0,
                                         (int) Math.min(storedAmount, stored.getMaxStackSize()), false);

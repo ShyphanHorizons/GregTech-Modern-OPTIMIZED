@@ -216,7 +216,7 @@ public class MufflerPartMachine extends TieredPartMachine implements IFancyUIMac
 
     @Override
     public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
-            net.minecraft.world.entity.player.Player player) {
+                                                                   net.minecraft.world.entity.player.Player player) {
         int rowSize = (int) Math.sqrt(inventory.getSlots());
         int xOffset = rowSize == 10 ? 9 : 0;
         var modular = new com.lowdragmc.lowdraglib.gui.modular.ModularUI(

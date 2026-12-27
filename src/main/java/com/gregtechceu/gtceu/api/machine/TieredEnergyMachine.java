@@ -65,11 +65,11 @@ public class TieredEnergyMachine extends TieredMachine {
         float f = energyCapacity == 0L ? 0.0f : energyStored / (energyCapacity * 1.0f);
         return Mth.floor(f * 14.0f) + (energyStored > 0 ? 1 : 0);
     }
+
     /**
      * Creates the 7.5.3 vertical energy bar used by battery-buffer screens.
      */
-    protected static com.gregtechceu.gtceu.api.gui.editor.EditableUI<
-            com.lowdragmc.lowdraglib.gui.widget.ProgressWidget, TieredEnergyMachine> createEnergyBar() {
+    protected static com.gregtechceu.gtceu.api.gui.editor.EditableUI<com.lowdragmc.lowdraglib.gui.widget.ProgressWidget, TieredEnergyMachine> createEnergyBar() {
         return new com.gregtechceu.gtceu.api.gui.editor.EditableUI<>("energy_container",
                 com.lowdragmc.lowdraglib.gui.widget.ProgressWidget.class, () -> {
                     var progressBar = new com.lowdragmc.lowdraglib.gui.widget.ProgressWidget(
@@ -81,10 +81,8 @@ public class TieredEnergyMachine extends TieredMachine {
                             com.lowdragmc.lowdraglib.gui.texture.ProgressTexture.FillDirection.DOWN_TO_UP);
                     progressBar.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.ENERGY_BAR_BACKGROUND);
                     return progressBar;
-                }, (progressBar, machine) -> progressBar.setProgressSupplier(() ->
-                        machine.energyContainer.getEnergyCapacity() <= 0 ? 0 :
-                                machine.energyContainer.getEnergyStored() * 1d /
-                                        machine.energyContainer.getEnergyCapacity()));
+                }, (progressBar, machine) -> progressBar.setProgressSupplier(() -> machine.energyContainer.getEnergyCapacity() <= 0 ? 0 :
+                        machine.energyContainer.getEnergyStored() * 1d /
+                                machine.energyContainer.getEnergyCapacity()));
     }
-
 }
