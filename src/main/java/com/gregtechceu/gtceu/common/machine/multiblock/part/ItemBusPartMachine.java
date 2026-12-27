@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
@@ -28,9 +29,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import com.lowdragmc.lowdraglib.jei.IngredientIO;
+import net.minecraft.network.chat.Component;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -248,30 +250,33 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     @Override
     public Widget createUIWidget() {
         int slots = inventory.getSlots();
-        int columns = Math.min(9, Math.max(1, slots));
-        int rows = (slots + columns - 1) / columns;
-        int contentWidth = Math.max(176, columns * 18 + 8);
-        int inventoryBottom = 22 + rows * 18;
-        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, inventoryBottom + 44);
-        group.addWidget(new LabelWidget(4, 4,
-                () -> isDistinct ? "Distinct item bus" : (io == IO.IN ? "Item input bus" : "Item output bus")));
-        for (int i = 0; i < slots; i++) {
-            int x = 4 + (i % columns) * 18;
-            int y = 22 + (i / columns) * 18;
-            group.addWidget(new SlotWidget(inventory, i, x, y, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        int rowSize = (int) Math.sqrt(slots);
+        int colSize = rowSize;
+        if (slots == 8) {
+            rowSize = 4;
+            colSize = 2;
         }
 
-        int controlsY = inventoryBottom + 4;
-        group.addWidget(new LabelWidget(4, controlsY + 4, "Filter"));
-        group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 44, controlsY, true, true)
-                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
-
-        if (circuitSlot.isEnabled()) {
-            group.addWidget(new LabelWidget(76, controlsY + 4, "Circuit"));
-            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 116, controlsY, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        WidgetGroup group = new WidgetGroup(0, 0, 18 * rowSize + 16, 18 * colSize + 16);
+        WidgetGroup container = new WidgetGroup(4, 4, 18 * rowSize + 8, 18 * colSize + 8);
+        if (io == IO.OUT) {
+            group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 71 + (18 * rowSize) / 2,
+                    35 + 9 * rowSize, true, true)
+                    .setBackgroundTexture(GuiTextures.SLOT)
+                    .setHoverTooltips(Component.translatable("cover.item_filter.title")));
         }
+
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                container.addWidget(new SlotWidget(inventory, index++, 4 + x * 18, 4 + y * 18,
+                        true, io.support(IO.IN))
+                        .setBackgroundTexture(GuiTextures.SLOT)
+                        .setIngredientIO(io == IO.IN ? IngredientIO.INPUT : IngredientIO.OUTPUT));
+            }
+        }
+
+        container.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
         return group;
-    }
-}
+    }}
