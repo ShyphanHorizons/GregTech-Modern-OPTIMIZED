@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.blockentity.IPaintable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.widget.TankWidget;
+import com.gregtechceu.gtceu.api.gui.widget.PhantomFluidWidget;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
@@ -235,32 +237,66 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IFancy
 
     @Override
     public Widget createUIWidget() {
-        int columns = Math.min(9, slots);
+        if (!hasMultipleTanks()) {
+            WidgetGroup group = new WidgetGroup(0, 0, 176, 92);
+            group.addWidget(new LabelWidget(4, 4, () -> {
+                FluidStack fluid = tank.getFluidInTank(0);
+                return fluid.isEmpty() ? "Empty" : fluid.getHoverName().getString();
+            }));
+            group.addWidget(new LabelWidget(4, 20,
+                    () -> getFormattedFluidAmount(tank.getFluidInTank(0)) + " mB"));
+
+            int slotY = 44;
+            if (tank instanceof LockableFluidTank lockableTank) {
+                PhantomFluidWidget lockedFluid = new PhantomFluidWidget(
+                        null, 0, 4, slotY, 18, 18,
+                        () -> lockableTank.getLockedFluid().getFluid(),
+                        fluid -> lockableTank.getLockedFluid().setFluid(fluid));
+                lockedFluid.setBackground(GuiTextures.FLUID_SLOT);
+                group.addWidget(lockedFluid);
+                group.addWidget(new ButtonWidget(26, slotY, 18, 18, GuiTextures.BUTTON_LOCK,
+                        clickData -> lockableTank.setLocked(!lockableTank.isLocked())));
+                group.addWidget(new TankWidget(tank, 0, 50, slotY,
+                        io.support(IO.IN), io.support(IO.OUT)));
+            } else {
+                group.addWidget(new TankWidget(tank, 0, 4, slotY,
+                        io.support(IO.IN), io.support(IO.OUT)));
+            }
+            return group;
+        }
+
+        // Match the square multi-tank matrix used by the 7.5.3 fluid hatch UI.
+        int columns = Math.max(1, (int) Math.sqrt(slots));
         int rows = (slots + columns - 1) / columns;
-        int contentWidth = Math.max(176, columns * 18 + 8);
-        int tankBottom = 38 + rows * 18;
-        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, tankBottom + 44);
-        group.addWidget(new LabelWidget(4, 4, () -> {
-            FluidStack fluid = tank.getFluidInTank(0);
-            return fluid.isEmpty() ? "Empty" : fluid.getHoverName().getString();
-        }));
-        group.addWidget(new LabelWidget(4, 20, () -> getFormattedFluidAmount(tank.getFluidInTank(0)) + " mB"));
+        int gridBottom = 4 + rows * 18;
+        FilteredFluidTank filteredTank = tank instanceof FilteredFluidTank filtered ? filtered : null;
+        Widget filterUI = filteredTank != null && filteredTank.getFilterHandler().isFilterPresent()
+                ? filteredTank.getFilterHandler().getFilter().createUIWidget()
+                : null;
+        int filterHeight = filteredUIHeight(filterUI);
+        int contentWidth = Math.max(176, columns * 18 + 14);
+        WidgetGroup group = new WidgetGroup(0, 0, contentWidth,
+                gridBottom + (filteredTank == null ? 8 : 28 + filterHeight));
+
         for (int i = 0; i < slots; i++) {
-            group.addWidget(new TankWidget(tank, i, 4 + (i % columns) * 18, 38 + (i / columns) * 18,
+            group.addWidget(new TankWidget(tank, i, 7 + (i % columns) * 18, 4 + (i / columns) * 18,
                     io.support(IO.IN), io.support(IO.OUT)));
         }
 
-        int controlsY = tankBottom + 4;
-        if (tank instanceof FilteredFluidTank filteredTank) {
+        if (filteredTank != null) {
+            int controlsY = gridBottom + 4;
             group.addWidget(new LabelWidget(4, controlsY + 4, "Fluid filter"));
-            group.addWidget(new SlotWidget(filteredTank.getFilterHandler().getFilterSlot(), 0, 76, controlsY, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
-        }
-        if (circuitSlot.isEnabled()) {
-            group.addWidget(new LabelWidget(4, controlsY + 22, "Circuit"));
-            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 76, controlsY + 18, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+            group.addWidget(new SlotWidget(filteredTank.getFilterHandler().getFilterSlot(), 0,
+                    76, controlsY, true, true).setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+            if (filterUI != null) {
+                filterUI.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(4, controlsY + 22));
+                group.addWidget(filterUI);
+            }
         }
         return group;
+    }
+
+    private static int filteredUIHeight(@Nullable Widget filterUI) {
+        return filterUI == null ? 0 : filterUI.getSize().height + 4;
     }
 }
