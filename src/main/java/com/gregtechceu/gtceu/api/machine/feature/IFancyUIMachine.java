@@ -4,9 +4,11 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.*;
 import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
+import com.gregtechceu.gtceu.api.gui.widget.CoverConfigurator;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.fancyconfigurator.FancySelectorConfigurator;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
@@ -136,6 +138,19 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
                     configuratorPanel.attachConfigurators(provider.getConfigurator());
                 }
             }
+        }
+
+        if (self() instanceof IDistinctPart distinct && distinct.supportsDistinct()) {
+            configuratorPanel.attachConfigurators(new IFancyConfiguratorButton.Toggle(
+                    GuiTextures.BUTTON_DISTINCT_BUSES, GuiTextures.BUTTON_DISTINCT_BUSES,
+                    distinct::isDistinct,
+                    (clickData, enabled) -> distinct.setDistinct(enabled))
+                    .setTooltipsSupplier(enabled -> List.of(Component.translatable("gui.gtceu.machine.distinct"))));
+        }
+
+        for (var cover : self().getCoverContainer().getCovers()) {
+            configuratorPanel.attachConfigurators(
+                    new CoverConfigurator(self().getCoverContainer(), cover.attachedSide, cover));
         }
 
         if (self() instanceof WorkableMultiblockMachine workable) {
