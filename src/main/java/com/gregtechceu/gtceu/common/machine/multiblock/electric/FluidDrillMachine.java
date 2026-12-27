@@ -14,14 +14,16 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.machine.trait.FluidDrillLogic;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
-import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,15 +56,38 @@ public class FluidDrillMachine extends WorkableElectricMultiblockMachine impleme
     }
 
     @Override
-    public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 54);
-        group.addWidget(new LabelWidget(4, 4, () -> {
-            var fluid = getRecipeLogic().getVeinFluid();
-            return fluid == null ? "No fluid in area" : fluid.getFluidType().getDescription().getString();
-        }));
-        group.addWidget(new LabelWidget(4, 22, () -> "Output: " +
-                (getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/t"));
-        return group;
+    public void addDisplayText(java.util.List<Component> textList) {
+        if (isFormed()) {
+            int energyTier = getEnergyTier();
+            long maxVoltage = GTValues.V[energyTier];
+            String voltageName = GTValues.VNF[energyTier];
+            textList.add(Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage, voltageName));
+
+            if (getRecipeLogic().getVeinFluid() != null) {
+                var drilledFluid = getRecipeLogic().getVeinFluid();
+                Component fluidInfo = drilledFluid.getFluidType().getDescription().copy()
+                        .withStyle(ChatFormatting.GREEN);
+                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", fluidInfo)
+                        .withStyle(ChatFormatting.GRAY));
+
+                Component amountInfo = Component.literal(FormattingUtil.formatNumbers(
+                        getRecipeLogic().getFluidToProduce() * 20L / FluidDrillLogic.MAX_PROGRESS) + " mB/s")
+                        .withStyle(ChatFormatting.BLUE);
+                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.fluid_amount", amountInfo)
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                Component noFluid = Component.translatable("gtceu.multiblock.fluid_rig.no_fluid_in_area")
+                        .withStyle(ChatFormatting.RED);
+                textList.add(Component.translatable("gtceu.multiblock.fluid_rig.drilled_fluid", noFluid)
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            Component tooltip = Component.translatable("gtceu.multiblock.invalid_structure.tooltip")
+                    .withStyle(ChatFormatting.GRAY);
+            textList.add(Component.translatable("gtceu.multiblock.invalid_structure")
+                    .withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, tooltip))));
+        }
     }
 
     public static int getDepletionChance(int tier) {
