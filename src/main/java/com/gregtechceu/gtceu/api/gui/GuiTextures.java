@@ -64,6 +64,7 @@ public class GuiTextures {
 
     public static final ResourceTexture DISPLAY = new ResourceTexture("gtceu:textures/gui/base/display.png");
     public static final SteamTexture DISPLAY_STEAM = SteamTexture.fullImage("gtceu:textures/gui/base/display_%s.png");
+    public static final SteamTexture STEAM_DIAL = SteamTexture.fullImage("gtceu:textures/gui/widget/steam_dial_%s.png");
     public static final ResourceTexture BLANK = new ResourceBorderTexture("gtceu:textures/gui/base/blank.png", 1, 1, 0,
             0);
     public static final ResourceTexture BLANK_TRANSPARENT = new ResourceBorderTexture(
