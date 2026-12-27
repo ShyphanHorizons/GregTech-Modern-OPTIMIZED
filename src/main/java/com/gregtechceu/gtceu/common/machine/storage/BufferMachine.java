@@ -49,21 +49,32 @@ public class BufferMachine extends TieredMachine implements IFancyUIMachine {
     }
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(inventory.getSlots())));
-        int rows = (inventory.getSlots() + columns - 1) / columns;
-        int width = 30 + columns * 18;
-        int height = 42 + Math.max(rows, tank.getTanks()) * 18;
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, width, height);
-        for (int i = 0; i < inventory.getSlots(); i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(inventory.storage, i,
-                    4 + (i % columns) * 18, 4 + (i / columns) * 18)
-                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        int invTier = getTankSize(tier);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0,
+                18 * (invTier + 1) + 16, 18 * invTier + 16);
+        var container = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(
+                4, 4, 18 * (invTier + 1) + 8, 18 * invTier + 8);
+
+        int index = 0;
+        for (int y = 0; y < invTier; y++) {
+            for (int x = 0; x < invTier; x++) {
+                container.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(
+                        inventory.storage, index++, 4 + x * 18, 4 + y * 18, true, true)
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+            }
         }
-        for (int i = 0; i < tank.getTanks(); i++) {
-            group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.TankWidget(tank, i,
-                    4 + columns * 18 + 4, 4 + i * 18, true, true));
+
+        index = 0;
+        for (int y = 0; y < invTier; y++) {
+            container.addWidget(new com.lowdragmc.lowdraglib.gui.widget.TankWidget(
+                    tank, index++, 4 + invTier * 18, 4 + y * 18, true, true)
+                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.FLUID_SLOT));
         }
+
+        container.setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND_INVERSE);
+        group.addWidget(container);
         return group;
     }
 }
