@@ -1,6 +1,12 @@
 package com.gregtechceu.gtceu.api.machine.steam;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
+import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
+import com.gregtechceu.gtceu.api.gui.widget.CoverConfigurator;
+import com.gregtechceu.gtceu.api.gui.widget.RecipeMachineUIBuilder;
+import com.gregtechceu.gtceu.api.gui.widget.SteamDialWidget;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -30,6 +36,35 @@ import java.util.*;
  * A singleblock steam machine with recipe logic and item IO.
  */
 public class SimpleSteamMachine extends SteamWorkableMachine {
+
+    @Override
+    public Widget createUIWidget() {
+        WidgetGroup recipeWidget = RecipeMachineUIBuilder.createWidget(this);
+        int height = recipeWidget.getSize().height;
+        int width = recipeWidget.getSize().width + 36;
+        recipeWidget.setSelfPosition(new Position(36, 0));
+
+        WidgetGroup group = new WidgetGroup(0, 0, width, height);
+        group.addWidget(recipeWidget);
+        group.addWidget(new ImageWidget(0, 4, 32, 32, GuiTextures.STEAM_DIAL.get(isHighPressure())));
+        group.addWidget(new SteamDialWidget(0, 4, () -> steamTank.getFluidInTank(0).getAmount() /
+                (double) Math.max(1, steamTank.getTankCapacity(0))));
+        return group;
+    }
+
+    @Override
+    public void attachSideTabs(TabsWidget sideTabs) {
+        sideTabs.setMainTab(this);
+    }
+
+    @Override
+    public void attachConfigurators(ConfiguratorPanel configuratorPanel) {
+        // The 7.5.3 steam panel omits power/trait configurators but keeps cover controls.
+        for (var cover : getCoverContainer().getCovers()) {
+            configuratorPanel.attachConfigurators(
+                    new CoverConfigurator(getCoverContainer(), cover.attachedSide, cover));
+        }
+    }
 
     @SaveField
     public final NotifiableItemStackHandler importItems;
