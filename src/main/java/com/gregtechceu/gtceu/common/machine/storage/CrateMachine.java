@@ -56,7 +56,8 @@ public class CrateMachine extends MetaMachine implements com.gregtechceu.gtceu.a
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         int rows = (inventorySize + rowLength - 1) / rowLength;
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 30 + rows * 18);
+        int width = Math.max(176, 8 + rowLength * 18);
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, width, 30 + rows * 18);
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
                 () -> isTaped ? "Sealed crate" : "Crate inventory"));
         for (int i = 0; i < inventorySize; i++) {
