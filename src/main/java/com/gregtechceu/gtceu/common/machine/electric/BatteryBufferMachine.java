@@ -126,18 +126,39 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     //////////////////////////////////////
 
     @Override
+    @Override
     public Widget createUIWidget() {
-        int columns = inventorySize == 8 ? 4 : (int) Math.ceil(Math.sqrt(inventorySize));
-        int rows = (int) Math.ceil((double) inventorySize / columns);
-        WidgetGroup group = new WidgetGroup(0, 0, columns * 18 + 8, rows * 18 + 22);
-        group.setBackground(GuiTextures.BACKGROUND_INVERSE);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4, "Battery buffer"));
-        for (int i = 0; i < inventorySize; i++) {
-            int x = 4 + (i % columns) * 18;
-            int y = 18 + (i / columns) * 18;
-            group.addWidget(new SlotWidget(batteryInventory, i, x, y, true, true)
-                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.CHARGER_OVERLAY)));
+        int rowSize = (int) Math.sqrt(inventorySize);
+        int colSize = rowSize;
+        if (inventorySize == 8) {
+            rowSize = 4;
+            colSize = 2;
         }
+        var template = new WidgetGroup(0, 0, 18 * rowSize + 8, 18 * colSize + 8);
+        template.setBackground(GuiTextures.BACKGROUND_INVERSE);
+        int index = 0;
+        for (int y = 0; y < colSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                template.addWidget(new SlotWidget(batteryInventory, index++, 4 + x * 18, 4 + y * 18, true, true)
+                        .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT, GuiTextures.BATTERY_OVERLAY)));
+            }
+        }
+
+        var editableUI = createEnergyBar();
+        var energyBar = editableUI.createDefault();
+        var group = new WidgetGroup(0, 0,
+                Math.max(energyBar.getSize().width + template.getSize().width + 4 + 8, 172),
+                Math.max(template.getSize().height + 8, energyBar.getSize().height + 8));
+        var size = group.getSize();
+        energyBar.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(
+                3, (size.height - energyBar.getSize().height) / 2));
+        template.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(
+                (size.width - energyBar.getSize().width - 4 - template.getSize().width) / 2 +
+                        2 + energyBar.getSize().width + 2,
+                (size.height - template.getSize().height) / 2));
+        group.addWidget(energyBar);
+        group.addWidget(template);
+        editableUI.setupUI(group, this);
         return group;
     }
 
