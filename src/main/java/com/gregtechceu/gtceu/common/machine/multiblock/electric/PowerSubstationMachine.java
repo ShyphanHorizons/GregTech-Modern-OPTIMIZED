@@ -337,8 +337,8 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 190, 129);
-        DraggableScrollableWidgetGroup screen = new DraggableScrollableWidgetGroup(4, 4, 182, 121)
+        WidgetGroup group = new WidgetGroup(0, 0, 190, 125);
+        DraggableScrollableWidgetGroup screen = new DraggableScrollableWidgetGroup(4, 4, 182, 117)
                 .setBackground(getScreenTexture());
         screen.addWidget(new LabelWidget(4, 5, self().getBlockState().getBlock().getDescriptionId()));
         screen.addWidget(new ComponentPanelWidget(4, 17, this::addDisplayText)
