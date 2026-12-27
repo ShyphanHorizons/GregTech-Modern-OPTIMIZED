@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.fancyconfigurator.FancySelectorConfigurator;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
@@ -180,6 +181,14 @@ public interface IFancyUIMachine extends IUIMachine, IFancyUIProvider {
         self().getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
                 .map(IFancyTooltip.class::cast)
                 .forEach(tooltipsPanel::attachTooltips);
+
+        if (self() instanceof com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine controller) {
+            for (var part : controller.getParts()) {
+                if (part instanceof IMultiPart multiPart) {
+                    multiPart.attachFancyTooltipsToController(controller, tooltipsPanel);
+                }
+            }
+        }
     }
 
     @Override
