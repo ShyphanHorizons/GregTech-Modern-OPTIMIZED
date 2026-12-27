@@ -248,28 +248,41 @@ public class ItemBusPartMachine extends TieredIOPartMachine
     @Override
     public Widget createUIWidget() {
         int slots = inventory.getSlots();
-        int columns = Math.min(9, Math.max(1, slots));
+        // GTCEu 7.5.3 used a square inventory matrix for buses, not a 9-column
+        // strip. The bus sizes are square numbers, so this preserves the exact
+        // tier-dependent grid shape.
+        int columns = Math.max(1, (int) Math.sqrt(slots));
         int rows = (slots + columns - 1) / columns;
-        int contentWidth = Math.max(176, columns * 18 + 8);
+        int contentWidth = Math.max(176, columns * 18 + 14);
         int inventoryBottom = 22 + rows * 18;
-        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, inventoryBottom + 44);
+        int controlsY = inventoryBottom + 4;
+        int filterHeight = io == IO.OUT && filterHandler.isFilterPresent()
+                ? filterHandler.getFilter().createUIWidget().getSize().height + 4
+                : 0;
+        WidgetGroup group = new WidgetGroup(0, 0, contentWidth, controlsY + 28 + filterHeight);
         group.addWidget(new LabelWidget(4, 4,
                 () -> isDistinct ? "Distinct item bus" : (io == IO.IN ? "Item input bus" : "Item output bus")));
         for (int i = 0; i < slots; i++) {
-            int x = 4 + (i % columns) * 18;
+            int x = 7 + (i % columns) * 18;
             int y = 22 + (i / columns) * 18;
             group.addWidget(new SlotWidget(inventory, i, x, y, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
 
-        int controlsY = inventoryBottom + 4;
-        group.addWidget(new LabelWidget(4, controlsY + 4, "Filter"));
-        group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 44, controlsY, true, true)
-                .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+        if (io == IO.OUT) {
+            group.addWidget(new LabelWidget(4, controlsY + 4, "Filter"));
+            group.addWidget(new SlotWidget(filterHandler.getFilterSlot(), 0, 44, controlsY, true, true)
+                    .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
+            if (filterHandler.isFilterPresent()) {
+                Widget filterUI = filterHandler.getFilter().createUIWidget();
+                filterUI.setSelfPosition(new com.lowdragmc.lowdraglib.utils.Position(4, controlsY + 22));
+                group.addWidget(filterUI);
+            }
+        }
 
         if (circuitSlot.isEnabled()) {
-            group.addWidget(new LabelWidget(76, controlsY + 4, "Circuit"));
-            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 116, controlsY, true, true)
+            group.addWidget(new LabelWidget(4, controlsY + 4, "Circuit"));
+            group.addWidget(new SlotWidget(circuitSlot.storage, 0, 76, controlsY, true, true)
                     .setBackgroundTexture(new GuiTextureGroup(GuiTextures.SLOT)));
         }
         return group;
