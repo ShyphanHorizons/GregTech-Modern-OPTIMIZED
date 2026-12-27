@@ -213,4 +213,29 @@ public class MufflerPartMachine extends TieredPartMachine implements IFancyUIMac
     public Component getFailReason() {
         return Component.translatable("gui.gtceu.machine.muffler_obstructed");
     }
+
+    @Override
+    public com.lowdragmc.lowdraglib.gui.modular.ModularUI createUI(
+            net.minecraft.world.entity.player.Player player) {
+        int rowSize = (int) Math.sqrt(inventory.getSlots());
+        int xOffset = rowSize == 10 ? 9 : 0;
+        var modular = new com.lowdragmc.lowdraglib.gui.modular.ModularUI(
+                176 + xOffset * 2, 18 + 18 * rowSize + 94, this, player)
+                .background(com.gregtechceu.gtceu.api.gui.GuiTextures.BACKGROUND)
+                .widget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(
+                        10, 5, getBlockState().getBlock().getDescriptionId()))
+                .widget(com.gregtechceu.gtceu.api.gui.UITemplate.bindPlayerInventory(
+                        player.getInventory(), com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                        7 + xOffset, 18 + 18 * rowSize + 12, true));
+
+        for (int y = 0; y < rowSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                int index = y * rowSize + x;
+                modular.widget(new com.gregtechceu.gtceu.api.gui.widget.SlotWidget(inventory, index,
+                        88 - rowSize * 9 + x * 18 + xOffset, 18 + y * 18, true, false)
+                        .setBackgroundTexture(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+            }
+        }
+        return modular;
+    }
 }
