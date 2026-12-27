@@ -126,7 +126,6 @@ public class BatteryBufferMachine extends TieredEnergyMachine
     //////////////////////////////////////
 
     @Override
-    @Override
     public Widget createUIWidget() {
         int rowSize = (int) Math.sqrt(inventorySize);
         int colSize = rowSize;
