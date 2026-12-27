@@ -8,11 +8,11 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
 import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
-import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
@@ -360,13 +360,15 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
 
     @Override
     public List<IFancyUIProvider> getSubTabs() {
-        return getParts().stream().filter(Objects::nonNull).map(IFancyUIProvider.class::cast).toList();
+        return getParts().stream().filter(Objects::nonNull).filter(IFancyUIProvider.class::isInstance)
+                .map(IFancyUIProvider.class::cast).toList();
     }
 
     @Override
     public void attachTooltips(TooltipsPanel panel) {
-        for (IMultiPart part : getParts()) {
-            part.attachFancyTooltipsToController(this, panel);
+        for (var part : getParts()) {
+            part.getTraitHolder().getAllTraits().stream().filter(IFancyTooltip.class::isInstance)
+                    .map(IFancyTooltip.class::cast).forEach(panel::attachTooltips);
         }
     }
 
