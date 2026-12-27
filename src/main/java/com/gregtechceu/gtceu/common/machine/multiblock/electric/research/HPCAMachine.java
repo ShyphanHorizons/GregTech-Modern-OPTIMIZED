@@ -64,7 +64,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
     private boolean hasNotEnoughEnergy;
 
     @SaveField
-    @Getter(onMethod_ = @VisibleForTesting)
+    @Getter
     private double temperature = IDLE_TEMPERATURE; // start at idle temperature
 
     @Nullable
