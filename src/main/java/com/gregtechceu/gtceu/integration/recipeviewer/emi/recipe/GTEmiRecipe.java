@@ -95,7 +95,7 @@ public class GTEmiRecipe extends ModularEmiRecipe<WidgetGroup> {
             Position fallback = layout.getSlotPosition(IO.OUT, ItemRecipeCapability.CAP, i);
             fallback = offset(new Position(layout.getOutputStartX() + fallback.x, fallback.y), recipeOffset);
             Position pos = slotPosition(recipeWidget, "item_out_" + i, fallback);
-            widgets.addSlot(EmiIngredient.of(alternatives), pos.x, pos.y).drawBack(false);
+            widgets.addSlot(EmiIngredient.of(alternatives), pos.x - 2, pos.y + 2).drawBack(false);
         }
         for (int i = 0; i < all(recipe.getOutputContents(FluidRecipeCapability.CAP),
                 recipe.getTickOutputContents(FluidRecipeCapability.CAP)).size(); i++) {
