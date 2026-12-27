@@ -247,7 +247,6 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
     }
 
     @Override
-    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
         var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 109, 63);
         group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
