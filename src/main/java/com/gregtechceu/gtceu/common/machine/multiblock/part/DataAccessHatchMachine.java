@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IDataAccessHatch;
 import com.gregtechceu.gtceu.api.capability.IMonitorComponent;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
@@ -77,17 +79,19 @@ public class DataAccessHatchMachine extends TieredPartMachine
         };
     }
 
-    // TODO MUI: Might need EIO widget? Not sure
-
     @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 72);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> isCreative ? "Creative data access" : "Data access inventory"));
-        for (int i = 0; i < importItems.storage.getSlots(); i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(importItems.storage, i,
-                    4 + (i % 9) * 18, 28 + (i / 9) * 18)
-                    .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        int rowSize = (int) Math.sqrt(getInventorySize());
+        int xOffset = 18 * rowSize / 2;
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 18 * rowSize, 18 * rowSize);
+
+        for (int y = 0; y < rowSize; y++) {
+            for (int x = 0; x < rowSize; x++) {
+                int index = y * rowSize + x;
+                group.addWidget(new SlotWidget(importItems.storage, index,
+                        rowSize * 9 + x * 18 - xOffset, y * 18, true, true)
+                        .setBackgroundTexture(GuiTextures.SLOT));
+            }
         }
         return group;
     }
