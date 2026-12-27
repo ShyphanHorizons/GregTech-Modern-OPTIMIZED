@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.primitive;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.gui.UITemplate;
+import com.gregtechceu.gtceu.api.gui.widget.SlotWidget;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
@@ -13,6 +16,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,6 +28,10 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ProgressWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,19 +112,32 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
     }
 
     @Override
-    public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 92);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> "Blast furnace progress: " + (recipeLogic == null ? 0 : (int) (recipeLogic.getProgressPercent() * 100)) + "%"));
-        for (int i = 0; i < importItems.storage.getSlots(); i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(importItems.storage, i,
-                    4 + i * 18, 38).setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        }
-        for (int i = 0; i < exportItems.storage.getSlots(); i++) {
-            group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(exportItems.storage, i,
-                    4 + i * 18, 62).setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        }
-        return group;
+    public ModularUI createUI(Player player) {
+        return new ModularUI(176, 166, this, player)
+                .background(GuiTextures.PRIMITIVE_BACKGROUND)
+                .widget(new LabelWidget(5, 5, getBlockState().getBlock().getDescriptionId()))
+                .widget(new SlotWidget(importItems.storage, 0, 52, 20, true, true)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_INGOT_OVERLAY)))
+                .widget(new SlotWidget(importItems.storage, 1, 52, 38, true, true)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_DUST_OVERLAY)))
+                .widget(new SlotWidget(importItems.storage, 2, 52, 56, true, true)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_FURNACE_OVERLAY)))
+                .widget(new ProgressWidget(recipeLogic::getProgressPercent, 77, 39, 20, 15,
+                        GuiTextures.PRIMITIVE_BLAST_FURNACE_PROGRESS_BAR))
+                .widget(new SlotWidget(exportItems.storage, 0, 104, 38, true, false)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_INGOT_OVERLAY)))
+                .widget(new SlotWidget(exportItems.storage, 1, 122, 38, true, false)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_DUST_OVERLAY)))
+                .widget(new SlotWidget(exportItems.storage, 2, 140, 38, true, false)
+                        .setBackgroundTexture(new GuiTextureGroup(
+                                GuiTextures.PRIMITIVE_SLOT, GuiTextures.PRIMITIVE_DUST_OVERLAY)))
+                .widget(UITemplate.bindPlayerInventory(player.getInventory(),
+                        GuiTextures.PRIMITIVE_SLOT, 7, 84, true));
     }
 
     @Override
