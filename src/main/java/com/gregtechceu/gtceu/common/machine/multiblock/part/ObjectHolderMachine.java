@@ -66,14 +66,19 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IFancy
     }
 
     @Override
+    @Override
     public com.lowdragmc.lowdraglib.gui.widget.Widget createUIWidget() {
-        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 176, 76);
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.LabelWidget(4, 4,
-                () -> isLocked ? "Object holder (locked)" : "Object holder"));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(heldItems.storage, 0, 42, 30)
-                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
-        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.SlotWidget(heldItems.storage, 1, 112, 30)
-                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT));
+        var group = new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0, 0, 130, 75);
+        group.addWidget(new com.lowdragmc.lowdraglib.gui.widget.ImageWidget(
+                46, 15, 84, 60, com.gregtechceu.gtceu.api.gui.GuiTextures.PROGRESS_BAR_RESEARCH_STATION_BASE));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.BlockableSlotWidget(heldItems.storage, 0, 79, 36)
+                .setIsBlocked(this::isLocked)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.RESEARCH_STATION_OVERLAY));
+        group.addWidget(new com.gregtechceu.gtceu.api.gui.widget.BlockableSlotWidget(heldItems.storage, 1, 15, 36)
+                .setIsBlocked(this::isLocked)
+                .setBackground(com.gregtechceu.gtceu.api.gui.GuiTextures.SLOT,
+                        com.gregtechceu.gtceu.api.gui.GuiTextures.DATA_ORB_OVERLAY));
         return group;
     }
 
